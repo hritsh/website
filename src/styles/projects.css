@@ -9,7 +9,7 @@
 /* Project Windows */
 .project-detail-window {
     height: fit-content;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: transform 0.1s ease;
 }
 
@@ -61,7 +61,7 @@
     font-family: var(--font-main);
     font-size: var(--font-size-small);
     text-decoration: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: all 0.1s ease;
     font-weight: bold;
 }
