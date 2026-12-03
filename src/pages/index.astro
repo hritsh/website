@@ -45,6 +45,10 @@ import { siteData } from "../data/site";
 
 		<!-- Footer -->
 		<footer class="standard-dialog footer">
+			<p id="site-traffic-counts" class="dialog-text traffic-counts" hidden>
+				<span data-counter="homepage" hidden><strong></strong> <span data-label>homepage hits</span></span>
+				<span data-counter="lastfm" hidden><strong></strong> <span data-label>Last.fm redirects</span></span>
+			</p>
 			<p class="dialog-text">{siteData.footer}</p>
 		</footer>
 	</div>
@@ -54,4 +58,41 @@ import { siteData } from "../data/site";
 
 <script>
 	import "/src/scripts/lastfm.js";
+
+	const counters = document.querySelector("#site-traffic-counts");
+	if (counters instanceof HTMLElement) {
+		fetch("https://analytics.64-181-236-31.sslip.io/api/public/counters", { credentials: "omit" })
+			.then((response) => response.ok ? response.json() : null)
+			.then((data) => {
+				for (const field of counters.querySelectorAll<HTMLElement>("[data-counter]")) {
+					const value = data?.[field.dataset.counter ?? ""];
+					if (!Number.isSafeInteger(value?.count) || value.count < 0) continue;
+
+					const number = field.querySelector("strong");
+					const label = field.querySelector("[data-label]");
+					if (!number || !label) continue;
+					number.textContent = String(value.count).padStart(6, "0");
+					if (value.adjusted) {
+						label.textContent = field.dataset.counter === "homepage"
+							? "homepage counter"
+							: "Last.fm counter";
+					}
+					field.hidden = false;
+					counters.hidden = false;
+				}
+			})
+			.catch(() => {});
+	}
 </script>
+
+<style>
+	.traffic-counts > span:not([hidden]) {
+		display: inline-block;
+		margin-inline: 0.5rem;
+	}
+
+	.traffic-counts strong {
+		font-family: monospace;
+		letter-spacing: 0.08em;
+	}
+</style>

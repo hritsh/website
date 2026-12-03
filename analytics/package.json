@@ -1,0 +1,11 @@
+{
+  "name": "hritish-site-analytics",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "dependencies": {
+    "@tabler/core": "1.8.1",
+    "chart.js": "4.6.2"
+  },
+  "devDependencies": { "vite": "^7.3.1" }
+}

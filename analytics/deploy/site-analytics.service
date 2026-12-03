@@ -1,0 +1,19 @@
+[Unit]
+Description=Private hritish.com analytics dashboard
+After=network.target
+
+[Service]
+User=site-analytics
+Group=site-analytics
+StateDirectory=site-analytics
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/site-analytics/serve.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

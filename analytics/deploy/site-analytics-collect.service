@@ -1,0 +1,18 @@
+[Unit]
+Description=Archive Cloudflare HTTP analytics into SQLite
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=site-analytics
+Group=site-analytics
+StateDirectory=site-analytics
+StateDirectoryMode=0700
+EnvironmentFile=/etc/site-analytics/collector.env
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/site-analytics/collect.py
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

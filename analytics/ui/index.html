@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Analytics · hritish.com</title>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header class="topbar border-bottom">
+    <div class="container-xl topbar-inner">
+      <a class="brand" href="/">hritish.com <span> / </span> Analytics</a>
+      <nav aria-label="Dashboard">
+        <a href="#traffic">Traffic</a><a href="#requests">Requests</a><a href="#display">Public counters</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container-xl dashboard">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div>
+        <h1 class="mb-2">Site analytics</h1>
+        <p class="text-secondary mb-0" id="coverage">Loading Cloudflare archive…</p>
+        <details class="text-secondary coverage mt-2" id="coverage-details" hidden>
+          <summary>Archive coverage</summary>
+          <ul class="mb-0 mt-2" id="coverage-intervals"></ul>
+        </details>
+      </div>
+      <form id="time-filter" class="d-flex align-items-end flex-wrap gap-2">
+        <label class="form-label mb-0">Time range
+          <select class="form-select" name="range">
+            <option value="1">Last 24 hours</option><option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option><option value="all">All archived</option>
+            <option value="custom">Custom range</option>
+          </select>
+        </label>
+        <label class="form-label mb-0 custom-date" hidden>From <input class="form-control" name="start" type="datetime-local"></label>
+        <label class="form-label mb-0 custom-date" hidden>To <input class="form-control" name="end" type="datetime-local"></label>
+        <button type="submit" class="btn btn-primary">Apply</button>
+      </form>
+    </div>
+    <div class="alert alert-danger" role="alert" id="error" hidden></div>
+
+    <section id="traffic" aria-label="Traffic">
+      <div class="row row-cards mb-3">
+        <div class="col-sm-6"><article class="card card-body">
+          <div class="text-secondary">Homepage hits · all time</div>
+          <div class="metric mt-1" id="total-homepage">—</div>
+          <div class="text-secondary">Successful GET requests to hritish.com/</div>
+        </article></div>
+        <div class="col-sm-6"><article class="card card-body">
+          <div class="text-secondary">Last.fm redirects · all time</div>
+          <div class="metric mt-1" id="total-lastfm">—</div>
+          <div class="text-secondary">Redirect responses at lastfm.hritish.com/</div>
+        </article></div>
+      </div>
+      <article class="card mb-4">
+        <div class="card-header"><h2 class="card-title">Requests over time</h2></div>
+        <div class="card-body">
+          <div class="chart"><canvas id="traffic-chart" aria-label="Homepage and Last.fm requests over time" role="img"></canvas></div>
+          <p id="chart-empty" class="text-secondary mb-0" hidden>No aggregate counts archived for this range.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="card mb-4" id="requests">
+      <div class="card-header justify-content-between flex-wrap gap-2">
+        <h2 class="card-title">HTTP requests</h2>
+        <span class="text-secondary">Cloudflare sampled records · timestamps in UTC</span>
+      </div>
+      <div class="card-body">
+        <form id="request-filter" class="request-filters">
+          <label class="form-label">Hostname<input class="form-control" name="host" placeholder="lastfm.hritish.com"></label>
+          <label class="form-label">Path contains<input class="form-control" name="path" placeholder="/projects"></label>
+          <label class="form-label">IP address<input class="form-control" name="ip" placeholder="IPv4 or IPv6"></label>
+          <label class="form-label">Status<input class="form-control" name="status" type="number" min="100" max="599" placeholder="301"></label>
+          <label class="form-label">Method<select class="form-select" name="method"><option value="">Any</option><option>GET</option><option>HEAD</option><option>POST</option><option>OPTIONS</option><option>PUT</option><option>DELETE</option><option>PATCH</option></select></label>
+          <label class="form-label">Country code<input class="form-control" name="country" placeholder="US"></label>
+          <label class="form-label">Referrer contains<input class="form-control" name="referrer" placeholder="instagram.com"></label>
+          <div class="d-flex gap-2 filter-actions">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <button class="btn" type="reset">Reset</button>
+          </div>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+          <thead><tr><th>Time</th><th>Method</th><th>Host</th><th>Path</th><th>Status</th><th>Client IP</th><th>Country</th><th></th></tr></thead>
+          <tbody id="request-rows"></tbody>
+        </table>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="text-secondary" id="results" role="status"></span>
+        <div class="btn-list">
+          <button class="btn btn-sm" type="button" id="previous">Previous</button>
+          <button class="btn btn-sm" type="button" id="next">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="display">
+      <div class="card-header"><h2 class="card-title">Public counters</h2></div>
+      <div class="card-body">
+        <p class="text-secondary">The offset is added to the archived total, then the minimum and maximum are applied. Leave the maximum empty for no cap.</p>
+        <div class="row row-cards" id="counter-forms"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="request-detail" class="card">
+    <div class="card-header justify-content-between">
+      <h2 class="card-title">Request details</h2>
+      <form method="dialog"><button class="btn btn-sm">Close</button></form>
+    </div>
+    <div class="card-body"><dl id="detail-fields"></dl></div>
+  </dialog>
+  <template id="counter-template">
+    <div class="col-md-6">
+      <form class="counter-config border rounded p-3">
+        <h3 class="mb-2"></h3>
+        <p class="text-secondary counter-preview"></p>
+        <div class="counter-inputs">
+          <label class="form-label">Minimum<input class="form-control" name="minimum" type="number" min="0" max="1000000000000" required></label>
+          <label class="form-label">Maximum<input class="form-control" name="maximum" type="number" min="0" max="1000000000000"></label>
+          <label class="form-label">Offset<input class="form-control" name="offset" type="number" min="-1000000000000" max="1000000000000" required></label>
+        </div>
+        <label class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="enabled">
+          <span class="form-check-label">Show on homepage</span>
+        </label>
+        <div class="d-flex gap-3 align-items-center mt-2">
+          <button class="btn btn-primary" type="submit">Save</button>
+          <span class="save-status" role="status"></span>
+        </div>
+      </form>
+    </div>
+  </template>
+</body>
+</html>
