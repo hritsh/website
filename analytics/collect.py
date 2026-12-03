@@ -30,7 +30,7 @@ REQUEST_FIELDS = """
     userAgent clientRequestQuery clientAsn clientASNDescription clientDeviceType cacheStatus
     coloCode clientRequestHTTPProtocol clientRequestScheme edgeResponseContentTypeName
     edgeResponseBytes originResponseStatus securityAction securitySource edgeTimeToFirstByteMs
-    clientSSLProtocol clientRequestSource
+    clientSSLProtocol requestSource
 """.split()
 
 
@@ -108,14 +108,34 @@ def aggregate(api, start, end, settings):
         record_coverage(db, GROUPS, start, end)
 
 
-def raw_requests(api, start, end, settings):
+def request_selection(settings):
     available = set(settings["availableFields"])
-    fields = [field for field in REQUEST_FIELDS if field in available][:settings["maxNumberOfFields"]]
+    fields = [field for field in REQUEST_FIELDS if field in available]
+    # These date buckets are derivable from the request timestamp.
+    redundant = {"date", "datetimeFifteenMinutes", "datetimeFiveMinutes", "datetimeHour", "datetimeMinute"}
+    fields.extend(sorted(available.difference(fields, redundant)))
     if not {"rayName", "datetime", "clientRequestHTTPHost"}.issubset(fields):
         raise ValueError("Cloudflare did not grant the required request identification fields.")
+    selection, nested = [], {}
+    remaining = settings["maxNumberOfFields"]
+    for field in fields:
+        parent, separator, child = field.partition("_")
+        cost = 2 if separator and parent not in nested else 1
+        if cost > remaining:
+            continue
+        remaining -= cost
+        if separator:
+            nested.setdefault(parent, []).append(child)
+        else:
+            selection.append(field)
+    selection.extend(f"{parent} {{ {' '.join(children)} }}" for parent, children in nested.items())
+    return " ".join(selection)
+
+
+def raw_requests(api, start, end, settings):
     limit = min(5000, settings["maxPageSize"])
     rows = api.query(
-        f"""{REQUESTS}(limit: {limit}, filter: $filter) {{ {' '.join(fields)} }}""",
+        f"""{REQUESTS}(limit: {limit}, filter: $filter) {{ {request_selection(settings)} }}""",
         {"filter": time_filter(start, end)}, ", $filter: ZoneHttpRequestsAdaptiveFilter_InputObject!",
     )[REQUESTS]
     if len(rows) == limit:
@@ -138,7 +158,7 @@ def raw_requests(api, start, end, settings):
         record_coverage(db, REQUESTS, start, end)
 
 
-def archive(api, stream, settings, importer, now):
+def archive(api, stream, settings, importer, now, refresh=False):
     if not settings["enabled"]:
         raise ValueError(f"Cloudflare does not enable {stream} for this zone.")
     # Stay a few minutes inside Cloudflare's moving retention boundary.
@@ -153,6 +173,8 @@ def archive(api, stream, settings, importer, now):
         intervals = db.execute(
             "SELECT start, end FROM coverage WHERE stream = ? ORDER BY start", (stream,)
         ).fetchall()
+    if refresh:
+        intervals = []
     cursor = earliest
     for interval in [*intervals, {"start": end, "end": end}]:
         segment_end = min(interval["start"], end)
@@ -169,6 +191,8 @@ def archive(api, stream, settings, importer, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--settings", action="store_true", help="Print dataset capabilities and exit")
+    parser.add_argument("--refresh-requests", action="store_true",
+                        help="Re-query the retained request details and update matching Ray IDs")
     args = parser.parse_args()
     api = Cloudflare()
     settings = api.settings()
@@ -181,7 +205,8 @@ def main():
         failed = False
         for stream, importer in ((GROUPS, aggregate), (REQUESTS, raw_requests)):
             try:
-                archive(api, stream, settings[stream], importer, int(time.time()))
+                archive(api, stream, settings[stream], importer, int(time.time()),
+                        refresh=args.refresh_requests and stream == REQUESTS)
             except (OSError, ValueError) as error:
                 print(f"{stream}: {error}", flush=True)
                 failed = True
