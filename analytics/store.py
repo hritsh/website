@@ -4,6 +4,22 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 METRICS = {"homepage": "Homepage hits", "lastfm": "Last.fm redirects"}
+# Denormalized request details used by the dashboard's breakdowns.
+FACTS = {
+    "browser": "$.userAgentBrowser", "os": "$.userAgentOS", "device": "$.clientDeviceType",
+    "asn": "$.clientAsn", "asn_name": "$.clientASNDescription", "colo": "$.coloCode",
+    "cache": "$.cacheStatus", "ttfb": "$.edgeTimeToFirstByteMs", "bytes": "$.edgeResponseBytes",
+    "ref_host": "$.clientRefererHost", "bot": "$.verifiedBotCategory",
+    "protocol": "$.clientRequestHTTPProtocol", "content_type": "$.edgeResponseContentTypeName",
+    "security": "$.securityAction", "ua": "$.userAgent", "query": "$.clientRequestQuery",
+}
+# Paths and hosts that only vulnerability scanners request.
+PATTERN = ("(" + " OR ".join(f"instr(lower(path), '{needle}') > 0" for needle in (
+    ".php", "wp-", "/.env", "/.git", "cgi-bin", ".asp", "xmlrpc", ".sql", "/vendor/", "/.aws",
+    "/.ds_store", ".bak", "/actuator", "/boaform", "/owa/", "/.well-known/security", "/druid",
+    "/admin", "/config", "/setup", "/shell", "/eval", "/.vscode", "/server-status", "credentials",
+    "docker", "/.npmrc", "/.pypirc", "settings.py", "web.config", "phpinfo", "/.svn", "/.htaccess",
+)) + " OR host GLOB '*:*' OR host GLOB '*.')")
 DB_PATH = os.environ.get("ANALYTICS_DB", "/var/lib/site-analytics/analytics.sqlite3")
 
 
@@ -46,6 +62,25 @@ def initialize():
                 maximum INTEGER, offset INTEGER NOT NULL, enabled INTEGER NOT NULL
             );
         """)
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
+        for column in FACTS:
+            if column not in columns:
+                db.execute(f"ALTER TABLE requests ADD COLUMN {column}")
+        assignments = ", ".join(f"{column} = json_extract(payload, '{path}')" for column, path in FACTS.items())
+        if "pattern" not in columns:
+            db.execute("ALTER TABLE requests ADD COLUMN pattern INTEGER")
+        pattern = PATTERN.replace("path", "NEW.path").replace("host GLOB", "NEW.host GLOB")
+        db.executescript(f"""
+            DROP TRIGGER IF EXISTS requests_facts;
+            CREATE TRIGGER requests_facts AFTER INSERT ON requests BEGIN
+                UPDATE requests SET {assignments.replace("payload", "NEW.payload")} WHERE ray = NEW.ray;
+                UPDATE requests SET pattern = {pattern} WHERE ray = NEW.ray;
+            END;
+            CREATE INDEX IF NOT EXISTS requests_pattern ON requests(pattern, ip);
+            CREATE INDEX IF NOT EXISTS requests_host ON requests(host, timestamp);
+        """)
+        db.execute(f"UPDATE requests SET pattern = {PATTERN} WHERE pattern IS NULL")
+        db.execute(f"UPDATE requests SET {assignments} WHERE browser IS NULL AND json_extract(payload, '$.userAgentBrowser') IS NOT NULL")
 
 
 def counters(db):

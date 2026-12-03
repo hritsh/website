@@ -147,7 +147,7 @@ def raw_requests(api, start, end, settings):
         return
 
     with database() as db:
-        db.executemany("INSERT OR REPLACE INTO requests VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+        db.executemany("INSERT OR REPLACE INTO requests (ray, timestamp, host, method, path, status, ip, country, referrer, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             (row["rayName"], int(datetime.fromisoformat(row["datetime"]).timestamp()),
              row["clientRequestHTTPHost"], row.get("clientRequestHTTPMethodName"),
              row.get("clientRequestPath"), row.get("edgeResponseStatus"),
