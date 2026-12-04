@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Window from "../components/Window.astro";
-import { techData } from "../data/tech";
+import { setupData, techData } from "../data/tech";
 import { siteData } from "../data/site";
 ---
 
@@ -10,6 +10,29 @@ import { siteData } from "../data/site";
 	<div class="master-container">
 		<Navbar pageTitle="Tech Stack" />
 		<div class="tech-full-width">
+			{
+				setupData.map(({ category, items }) => (
+					<Window title={category} class="tech-category-window">
+						<div class="tech-finder setup-finder">
+							{items.map((item) => {
+								const Tag = item.href ? "a" : "div";
+								return (
+									<Tag class="tech-item setup-item" href={item.href} target={item.href ? "_blank" : undefined} rel={item.href ? "noreferrer" : undefined}>
+										<img class="tech-icon" src={item.icon} alt="" loading="lazy" />
+										<span class="tech-name">
+											{item.name}
+											{item.contributor && (
+												<span class="contributor-tag" tabindex="0" aria-label="Proud contributor" data-tooltip="Proud contributor ♥">[C]</span>
+											)}
+										</span>
+										{item.note && <span class="setup-note">{item.note}</span>}
+									</Tag>
+								);
+							})}
+						</div>
+					</Window>
+				))
+			}
 			{
 				techData.map(({ category, skills }) => (
 					<Window title={category} class="tech-category-window">
@@ -95,6 +118,51 @@ import { siteData } from "../data/site";
 		border-radius: 4px;
 		filter: contrast(1.2) saturate(1) drop-shadow(1px 1px 0 #fff) drop-shadow(2px 2px 0 #000);
 		background: #e0e0e0;
+	}
+
+	.setup-finder {
+		grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	}
+
+	.setup-item {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.setup-note {
+		margin-top: 2px;
+		font-family: var(--font-main);
+		font-size: 10pt;
+		color: #444;
+		line-height: 1.1;
+	}
+
+	.contributor-tag {
+		position: relative;
+		margin-left: 3px;
+		font-size: 10pt;
+		cursor: help;
+	}
+
+	.contributor-tag::after {
+		content: attr(data-tooltip);
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + 4px);
+		transform: translateX(-50%);
+		padding: 2px 6px;
+		white-space: nowrap;
+		font-weight: normal;
+		background: #ffffe1;
+		border: 1px solid #000;
+		box-shadow: 1px 1px 0 #000;
+		visibility: hidden;
+		z-index: 10;
+	}
+
+	.contributor-tag:hover::after,
+	.contributor-tag:focus::after {
+		visibility: visible;
 	}
 
 	.tech-name {

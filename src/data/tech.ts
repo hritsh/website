@@ -126,3 +126,46 @@ export const mainTechStack: TechSkill[] = [
     { name: "Google Cloud", devicon: "googlecloud" },
     { name: "PostgreSQL", devicon: "postgresql" }
 ];
+export interface SetupItem {
+    name: string;
+    icon: string;
+    note?: string;
+    href?: string;
+    contributor?: boolean;
+}
+
+export interface SetupCategory {
+    category: string;
+    items: SetupItem[];
+}
+
+const simpleIcon = (slug: string) => `https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/${slug}.svg`;
+
+export const setupData: SetupCategory[] = [
+    {
+        category: "Current Setup",
+        items: [
+            { name: "T3 Code", icon: "/setup/t3code.png", note: "agent workspace", href: "https://github.com/pingdotgg/t3code" },
+            { name: "Claude Code", icon: simpleIcon("claude"), note: "coding agent" },
+            { name: "Codex", icon: "/setup/codex.png", note: "coding agent" },
+            { name: "Pi", icon: "/setup/pi.svg", note: "coding agent" },
+            { name: "Cra", icon: "/setup/cra.png", note: "agent browser", contributor: true },
+            { name: "Obsidian", icon: simpleIcon("obsidian"), note: "notes" },
+            { name: "Spark Mail", icon: "/setup/spark.png", note: "email" },
+            { name: "Tailscale", icon: simpleIcon("tailscale"), note: "mesh VPN" },
+        ],
+    },
+    {
+        category: "Self-Hosted",
+        items: [
+            { name: "Jellyfin", icon: simpleIcon("jellyfin"), note: "media server" },
+            { name: "MacBook Air", icon: simpleIcon("apple"), note: "always-on home server" },
+            { name: "OnePlus 8", icon: simpleIcon("oneplus"), note: "rooted, headless, local LLM" },
+            { name: "Oracle Cloud", icon: "/setup/oci.svg", note: "2 always-free VMs" },
+            { name: "RackNerd VPS", icon: "/setup/vps.svg", note: "WireGuard + AdGuard" },
+            { name: "Vaultwarden", icon: simpleIcon("vaultwarden"), note: "passwords" },
+            { name: "WireGuard", icon: simpleIcon("wireguard"), note: "VPN" },
+            { name: "Docker", icon: simpleIcon("docker"), note: "everything else" },
+        ],
+    },
+];
