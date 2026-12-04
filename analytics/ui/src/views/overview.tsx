@@ -3,6 +3,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "rec
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Bot, Globe2, Info, Radar, ShieldAlert, Sparkles, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -240,7 +241,9 @@ function InsightsCard({ insights, addFilter, setTraffic }: { insights: Insight[]
 
 function Breakdown({ title, data, tabs, addFilter }: { title: string; data: Insights; tabs: [string, string][]; addFilter: AddFilter }) {
   const [tab, setTab] = useState(tabs[0][0]);
-  const rows = data.breakdowns[tab] ?? [];
+  const [sort, setSort] = useState<"count" | "visitors" | "errors" | "value">("count");
+  const rows = [...(data.breakdowns[tab] ?? [])].sort((a, b) =>
+    sort === "value" ? a.value.localeCompare(b.value, undefined, { numeric: true }) : (b[sort] ?? 0) - (a[sort] ?? 0));
   return (
     <Card className="gap-0 py-0">
       <CardHeader className="flex flex-col gap-2 border-b py-3 sm:grid [.border-b]:pb-3">
@@ -254,18 +257,30 @@ function Breakdown({ title, data, tabs, addFilter }: { title: string; data: Insi
         </CardAction>
       </CardHeader>
       <div className="h-[23rem] overflow-y-auto p-2">
-        {rows.length ? <BarList rows={rows.slice(0, 12)} total={data.totals.requests} field={tab} addFilter={addFilter} /> : <Empty>No data.</Empty>}
+        {rows.length ? <BarList rows={rows.slice(0, 12)} total={data.totals.requests} field={tab} addFilter={addFilter} metric={sort === "visitors" ? "visitors" : sort === "errors" ? "errors" : "count"}
+          header={<Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
+            <SelectTrigger size="sm" className="-my-1 h-6 gap-1 border-none px-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground shadow-none"><SelectValue /></SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="count">Requests</SelectItem>
+              <SelectItem value="visitors">Unique IPs</SelectItem>
+              <SelectItem value="errors">Errors</SelectItem>
+              <SelectItem value="value">A–Z</SelectItem>
+            </SelectContent>
+          </Select>} /> : <Empty>No data.</Empty>}
       </div>
     </Card>
   );
 }
 
-function BarList({ rows, total, field, addFilter, tone }: { rows: Row[]; total: number; field: string; addFilter: AddFilter; tone?: "warning" }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
+function BarList({ rows, total, field, addFilter, tone, metric = "count", header }: {
+  rows: Row[]; total: number; field: string; addFilter: AddFilter; tone?: "warning"; metric?: "count" | "visitors" | "errors"; header?: React.ReactNode;
+}) {
+  const value = (row: Row) => row[metric] ?? 0;
+  const max = Math.max(1, ...rows.map(value));
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex justify-between px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        <span>Value</span><span>Requests</span>
+        <span>Value</span>{header ?? <span>Requests</span>}
       </div>
       {rows.map((row) => (
         <Tooltip key={row.value} delayDuration={500}>
@@ -276,12 +291,12 @@ function BarList({ rows, total, field, addFilter, tone }: { rows: Row[]; total: 
             >
               <span
                 className={cn("absolute inset-y-0.5 left-0 rounded-[5px]", tone === "warning" ? "bg-warning/15" : "bg-chart-1/15")}
-                style={{ width: `${Math.max(1.5, (100 * row.count) / max)}%` }}
+                style={{ width: `${Math.max(1.5, (100 * value(row)) / max)}%` }}
               />
               <span className={cn("relative min-w-0 truncate", field === "path" || field === "ip" ? "font-mono text-xs" : "")}>{displayValue(field, row.value)}</span>
               <span className="relative flex shrink-0 items-baseline gap-2 tabular">
-                <span className="hidden text-xs text-muted-foreground group-hover:inline">{pct(row.count, total)}</span>
-                <span className="font-medium">{compact(row.count)}</span>
+                {metric === "count" && <span className="hidden text-xs text-muted-foreground group-hover:inline">{pct(row.count, total)}</span>}
+                <span className="font-medium">{compact(value(row))}</span>
               </span>
             </button>
           </TooltipTrigger>

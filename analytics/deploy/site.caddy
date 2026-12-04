@@ -1,8 +1,4 @@
 analytics.64-181-236-31.sslip.io {
-    handle /api/public/counters {
-        reverse_proxy 127.0.0.1:8387
-    }
-
     handle {
         basicauth {
             analytics {$SITE_ANALYTICS_PASSWORD_HASH}

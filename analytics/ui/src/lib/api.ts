@@ -1,7 +1,7 @@
 export type Range = "1h" | "24h" | "7d" | "30d" | "all" | "custom";
 export type Traffic = "all" | "humans" | "bots" | "probes";
 export type Filter = { key: string; value: string; negate?: boolean };
-export type View = "overview" | "requests" | "visitors" | "counters";
+export type View = "overview" | "lastfm" | "requests" | "visitors" | "counters";
 
 export type State = {
   view: View;
@@ -34,10 +34,36 @@ export type RequestRow = Record<string, unknown> & {
   edgeResponseStatus: number; clientIP: string; clientCountryName: string;
 };
 export type Page<T> = { rows: T[]; total: number; pageSize: number };
-export type Visitor = {
+export type Place = { city?: string; region?: string; lat?: number; lon?: number };
+export type Visitor = Place & {
   ip: string; requests: number; first: string; last: string; paths: number; errors: number; probes: number;
   country: string; asn_name: string; device: string; browser: string; os: string; bot: string; hosts: string;
 };
+export type Verdict = "human" | "bot" | "scanner";
+export type LastfmVisitor = Place & {
+  ip: string; visits: number; first: string; last: string; country: string; asn_name: string; asn: string;
+  device: string; browser: string; os: string; bot: string; probes: number; referrers: string | null; paths: string;
+  verdict: Verdict; elsewhere: number;
+};
+export type Lastfm = {
+  start: string; end: string; bucketSeconds: number; visitors: LastfmVisitor[]; redirects: number;
+  series: { time: string; redirects: number }[];
+};
+export type IpDetails = {
+  ip: string; requests: number; first: string; last: string; paths: number; errors: number; probes: number;
+  country: string; asn: string; asn_name: string; bot: string; lastfm: number; homepage: number; verdict: Verdict;
+  hostname: string; location: (Place & { lat: number; lon: number }) | null;
+  hosts: { value: string; count: number }[]; userAgents: { value: string; count: number }[];
+  referrers: { value: string; count: number }[];
+  history: { time: string; host: string; method: string; path: string; query: string; status: number; ref_host: string;
+    browser: string; os: string; device: string; colo: string; bot: string; pattern: number; ua: string }[];
+};
+export type Sort = { key: string; dir: "asc" | "desc" };
+
+export function place(row: Place & { country?: string }) {
+  return [row.city, row.region && row.region !== row.city ? row.region : "", countryName(row.country ?? "")]
+    .filter((part) => part && part !== "Unknown").join(", ") || "Unknown location";
+}
 
 export const FILTER_LABELS: Record<string, string> = {
   host: "Host", path: "Path", method: "Method", status: "Status", status_class: "Status class",
@@ -50,7 +76,7 @@ const RANGES: Record<Exclude<Range, "all" | "custom">, number> = {
   "1h": 3_600_000, "24h": 86_400_000, "7d": 7 * 86_400_000, "30d": 30 * 86_400_000,
 };
 
-const VIEWS: View[] = ["overview", "requests", "visitors", "counters"];
+const VIEWS: View[] = ["overview", "lastfm", "requests", "visitors", "counters"];
 
 export function readState(): State {
   const params = new URLSearchParams(location.search);

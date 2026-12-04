@@ -1,5 +1,9 @@
 """Serve the analytics dashboard behind Caddy's authentication."""
 import json
+import socket
+import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as Timeout
 import mimetypes
 import os
 import time
@@ -8,20 +12,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import geo
+from publish import publish
 from store import METRICS, counters, database, initialize, iso
 
 ASSETS = Path(__file__).resolve().parent / "dist"
-PUBLIC_ORIGIN = "https://hritish.com"
+LASTFM = "lastfm.hritish.com"
 PAGE_SIZE = 50
 CACHE_SECONDS = 90
 _cache = {}
-
-
-def timestamp(value):
-    parsed = datetime.fromisoformat(value)
-    if parsed.tzinfo is None:
-        raise ValueError("Dates must include a time zone.")
-    return int(parsed.timestamp())
 
 
 FILTERS = {
@@ -79,6 +78,13 @@ def where(params, include_time=True):
     if traffic in TRAFFIC:
         conditions.append(TRAFFIC[traffic])
     return (" WHERE " + " AND ".join(conditions)) if conditions else "", values
+
+
+def order(params, columns, default):
+    """Build a whitelisted ORDER BY clause from the sort and dir parameters."""
+    column = columns.get(params.get("sort", [""])[0], columns[default])
+    direction = "ASC" if params.get("dir", ["desc"])[0] == "asc" else "DESC"
+    return f" ORDER BY {column} {direction}"
 
 
 def window(db, params):
@@ -246,12 +252,18 @@ def narrate(current, previous, breakdowns, heatmap, probes, counter_timeline, db
     return notes
 
 
+REQUEST_SORTS = {"time": "timestamp", "status": "status", "path": "path", "host": "host", "ip": "ip",
+                 "country": "country", "network": "asn_name", "client": "browser"}
+VISITOR_SORTS = {"requests": "requests", "paths": "paths", "errors": "errors", "first": "first", "last": "last",
+                 "ip": "ip", "country": "country", "network": "asn_name", "verdict": "verdict"}
+
+
 def requests(db, params):
     clause, values = where(params)
     page = max(1, int(params.get("page", ["1"])[0]))
     total = db.execute("SELECT COUNT(*) FROM requests" + clause, values).fetchone()[0]
     rows = db.execute(
-        "SELECT payload FROM requests" + clause + " ORDER BY timestamp DESC, ray DESC LIMIT ? OFFSET ?",
+        "SELECT payload FROM requests" + clause + order(params, REQUEST_SORTS, "time") + ", ray DESC LIMIT ? OFFSET ?",
         [*values, PAGE_SIZE, (page - 1) * PAGE_SIZE],
     )
     return {"rows": [json.loads(row["payload"]) for row in rows], "total": total, "pageSize": PAGE_SIZE}
@@ -266,11 +278,104 @@ def visitors(db, params):
                COUNT(DISTINCT path) AS paths, SUM(status >= 400) AS errors, SUM({PROBE}) AS probes,
                MAX(country) AS country, MAX(asn_name) AS asn_name, MAX(device) AS device,
                MAX(browser) AS browser, MAX(os) AS os, MAX(coalesce(bot, '')) AS bot,
-               group_concat(DISTINCT host) AS hosts
-        FROM requests{clause} GROUP BY ip ORDER BY requests DESC LIMIT ? OFFSET ?""",
+               group_concat(DISTINCT host) AS hosts,
+               CASE WHEN MAX(coalesce(bot, '')) != '' THEN 0 WHEN SUM({PROBE}) > 0 THEN 1 ELSE 2 END AS verdict
+        FROM requests{clause} GROUP BY ip{order(params, VISITOR_SORTS, "requests")}, ip LIMIT ? OFFSET ?""",
         [*values, PAGE_SIZE, (page - 1) * PAGE_SIZE]).fetchall()
-    return {"rows": [{**dict(row), "first": iso(row["first"]), "last": iso(row["last"])} for row in rows],
-            "total": total, "pageSize": PAGE_SIZE}
+    return {"rows": [{**dict(row), "first": iso(row["first"]), "last": iso(row["last"]), **(geo.locate(row["ip"]) or {})}
+                     for row in rows], "total": total, "pageSize": PAGE_SIZE}
+
+
+# Networks whose requests come from servers, such as link-preview fetchers, not people browsing.
+DATACENTERS = ("meta platforms", "facebook", "amazon", "google llc", "google cloud", "microsoft", "digitalocean",
+               "ovh", "hetzner", "oracle", "linode", "akamai", "cloudflare", "alibaba", "tencent", "vultr", "choopa",
+               "m247", "datacamp", "leaseweb", "contabo", "scaleway", "apple inc")
+SCRIPTS = ("curl", "wget", "python", "go-http", "okhttp", "java", "node-fetch", "axios", "httpclient", "libwww", "scrapy")
+
+
+def classify(bot, probes, asn_name="", browser=""):
+    """Return (verdict, label). Label names the kind of bot when the verdict is bot."""
+    network, client = (asn_name or "").lower(), (browser or "").lower()
+    if bot:
+        return "bot", bot
+    if probes:
+        return "scanner", "Scanner"
+    if any(name in client for name in SCRIPTS):
+        return "bot", "Script"
+    if "meta platforms" in network or "facebook" in network:
+        return "bot", "Link preview"
+    if any(name in network for name in DATACENTERS):
+        return "bot", "Datacenter"
+    return "human", ""
+
+
+def lastfm(db, params):
+    """Everyone who opened the Last.fm redirect, one row per IP, with its location."""
+    start, end = window(db, params)
+    clause, values = where({"start": [iso(start)], "end": [iso(end)], "host": [LASTFM]})
+    rows = [dict(row) for row in db.execute(f"""
+        SELECT ip, COUNT(*) AS visits, MIN(timestamp) AS first, MAX(timestamp) AS last,
+               MAX(country) AS country, MAX(asn_name) AS asn_name, MAX(asn) AS asn, MAX(device) AS device,
+               MAX(browser) AS browser, MAX(os) AS os, MAX(coalesce(bot, '')) AS bot, SUM({PROBE}) AS probes,
+               group_concat(DISTINCT nullif(ref_host, '')) AS referrers, group_concat(DISTINCT path) AS paths
+        FROM requests{clause} GROUP BY ip""", values)]
+    elsewhere = {}
+    if rows:
+        marks = ", ".join("?" * len(rows))
+        elsewhere = {row["ip"]: row["hits"] for row in db.execute(
+            f"SELECT ip, COUNT(*) AS hits FROM requests WHERE host != ? AND ip IN ({marks}) GROUP BY ip",
+            [LASTFM, *(row["ip"] for row in rows)])}
+    for row in rows:
+        row["verdict"], row["bot"] = classify(row["bot"], row["probes"], row["asn_name"], row["browser"])
+        row.update(first=iso(row["first"]), last=iso(row["last"]),
+                   elsewhere=elsewhere.get(row["ip"], 0), **(geo.locate(row["ip"]) or {}))
+    offset = max(-14 * 3600, min(14 * 3600, int(params.get("tz", ["0"])[0]) * 60))
+    bucket = 3600 if end - start <= 2 * 86400 else 86400
+    hits = {row["bucket"]: row["hits"] for row in db.execute("""
+        SELECT (hour + ?) / ? * ? - ? AS bucket, SUM(hits) AS hits FROM hourly
+        WHERE metric = 'lastfm' AND hour >= ? AND hour < ? GROUP BY bucket""",
+        (offset, bucket, bucket, offset, start // 3600 * 3600, end))}
+    first = (start + offset) // bucket * bucket - offset
+    series = [{"time": iso(moment), "redirects": hits.get(moment, 0)} for moment in range(first, end, bucket)]
+    return {"start": iso(start), "end": iso(end), "bucketSeconds": bucket, "visitors": rows,
+            "redirects": sum(hits.values()), "series": series}
+
+
+_resolver = ThreadPoolExecutor(max_workers=4)
+
+
+def reverse_dns(ip):
+    try:
+        return _resolver.submit(lambda: socket.gethostbyaddr(ip)[0]).result(timeout=2)
+    except (OSError, Timeout):
+        return ""
+
+
+def ip_details(db, params):
+    ip = params.get("ip", [""])[0]
+    if not ip:
+        raise ValueError("Choose an IP address.")
+    summary = db.execute(f"""
+        SELECT COUNT(*) AS requests, MIN(timestamp) AS first, MAX(timestamp) AS last, COUNT(DISTINCT path) AS paths,
+               SUM(status >= 400) AS errors, SUM(pattern OR status IN (403, 404, 405)) AS probes, MAX(country) AS country, MAX(asn) AS asn,
+               MAX(asn_name) AS asn_name, MAX(coalesce(bot, '')) AS bot, MAX(browser) AS browser,
+               SUM(host = ?) AS lastfm, SUM(host IN ('hritish.com', 'www.hritish.com')) AS homepage
+        FROM requests WHERE ip = ?""", (LASTFM, ip)).fetchone()
+    if not summary["requests"]:
+        raise ValueError("No requests from that IP.")
+    group = lambda column: [dict(row) for row in db.execute(
+        f"SELECT coalesce({column}, '') AS value, COUNT(*) AS count FROM requests WHERE ip = ? "
+        "GROUP BY value ORDER BY count DESC LIMIT 12", (ip,))]
+    history = [{**dict(row), "time": iso(row["timestamp"])} for row in db.execute("""
+        SELECT timestamp, host, method, path, query, status, ref_host, browser, os, device, colo, bot, pattern, ua
+        FROM requests WHERE ip = ? ORDER BY timestamp DESC LIMIT 300""", (ip,))]
+    for row in history:
+        del row["timestamp"]
+    kind, label = classify(summary["bot"], summary["probes"], summary["asn_name"], summary["browser"])
+    return {"ip": ip, **dict(summary), "first": iso(summary["first"]), "last": iso(summary["last"]),
+            "verdict": kind, "bot": label, "hostname": reverse_dns(ip),
+            "location": geo.locate(ip), "hosts": group("host"), "userAgents": group("ua"),
+            "referrers": group("ref_host"), "history": history}
 
 
 def save_display(db, body):
@@ -292,46 +397,52 @@ def save_display(db, body):
     return counters(db)[metric]
 
 
+def publish_quietly():
+    try:
+        publish()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+
+
 class Handler(BaseHTTPRequestHandler):
-    def send(self, code, payload, mime="application/json", cors=False):
+    def send(self, code, payload, mime="application/json"):
         self.send_response(code)
         self.send_header("Content-Type", mime)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cache-Control", "public, max-age=60" if cors and code == 200 else "no-store")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                          "img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
-        if cors:
-            self.send_header("Access-Control-Allow-Origin", PUBLIC_ORIGIN)
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
 
-    def json(self, body, code=200, cors=False):
-        self.send(code, json.dumps(body).encode(), cors=cors)
+    def json(self, body, code=200):
+        self.send(code, json.dumps(body).encode())
 
     def do_GET(self):
         url = urlsplit(self.path)
         params = parse_qs(url.query, keep_blank_values=True)
         try:
-            if url.path in ("/api/public/counters", "/api/insights", "/api/requests", "/api/visitors"):
+            if url.path in ("/api/insights", "/api/requests", "/api/visitors", "/api/lastfm", "/api/ip"):
                 with database() as db:
-                    if url.path == "/api/public/counters":
-                        return self.json({name: {
-                            "count": item["displayed"] if item["enabled"] else None,
-                            "adjusted": item["enabled"] and item["displayed"] != item["actual"],
-                        } for name, item in counters(db).items()}, cors=True)
                     if url.path == "/api/insights":
-                        cached = _cache.get(url.query)
-                        if not cached or cached[0] < time.monotonic() - CACHE_SECONDS:
+                        # The refresh button sends fresh=1 to skip the cache. It is not part of the cache key.
+                        key = "&".join(part for part in url.query.split("&") if not part.startswith("fresh="))
+                        cached = _cache.get(key)
+                        if "fresh" in params or not cached or cached[0] < time.monotonic() - CACHE_SECONDS:
                             if len(_cache) > 64:
                                 _cache.clear()
-                            cached = _cache[url.query] = (time.monotonic(), insights(db, params))
+                            cached = _cache[key] = (time.monotonic(), insights(db, params))
                         return self.json(cached[1])
+                    if url.path == "/api/lastfm":
+                        return self.json(lastfm(db, params))
+                    if url.path == "/api/ip":
+                        return self.json(ip_details(db, params))
                     if url.path == "/api/visitors":
                         return self.json(visitors(db, params))
                     return self.json(requests(db, params))
-            if url.path == "/" or url.path in ("/requests", "/visitors", "/counters"):
+            if url.path == "/" or url.path in ("/lastfm", "/requests", "/visitors", "/counters"):
                 asset = ASSETS / "index.html"
             elif url.path.startswith("/assets/") and url.path.count("/") == 2:
                 asset = ASSETS / "assets" / url.path.split("/")[-1]
@@ -359,6 +470,7 @@ class Handler(BaseHTTPRequestHandler):
             with database() as db:
                 updated = save_display(db, body)
             _cache.clear()
+            threading.Thread(target=publish_quietly, daemon=True).start()
             return self.json(updated)
         except (ValueError, OverflowError) as error:
             return self.json({"error": str(error)}, 400)

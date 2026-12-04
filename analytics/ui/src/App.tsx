@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toolbar } from "@/components/toolbar";
 import { Overview } from "@/views/overview";
+import { Lastfm } from "@/views/lastfm";
 import { Requests } from "@/views/requests";
 import { Visitors } from "@/views/visitors";
 import { Counters } from "@/views/counters";
 import { api, query, readState, relative, writeState, type Filter, type Insights, type State, type View } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-const NAV: [View, string][] = [["overview", "Overview"], ["requests", "Requests"], ["visitors", "Visitors"], ["counters", "Counters"]];
+const NAV: [View, string][] = [["overview", "Overview"], ["lastfm", "Last.fm"], ["requests", "Requests"], ["visitors", "Visitors"], ["counters", "Counters"]];
 
 export default function App() {
   const [state, setState] = useState<State>(readState);
@@ -18,6 +19,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
+  const fresh = useRef(false);
+  const [refreshed, setRefreshed] = useState<number>();
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
 
   const update = useCallback((patch: Partial<State>) => setState((current) => {
@@ -41,8 +44,11 @@ export default function App() {
   useEffect(() => {
     let live = true;
     setLoading(true);
-    api<Insights>(`/api/insights?${key}`)
-      .then((result) => { if (live) { setData(result); setError(""); } })
+    // A manual refresh skips the server's 90-second cache.
+    const url = `/api/insights?${key}${fresh.current ? "&fresh=1" : ""}`;
+    fresh.current = false;
+    api<Insights>(url)
+      .then((result) => { if (live) { setData(result); setError(""); setRefreshed(Date.now()); } })
       .catch((e) => live && setError(e.message))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
@@ -67,7 +73,7 @@ export default function App() {
             <span className="rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground">Analytics</span>
             <div className="ml-auto flex items-center gap-3">
               {synced && (
-                <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex" title={new Date(synced).toLocaleString()}>
+                <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex" title={`Last Cloudflare sync ${new Date(synced).toLocaleString()}. The collector syncs every 15 minutes.${refreshed ? ` Dashboard refreshed ${new Date(refreshed).toLocaleTimeString()}.` : ""}`}>
                   <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-success" /></span>
                   Synced {relative(synced)}
                 </span>
@@ -97,12 +103,19 @@ export default function App() {
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold tracking-tight">{NAV.find(([v]) => v === state.view)?.[1]}</h1>
           </div>
-          {state.view !== "counters" && (
-            <Toolbar state={state} update={update} breakdowns={data?.breakdowns} loading={loading} refresh={() => setVersion((v) => v + 1)} />
+          {state.view !== "counters" && state.view !== "lastfm" && (
+            <Toolbar state={state} update={update} breakdowns={data?.breakdowns} loading={loading} refresh={() => { fresh.current = true; setVersion((v) => v + 1); }} />
           )}
           {error && <div className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>}
           {state.view === "overview" && (
             <Overview data={data} loading={loading} addFilter={addFilter} setTraffic={(traffic) => update({ traffic })} />
+          )}
+          {state.view === "lastfm" && (
+            <Lastfm state={state} update={update} version={version} refresh={() => setVersion((v) => v + 1)} showRequests={(ip) => {
+              const next = { ...state, view: "requests" as View, filters: [{ key: "host", value: "lastfm.hritish.com" }, { key: "ip", value: ip }] };
+              writeState(next);
+              setState(next);
+            }} />
           )}
           {state.view === "requests" && <Requests state={state} update={update} addFilter={addFilter} version={version} />}
           {state.view === "visitors" && (

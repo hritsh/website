@@ -2,8 +2,14 @@
 
 The dashboard runs on the second Oracle VPS behind Caddy at
 [analytics.64-181-236-31.sslip.io](https://analytics.64-181-236-31.sslip.io/).
-Sign in as `analytics`. Only `/api/public/counters` is public. The homepage
-shows a counter when its **Show on homepage** setting is enabled.
+Sign in as `analytics`. Every path requires the password. The homepage reads
+its counters from [hritsh/site-counters](https://github.com/hritsh/site-counters)
+(`counters.json` on raw.githubusercontent.com, cached for five minutes). The
+collector pushes that file after each run, and the dashboard pushes it when you
+save counter settings. A counter shows only when **Show on homepage** is on.
+Pushes use a write-only deploy key for that one repository, stored in
+`/var/lib/site-analytics/publish/`. Each push replaces the branch with a single
+commit.
 
 ## Dashboard
 
@@ -11,8 +17,15 @@ The UI is React with shadcn/ui components, Tailwind, Recharts and a d3-geo
 world map. Views: **Overview** (KPIs vs the previous period, traffic chart,
 generated insights, country map, breakdowns, weekday/hour heatmap, probed
 paths), **Requests** (searchable sampled requests with a detail drawer),
-**Visitors** (IPs ranked by requests with a scanner/bot/human verdict) and
-**Counters**. Filters live in the URL, so views can be bookmarked. Click any
+**Visitors** (IPs with a scanner/bot/human verdict), **Last.fm** (everyone
+who opened the Last.fm redirect, on a map of city-level locations, with
+link-preview crawlers, datacenters and scripts separated from people) and
+**Counters**. Every table sorts by its column headers. Clicking an IP opens its
+details: location, network, reverse DNS, user agents and full request history.
+Locations come from the free DB-IP City Lite database, which the collector
+downloads once a month to `/var/lib/site-analytics/` (needs the
+`python3-maxminddb` package). The refresh button bypasses the server's
+90-second cache; new Cloudflare data arrives every 15 minutes. Filters live in the URL, so views can be bookmarked. Click any
 breakdown row to filter by it; shift-click to exclude it. The traffic toggle
 splits requests into verified bots, scanners (known exploit paths, 403/404/405
 responses, and every request from an IP that ever probed an exploit path) and

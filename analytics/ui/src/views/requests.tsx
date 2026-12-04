@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { api, countryName, flag, number, query, relative, type Filter, type Page, type RequestRow, type State } from "@/lib/api";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
+import { SortHead } from "@/components/sort-head";
+import { api, countryName, flag, number, query, relative, type Filter, type Page, type RequestRow, type Sort, type State } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export function statusTone(status: number) {
@@ -31,12 +32,13 @@ export function Requests({ state, update, addFilter, version }: {
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<RequestRow | null>(null);
   const [search, setSearch] = useState(state.search);
-  const key = query(state);
+  const [sort, setSort] = useState<Sort>({ key: "time", dir: "desc" });
+  const key = query(state, { sort: sort.key, dir: sort.dir });
 
   useEffect(() => setPage(1), [key]);
   useEffect(() => {
     let live = true;
-    api<Page<RequestRow>>(`/api/requests?${query(state, { page })}`)
+    api<Page<RequestRow>>(`/api/requests?${query(state, { page, sort: sort.key, dir: sort.dir })}`)
       .then((result) => live && (setData(result), setError("")))
       .catch((e) => live && setError(e.message));
     return () => { live = false; };
@@ -61,12 +63,12 @@ export function Requests({ state, update, addFilter, version }: {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="w-40">Time</TableHead>
-              <TableHead className="w-16">Status</TableHead>
-              <TableHead>Request</TableHead>
-              <TableHead className="hidden md:table-cell">IP</TableHead>
-              <TableHead className="hidden lg:table-cell">Network</TableHead>
-              <TableHead className="hidden xl:table-cell">Client</TableHead>
+              <SortHead id="time" sort={sort} setSort={setSort} className="w-40">Time</SortHead>
+              <SortHead id="status" sort={sort} setSort={setSort} className="w-20">Status</SortHead>
+              <SortHead id="path" sort={sort} setSort={setSort} initial="asc">Request</SortHead>
+              <SortHead id="ip" sort={sort} setSort={setSort} initial="asc" className="hidden md:table-cell">IP</SortHead>
+              <SortHead id="network" sort={sort} setSort={setSort} initial="asc" className="hidden lg:table-cell">Network</SortHead>
+              <SortHead id="client" sort={sort} setSort={setSort} initial="asc" className="hidden xl:table-cell">Client</SortHead>
             </TableRow>
           </TableHeader>
           <TableBody>

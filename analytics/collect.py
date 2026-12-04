@@ -1,5 +1,6 @@
 """Archive Cloudflare aggregate counts and individual sampled requests."""
 import argparse
+import subprocess
 import fcntl
 import json
 import os
@@ -7,6 +8,8 @@ import time
 from datetime import datetime
 from urllib.request import Request, urlopen
 
+import geo
+from publish import publish
 from store import DB_PATH, database, initialize, iso, record_coverage
 
 API = "https://api.cloudflare.com/client/v4"
@@ -210,6 +213,12 @@ def main():
             except (OSError, ValueError) as error:
                 print(f"{stream}: {error}", flush=True)
                 failed = True
+        for name, task in (("geolocation", geo.update), ("counters", publish)):
+            try:
+                if task():
+                    print(f"updated {name}", flush=True)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                print(f"{name}: {error}", flush=True)
         if failed:
             raise SystemExit(1)
 
