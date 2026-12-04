@@ -61,8 +61,8 @@ import { siteData } from "../data/site";
 
 	const counters = document.querySelector("#site-traffic-counts");
 	if (counters instanceof HTMLElement) {
-		// The analytics collector pushes these counts to GitHub, so the dashboard needs no public endpoint.
-		fetch("https://raw.githubusercontent.com/hritsh/site-counters/main/counters.json", { credentials: "omit" })
+		// The analytics server pushes these counts to a Cloudflare Worker, so the dashboard needs no public endpoint.
+		fetch("https://counters.hritish.com/counters.json", { credentials: "omit" })
 			.then((response) => response.ok ? response.json() : null)
 			.then((data) => {
 				for (const field of counters.querySelectorAll<HTMLElement>("[data-counter]")) {

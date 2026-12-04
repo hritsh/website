@@ -3,13 +3,13 @@
 The dashboard runs on the second Oracle VPS behind Caddy at
 [analytics.64-181-236-31.sslip.io](https://analytics.64-181-236-31.sslip.io/).
 Sign in as `analytics`. Every path requires the password. The homepage reads
-its counters from [hritsh/site-counters](https://github.com/hritsh/site-counters)
-(`counters.json` on raw.githubusercontent.com, cached for five minutes). The
-collector pushes that file after each run, and the dashboard pushes it when you
-save counter settings. A counter shows only when **Show on homepage** is on.
-Pushes use a write-only deploy key for that one repository, stored in
-`/var/lib/site-analytics/publish/`. Each push replaces the branch with a single
-commit.
+its counters from `https://counters.hritish.com/counters.json`, a Cloudflare
+Worker in `worker/` that serves them from Workers KV (cached 30 seconds at the
+edge). The collector pushes the file after each run, and the dashboard pushes it
+when you save counter settings, using a bearer token stored in
+`/var/lib/site-analytics/publish/token` that matches the Worker's
+`PUBLISH_TOKEN` secret. Deploy the Worker with `npx wrangler deploy` inside
+`worker/`. A counter shows only when **Show on homepage** is on.
 
 ## Dashboard
 

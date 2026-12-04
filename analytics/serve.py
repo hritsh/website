@@ -1,7 +1,6 @@
 """Serve the analytics dashboard behind Caddy's authentication."""
 import json
 import socket
-import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as Timeout
 import mimetypes
@@ -400,7 +399,7 @@ def save_display(db, body):
 def publish_quietly():
     try:
         publish()
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError):
         pass
 
 

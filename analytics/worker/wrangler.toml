@@ -1,0 +1,9 @@
+name = "site-counters"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "counters.hritish.com", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "COUNTERS"
+id = "1f2423bf0c03434da9463719582fc3c4"

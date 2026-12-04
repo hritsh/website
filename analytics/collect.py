@@ -1,6 +1,5 @@
 """Archive Cloudflare aggregate counts and individual sampled requests."""
 import argparse
-import subprocess
 import fcntl
 import json
 import os
@@ -217,7 +216,7 @@ def main():
             try:
                 if task():
                     print(f"updated {name}", flush=True)
-            except (OSError, ValueError, subprocess.SubprocessError) as error:
+            except (OSError, ValueError) as error:
                 print(f"{name}: {error}", flush=True)
         if failed:
             raise SystemExit(1)
