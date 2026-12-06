@@ -1,8 +1,8 @@
 [Unit]
-Description=Refresh site analytics every 15 minutes
+Description=Refresh site analytics every 5 minutes
 
 [Timer]
-OnCalendar=*:0/15
+OnCalendar=*:0/5
 Persistent=true
 
 [Install]

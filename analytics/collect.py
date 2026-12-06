@@ -8,6 +8,7 @@ from datetime import datetime
 from urllib.request import Request, urlopen
 
 import geo
+from notify import notify
 from publish import publish
 from store import DB_PATH, database, initialize, iso, record_coverage
 
@@ -212,7 +213,7 @@ def main():
             except (OSError, ValueError) as error:
                 print(f"{stream}: {error}", flush=True)
                 failed = True
-        for name, task in (("geolocation", geo.update), ("counters", publish)):
+        for name, task in (("geolocation", geo.update), ("counters", publish), ("discord alerts", notify)):
             try:
                 if task():
                     print(f"updated {name}", flush=True)

@@ -20,6 +20,29 @@ PATTERN = ("(" + " OR ".join(f"instr(lower(path), '{needle}') > 0" for needle in
     "/admin", "/config", "/setup", "/shell", "/eval", "/.vscode", "/server-status", "credentials",
     "docker", "/.npmrc", "/.pypirc", "settings.py", "web.config", "phpinfo", "/.svn", "/.htaccess",
 )) + " OR host GLOB '*:*' OR host GLOB '*.')")
+# Networks whose requests come from servers, such as link-preview fetchers, not people browsing.
+DATACENTERS = ("meta platforms", "facebook", "amazon", "google llc", "google cloud", "microsoft", "digitalocean",
+               "ovh", "hetzner", "oracle", "linode", "akamai", "cloudflare", "alibaba", "tencent", "vultr", "choopa",
+               "m247", "datacamp", "leaseweb", "contabo", "scaleway", "apple inc")
+SCRIPTS = ("curl", "wget", "python", "go-http", "okhttp", "java", "node-fetch", "axios", "httpclient", "libwww", "scrapy")
+
+
+def classify(bot, probes, asn_name="", browser=""):
+    """Return (verdict, label). Label names the kind of bot when the verdict is bot."""
+    network, client = (asn_name or "").lower(), (browser or "").lower()
+    if bot:
+        return "bot", bot
+    if probes:
+        return "scanner", "Scanner"
+    if any(name in client for name in SCRIPTS):
+        return "bot", "Script"
+    if "meta platforms" in network or "facebook" in network:
+        return "bot", "Link preview"
+    if any(name in network for name in DATACENTERS):
+        return "bot", "Datacenter"
+    return "human", ""
+
+
 DB_PATH = os.environ.get("ANALYTICS_DB", "/var/lib/site-analytics/analytics.sqlite3")
 
 

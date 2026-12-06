@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import geo
 from publish import publish
-from store import METRICS, counters, database, initialize, iso
+from store import METRICS, classify, counters, database, initialize, iso
 
 ASSETS = Path(__file__).resolve().parent / "dist"
 LASTFM = "lastfm.hritish.com"
@@ -283,29 +283,6 @@ def visitors(db, params):
         [*values, PAGE_SIZE, (page - 1) * PAGE_SIZE]).fetchall()
     return {"rows": [{**dict(row), "first": iso(row["first"]), "last": iso(row["last"]), **(geo.locate(row["ip"]) or {})}
                      for row in rows], "total": total, "pageSize": PAGE_SIZE}
-
-
-# Networks whose requests come from servers, such as link-preview fetchers, not people browsing.
-DATACENTERS = ("meta platforms", "facebook", "amazon", "google llc", "google cloud", "microsoft", "digitalocean",
-               "ovh", "hetzner", "oracle", "linode", "akamai", "cloudflare", "alibaba", "tencent", "vultr", "choopa",
-               "m247", "datacamp", "leaseweb", "contabo", "scaleway", "apple inc")
-SCRIPTS = ("curl", "wget", "python", "go-http", "okhttp", "java", "node-fetch", "axios", "httpclient", "libwww", "scrapy")
-
-
-def classify(bot, probes, asn_name="", browser=""):
-    """Return (verdict, label). Label names the kind of bot when the verdict is bot."""
-    network, client = (asn_name or "").lower(), (browser or "").lower()
-    if bot:
-        return "bot", bot
-    if probes:
-        return "scanner", "Scanner"
-    if any(name in client for name in SCRIPTS):
-        return "bot", "Script"
-    if "meta platforms" in network or "facebook" in network:
-        return "bot", "Link preview"
-    if any(name in network for name in DATACENTERS):
-        return "bot", "Datacenter"
-    return "human", ""
 
 
 def lastfm(db, params):

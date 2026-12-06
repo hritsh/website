@@ -25,7 +25,7 @@ details: location, network, reverse DNS, user agents and full request history.
 Locations come from the free DB-IP City Lite database, which the collector
 downloads once a month to `/var/lib/site-analytics/` (needs the
 `python3-maxminddb` package). The refresh button bypasses the server's
-90-second cache; new Cloudflare data arrives every 15 minutes. Filters live in the URL, so views can be bookmarked. Click any
+90-second cache; new Cloudflare data arrives every 5 minutes. Filters live in the URL, so views can be bookmarked. Click any
 breakdown row to filter by it; shift-click to exclude it. The traffic toggle
 splits requests into verified bots, scanners (known exploit paths, 403/404/405
 responses, and every request from an IP that ever probed an exploit path) and
@@ -39,7 +39,7 @@ For local work, run `serve.py` against a copy of the database with
 
 ## Data
 
-The systemd timer runs every 15 minutes. On its first run, the collector
+The systemd timer runs every 5 minutes. On its first run, the collector
 discovers both Cloudflare datasets' retention and archives their available
 history. Later runs fill gaps within that window. SQLite keeps the previously
 archived data, including client IPs in the sampled request records. The
@@ -51,6 +51,15 @@ responses for the homepage and redirect responses for Last.fm. Totals use
 completed UTC hour buckets after a ten-minute reporting delay. A configured
 offset and bounds affect the displayed count only. Date filters in the
 request table use exact times. The trend chart uses UTC hour or day buckets.
+
+## Discord alerts
+
+After each run, `notify.py` posts every new Last.fm visitor to the Discord webhook in
+`/var/lib/site-analytics/discord-webhook` (mode 0600, owned by `site-analytics`). Each alert
+shows the IP, city, region and country, network, device, referrer and a map link. Verified
+crawlers, scanners and scripts are skipped; link previews and datacenter IPs are labeled.
+Cloudflare data lags about 10 minutes, so alerts arrive 10 to 15 minutes after a visit.
+Run `sudo -u site-analytics python3 notify.py --test` to resend the latest visitor.
 
 ## CLI
 
