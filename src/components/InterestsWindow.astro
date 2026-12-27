@@ -3,16 +3,76 @@ import Window from "./Window.astro";
 import { interestsData } from "../data/interests";
 ---
 
-<Window title="Other stuff I'm into">
-	<table class="interests-table">
+<Window title="into">
+	<ul class="interests">
 		{
-			interestsData.map((row) => (
-				<tr>
-					{row.map((interest) => (
-						<td>{interest}</td>
-					))}
-				</tr>
+			interestsData.map(({ label, icon }) => (
+				<li>
+					<img src={icon} width="25" height="25" alt="" />
+					{label}
+				</li>
 			))
 		}
-	</table>
+	</ul>
 </Window>
+
+<style>
+	.interests {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin: 0;
+		padding: 0;
+		border: 1px solid #000;
+		border-width: 1px 0 0 1px;
+		list-style: none;
+		cursor: inherit;
+	}
+	.interests li {
+		display: grid;
+		justify-items: center;
+		gap: 6px;
+		padding: 10px 2px 7px;
+		border: 1px solid #000;
+		border-width: 0 1px 1px 0;
+		font: 10pt/1 var(--font-main);
+		text-align: center;
+		cursor: inherit;
+	}
+	.interests li:nth-child(4n + 1) {
+		--hover: #ffaa55;
+	}
+	.interests li:nth-child(4n + 2) {
+		--hover: #55aaff;
+	}
+	.interests li:nth-child(4n + 3) {
+		--hover: #aaff55;
+	}
+	.interests li:nth-child(4n) {
+		--hover: #ff5555;
+	}
+	@media (hover: hover) {
+		.interests li:hover {
+			background: var(--hover);
+			color: #000;
+		}
+		.interests li:hover img {
+			animation: hop 0.3s steps(1);
+		}
+	}
+	@keyframes hop {
+		0% {
+			transform: translateY(1px);
+		}
+		25% {
+			transform: translateY(-5px);
+		}
+		60% {
+			transform: translateY(-2px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.interests li:hover img {
+			animation: none;
+		}
+	}
+</style>

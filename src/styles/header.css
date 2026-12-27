@@ -122,12 +122,16 @@
     }
 
     .navbar ul[role="menubar"] {
-        justify-content: space-between;
-        flex-wrap: wrap;
+        width: 100%;
     }
 
     li[role="menuitem"] {
         flex: 1 1 auto;
         border: 1px solid #000 !important;
+    }
+
+    /* "home" already does this job, and without it the links fit on one row */
+    .navbar li:has(.home-icon) {
+        display: none;
     }
 }

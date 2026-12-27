@@ -25,3 +25,4 @@ pnpm-debug.log*
 
 # other
 resume_*
+.wrangler/

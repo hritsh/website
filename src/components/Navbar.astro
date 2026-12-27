@@ -7,15 +7,21 @@ export interface Props {
 	lockable?: boolean;
 }
 
+const links = [
+	{ label: "home", href: "/" },
+	{ label: "projects", href: "/projects/" },
+	{ label: "homelab", href: "/homelab/" },
+	{ label: "resume", href: profileData.resumePath, target: "_blank" },
+];
+
 const { pageTitle, lockable = false } = Astro.props;
 ---
 
 <header class="main-header window">
 	<div class="title-bar">
 		<button
-			aria-label="Close"
-			class="close"
-			onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/close', title:'Navbar Close'});}"></button>
+			aria-label="Shut down"
+			class="close"></button>
 		<h1 class="title">
 			{
 				pageTitle ? (
@@ -32,48 +38,29 @@ const { pageTitle, lockable = false } = Astro.props;
 			}
 		</h1>
 		<button
-			aria-label="Resize"
-			class="resize"
-			onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/resize', title:'Navbar Resize'});}"></button>
+			aria-label="Change desktop pattern"
+			class="resize"></button>
 	</div>
 	<div class="separator"></div>
 	<nav class="navbar">
 		<ul role="menubar">
-			<li role="menuitem" tabindex="0" aria-haspopup="false">
+			<li role="menuitem">
 				<a
 					href="/"
 					class="home-icon"
-					onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/homeicon', title:'Navbar Home Icon'});}"
 				>
-					<img src="/svg/apple.svg" width="18" height="18" alt="Home Icon" />
+					<img src="/svg/apple.svg" width="18" height="18" alt="home" />
 				</a>
 			</li>
-			<li role="menuitem" tabindex="1" aria-haspopup="false">
-				<a href="/" onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/home', title:'Navbar Home'});}">Home</a>
-			</li>
-			<li role="menuitem" tabindex="2" aria-haspopup="false">
-				<a
-					href="/projects/"
-					onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/projects', title:'Navbar Projects'});}">Projects</a
-				>
-			</li>
-			<li role="menuitem" tabindex="3" aria-haspopup="false">
-				<a
-					href="/experience/"
-					onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/experience', title:'Navbar Experience'});}"
-					>Experience</a
-				>
-			</li>
-			<li role="menuitem" tabindex="4" aria-haspopup="false">
-				<a href="/tech/" onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/tech', title:'Navbar Tech'});}">Tech</a>
-			</li>
-			<li role="menuitem" tabindex="5" aria-haspopup="false">
-				<a
-					href={profileData.resumePath}
-					target="_blank"
-					onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/resume', title:'Navbar Resume'});}">Resume</a
-				>
-			</li>
+			{
+				links.map(({ label, href, target }) => (
+					<li role="menuitem">
+						<a href={href} target={target}>
+							{label}
+						</a>
+					</li>
+				))
+			}
 		</ul>
 		<div class="navbar-right">
 			{
@@ -90,7 +77,6 @@ const { pageTitle, lockable = false } = Astro.props;
 				id="about-info-btn"
 				class="info-btn"
 				aria-label="About this website"
-				onclick="if(window.goatcounter){goatcounter.count({path:'/navbar/about', title:'Navbar About'});}"
 			>
 				<object data="/svg/info.svg" type="image/svg+xml" width="15" height="15"></object>
 			</button>

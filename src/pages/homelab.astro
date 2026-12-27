@@ -1,0 +1,220 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Window from "../components/Window.astro";
+import { agentNames, cables, devices } from "../data/homelab";
+import snapshot from "../data/usage.json";
+
+// Rendered from the last saved numbers, then refreshed from /api/usage.
+const agents = Object.entries(snapshot.agents)
+	.filter(([id]) => agentNames[id])
+	.sort((a, b) => b[1] - a[1]);
+const colors: Record<string, string> = {
+	claude: "#ff5500",
+	codex: "#00aaaa",
+	"antigravity-cli": "#0055ff",
+	cursor: "#555555",
+	pi: "#aa00aa",
+	hermes: "#ff5555",
+};
+---
+
+<Layout title="Homelab | Hritish Mahajan" description="the old phones, macs and agents i run at home.">
+	<div class="master-container">
+		<Navbar />
+		<Window title="Homelab" class="flush">
+			<div class="graph" id="graph" data-cables={JSON.stringify(cables)}>
+				<svg aria-hidden="true"></svg>
+				{
+					devices.map(({ id, name, at, small, apps, agents = [] }) => (
+						<div class="device" data-id={id} data-at={at.join()} data-small={small.join()} style={`left:${at[0] * 100}%;top:${at[1] * 100}%`}>
+							<b>{name}</b>
+							<ul>
+								{agents.map((agent) => (
+									<li class="agent" data-agent={agent}>
+										{agentNames[agent]}
+									</li>
+								))}
+								{apps.map((app) => (
+									<li>{app}</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</div>
+		</Window>
+		<Window title="AI usage" class="flush">
+			<div class="usage" id="usage">
+				{
+					agents.map(([id]) => (
+						<div class="row" data-agent={id} style={`--color:${colors[id]}`}>
+							<span>{agentNames[id]}</span>
+							<i>
+								<b />
+							</i>
+							<output />
+						</div>
+					))
+				}
+				<p><output id="total"></output> tokens in {snapshot.days} days</p>
+			</div>
+		</Window>
+	</div>
+</Layout>
+
+<script>
+	import "../scripts/graph.js";
+	import snapshot from "../data/usage.json";
+
+	const panel = document.getElementById("usage")!;
+	const short = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}b` : n >= 1e6 ? `${Math.round(n / 1e6)}m` : `${Math.round(n / 1e3)}k`);
+
+	function draw(agents: Record<string, number>) {
+		const most = Math.max(...Object.values(agents), 1);
+		const total = Object.values(agents).reduce((sum, n) => sum + n, 0);
+		for (const row of panel.querySelectorAll<HTMLElement>("[data-agent]")) {
+			const tokens = agents[row.dataset.agent!] ?? 0;
+			row.style.setProperty("--level", String(tokens / most));
+			row.querySelector("output")!.textContent = short(tokens);
+		}
+		document.getElementById("total")!.textContent = short(total);
+	}
+
+	draw(snapshot.agents);
+	fetch("/api/usage")
+		.then((response) => (response.ok ? response.json() : null))
+		.then((data) => data?.agents && Object.keys(data.agents).length && draw(data.agents))
+		.catch(() => {});
+
+	// Point at an agent and the machine it lives on lights up, and the other way round.
+	document.addEventListener("pointerover", (event) => {
+		const agent = (event.target as Element).closest<HTMLElement>("[data-agent]")?.dataset.agent;
+		document.querySelectorAll<HTMLElement>("[data-agent]").forEach((el) => el.classList.toggle("lit", el.dataset.agent === agent));
+	});
+</script>
+
+<style>
+	.graph {
+		position: relative;
+		height: 520px;
+		overflow: hidden;
+		background: #fff radial-gradient(#aaa 1px, transparent 1.5px) 0 0 / 16px 16px;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.graph svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		stroke: #000;
+		stroke-width: 2;
+		shape-rendering: crispEdges;
+	}
+	.device {
+		position: absolute;
+		width: 136px;
+		translate: -50% -50%;
+		border: 2px solid #000;
+		background: #fff;
+		box-shadow: 3px 3px 0 #000;
+		box-sizing: border-box;
+		touch-action: none;
+		cursor: grab;
+		will-change: transform;
+	}
+	.device.held {
+		z-index: 2;
+		box-shadow: 6px 6px 0 #000;
+		cursor: grabbing;
+	}
+	.device b {
+		display: block;
+		padding: 4px 8px 5px;
+		background: #000;
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+	}
+	.device ul {
+		margin: 0;
+		padding: 4px 8px 5px;
+		list-style: none;
+		cursor: inherit;
+	}
+	.device li {
+		font: 10pt/1.45 var(--font-main);
+		cursor: inherit;
+	}
+	.agent::before {
+		content: "";
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		margin-right: 6px;
+		background: #ff5555;
+		animation: blink 1.6s steps(1) infinite;
+	}
+	.agent.lit {
+		margin: 0 -8px;
+		padding: 0 8px;
+		background: #ffff55;
+	}
+	@keyframes blink {
+		50% {
+			background: #aaa;
+		}
+	}
+	.usage {
+		padding: 12px 16px 4px;
+	}
+	.row {
+		display: grid;
+		grid-template-columns: 96px 1fr 48px;
+		align-items: center;
+		gap: 12px;
+		padding: 6px 0;
+	}
+	.row span,
+	.row output,
+	.usage p,
+	.usage p output {
+		font: 12pt/1 var(--font-main);
+	}
+	.row.lit span {
+		text-decoration: underline;
+	}
+	.row output {
+		text-align: right;
+	}
+	.row i {
+		height: 16px;
+		padding: 2px;
+		border: 2px solid #000;
+		box-sizing: border-box;
+	}
+	/* stepped so the bar always ends on a whole segment */
+	.row b {
+		display: block;
+		width: max(4px, round(down, calc(var(--level, 0) * 100%), 6px));
+		height: 100%;
+		background: repeating-linear-gradient(90deg, var(--color) 0 4px, transparent 4px 6px);
+		transition: width 0.5s steps(12);
+	}
+	.usage p {
+		margin: 8px 0 0;
+		padding: 10px 0;
+		border-top: 2px dotted #000;
+		text-align: right;
+	}
+	@media (max-width: 640px) {
+		.graph {
+			height: 720px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.agent::before {
+			animation: none;
+		}
+	}
+</style>

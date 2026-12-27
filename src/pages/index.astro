@@ -10,7 +10,6 @@ import SocialLinksWindow from "../components/SocialLinksWindow.astro";
 import AboutWindow from "../components/AboutWindow.astro";
 import ExperienceWindow from "../components/ExperienceWindow.astro";
 import ProjectsWindow from "../components/ProjectsWindow.astro";
-import TechWindow from "@/components/TechWindow.astro";
 import { siteData } from "../data/site";
 ---
 
@@ -19,9 +18,9 @@ import { siteData } from "../data/site";
 	<script is:inline>
 		if (!sessionStorage.getItem("in")) document.documentElement.classList.add("locked");
 	</script>
-	<IntroWindow />
 	<div class="master-container">
 		<Navbar lockable />
+		<IntroWindow />
 
 		<div class="page-content-container">
 			<!-- Left Column -->
@@ -29,7 +28,6 @@ import { siteData } from "../data/site";
 				<ProfileWindow id="profile-left" />
 				<LinksWindow id="links-left" />
 				<LastFmWidget />
-				<TechWindow id="tech-left" />
 				<InterestsWindow />
 				<SocialLinksWindow />
 			</aside>

@@ -1,0 +1,12 @@
+{
+	"days": 30,
+	"agents": {
+		"codex": 640060900,
+		"claude": 1582082950,
+		"cursor": 275372594,
+		"pi": 158612181,
+		"antigravity-cli": 669158100,
+		"hermes": 15625882,
+		"copilot": 46977
+	}
+}

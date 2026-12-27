@@ -108,6 +108,18 @@ small {
 }
 
 /* Intro up: the homepage is loaded but hidden behind it. */
-.locked .master-container {
+.locked .page-content-container,
+.locked .footer {
     display: none;
+}
+
+/* Desktop patterns, cycled with the box on the right of the menu bar. */
+[data-desk="1"] body {
+    background: #55aaaa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23005555' d='M0 0h1v1H0zM2 2h1v1H2z'/%3E%3C/svg%3E");
+}
+[data-desk="2"] body {
+    background: #ff5555 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23aa0000' d='M0 0h2v2H0zM4 4h2v2H4z'/%3E%3C/svg%3E");
+}
+[data-desk="3"] body {
+    background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='%23fff' shape-rendering='crispEdges'%3E%3Cpath d='M8 12h1v1H8zM40 6h2v2h-2zM71 25h1v1h-1zM22 44h2v2h-2zM56 52h1v1h-1zM86 63h2v2h-2zM12 78h1v1h-1zM44 84h1v1h-1zM67 90h1v1h-1zM31 27h1v1h-1z'/%3E%3C/svg%3E");
 }

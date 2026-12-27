@@ -1,24 +1,18 @@
 ---
 import Window from "./Window.astro";
 import { projectsData } from "../data/projects";
-import { siteData } from "../data/site";
 
-const details = [projectsData.length + " items", siteData.projectsDisk, '<a href="/projects/">View All</a>'];
+const featured = projectsData.filter((project) => project.featured);
 ---
 
-<Window title="Projects" id="projects" showDetailsBar={true} details={details}>
+<Window title="Projects" id="projects" showCloseBtn closeBtnLink="/projects/" closeBtnText={`all ${projectsData.length}`}>
 	<div class="projects-finder">
 		{
-			projectsData.map((project) => (
-				<div class="project-item">
-					{/* <a href={`/projects/${project.name.toLowerCase()}`} title={project.title}> */}
-					{/* for modal links im not feeling it rn */}
-					<a href={`/projects/#${project.name.toLowerCase()}`} title={project.title}>
-						<img class="project-icon" src={project.icon} alt={project.name} />
-						<div class="project-filename">{project.name}</div>
-						<div class="project-description">{project.title}</div>
-					</a>
-				</div>
+			featured.map(({ slug, name, icon }) => (
+				<a class="project-tile" href={`/projects/${slug}/`}>
+					<img src={icon} width="48" height="48" alt="" loading="lazy" />
+					<span>{name}</span>
+				</a>
 			))
 		}
 	</div>
