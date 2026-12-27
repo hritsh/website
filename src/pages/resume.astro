@@ -1,7 +1,159 @@
 ---
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Window from "../components/Window.astro";
 import { profileData } from "../data/profile";
+import { resumePages } from "../data/resume";
+
+const pages = await resumePages();
+const file = profileData.resumePath;
 ---
 
-<script define:vars={{ resumePath: profileData.resumePath }}>
-	window.location.href = resumePath;
+<Layout title="Resume | Hritish Mahajan" description="hritish mahajan's resume.">
+	<div class="master-container">
+		<Navbar />
+		<Window title="resume.pdf" class="flush" id="resume">
+			<div class="bar">
+				<div role="group" aria-label="Zoom">
+					<button data-zoom="-1" aria-label="Zoom out" disabled>-</button>
+					<output>100%</output>
+					<button data-zoom="1" aria-label="Zoom in">+</button>
+				</div>
+				<div>
+					<a href={file} download="Hritish Mahajan - Resume.pdf">
+						<svg width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h2v6h3v1h-1v1H9v1H8v1H6V9H5V8H4V7H3V6h3zM0 10h2v2h10v-2h2v4H0z"></path></svg>
+						download
+					</a>
+					<a href={file} target="_blank" aria-label="Open in a new tab" title="open in a new tab">
+						<svg width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 0h6v6h-2V4h-1v1h-1v1H9v1H8v1H6V6h1V5h1V4h1V3h1V2H8zM0 2h6v2H2v8h8V8h2v6H0z"></path></svg>
+					</a>
+				</div>
+			</div>
+			<div class="desk" tabindex="0" aria-label="My resume">
+				{
+					pages.map(({ width, height, links }, i) => (
+						<div class="page">
+							<img src={`/files/resume-${i + 1}.webp`} width={width} height={height} alt={`page ${i + 1} of my resume. download has the pdf, with text you can read or copy.`} />
+							{links.map(({ url, style }) => (
+								<a href={url} style={style} target="_blank" aria-label={url.replace(/^\w+:(\/\/)?/, "")} />
+							))}
+						</div>
+					))
+				}
+			</div>
+		</Window>
+	</div>
+</Layout>
+
+<script>
+	const box = document.getElementById("resume")!;
+	const desk = box.querySelector<HTMLElement>(".desk")!;
+	const buttons = [...box.querySelectorAll<HTMLButtonElement>("[data-zoom]")];
+	const levels = [1, 1.5, 2, 3];
+	let level = 0;
+
+	function zoom(to: number) {
+		if (!levels[to]) return;
+		// Keep whatever's in the middle in the middle.
+		const { scrollWidth, scrollHeight, clientWidth, clientHeight } = desk;
+		const x = (desk.scrollLeft + clientWidth / 2) / scrollWidth;
+		const y = (desk.scrollTop + clientHeight / 2) / scrollHeight;
+		level = to;
+		desk.style.setProperty("--zoom", String(levels[level]));
+		desk.scrollTo(x * desk.scrollWidth - clientWidth / 2, level ? y * desk.scrollHeight - clientHeight / 2 : 0);
+		box.querySelector("output")!.textContent = `${levels[level] * 100}%`;
+		buttons[0].disabled = level === 0;
+		buttons[1].disabled = level === levels.length - 1;
+	}
+	for (const button of buttons) button.addEventListener("click", () => zoom(level + Number(button.dataset.zoom)));
+	desk.addEventListener("dblclick", () => zoom(level ? 0 : 2));
 </script>
+
+<style>
+	.bar,
+	.bar div {
+		display: flex;
+		align-items: stretch;
+	}
+	.bar {
+		justify-content: space-between;
+		border-bottom: 2px solid #000;
+	}
+	.bar :is(a, button, output) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-width: 40px;
+		min-height: 36px;
+		padding: 0 12px;
+		border: 0;
+		box-sizing: border-box;
+		background: none;
+		color: #000;
+		font: 12pt/1 var(--font-main);
+		text-decoration: none;
+	}
+	.bar button {
+		font-size: 18pt;
+	}
+	.bar output {
+		min-width: 56px;
+		padding: 0;
+	}
+	.bar div:last-child a {
+		border-left: 2px solid #000;
+	}
+	.bar svg {
+		fill: currentColor;
+	}
+	.bar :is(a, button:not(:disabled)):is(:hover, :focus-visible) {
+		background: #000;
+		color: #fff;
+		outline: none;
+	}
+	.bar button:disabled {
+		color: #aaa;
+	}
+	.desk {
+		--zoom: 1;
+		padding: 20px;
+		overflow: auto;
+		background: #c0c0c0 url("/png/tile.png");
+	}
+	/* Zoomed in, it scrolls inside the window like a real pdf viewer. */
+	.desk[style] {
+		max-height: 85vh;
+	}
+	.desk:focus-visible {
+		outline: none;
+	}
+	.page {
+		position: relative;
+		width: calc(min(100%, 760px) * var(--zoom));
+		margin: 0 auto;
+		border: 2px solid #000;
+		box-sizing: border-box;
+		background: #fff;
+		box-shadow: 4px 4px 0 #0006;
+	}
+	.page + .page {
+		margin-top: 20px;
+	}
+	.page img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.page a {
+		position: absolute;
+	}
+	.page a:is(:hover, :focus-visible) {
+		outline: 2px solid #0055ff;
+	}
+	@media (max-width: 640px) {
+		.desk {
+			padding: 10px;
+		}
+	}
+</style>

@@ -28,9 +28,8 @@ export const primaryLinks: LinkItem[] = [
     },
     {
         label: "Resume",
-        url: profileData.resumePath,
-        icon: "/icons/resume.png",
-        target: "_blank"
+        url: "/resume/",
+        icon: "/icons/resume.png"
     }
 ];
 

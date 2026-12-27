@@ -1,5 +1,4 @@
 ---
-import { profileData } from "../data/profile";
 import { siteData } from "../data/site";
 
 export interface Props {
@@ -11,7 +10,7 @@ const links = [
 	{ label: "home", href: "/" },
 	{ label: "projects", href: "/projects/" },
 	{ label: "homelab", href: "/homelab/" },
-	{ label: "resume", href: profileData.resumePath, target: "_blank" },
+	{ label: "resume", href: "/resume/" },
 ];
 
 const { pageTitle, lockable = false } = Astro.props;
@@ -53,9 +52,9 @@ const { pageTitle, lockable = false } = Astro.props;
 				</a>
 			</li>
 			{
-				links.map(({ label, href, target }) => (
+				links.map(({ label, href }) => (
 					<li role="menuitem">
-						<a href={href} target={target}>
+						<a href={href}>
 							{label}
 						</a>
 					</li>
