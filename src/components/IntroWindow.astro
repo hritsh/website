@@ -14,6 +14,10 @@ import { profileData } from "../data/profile";
 				<div>{profileData.location}</div>
 			</div>
 		</div>
+		<a class="intro-song" id="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
+			<img src="/png/cd.png" width="34" height="34" alt="" />
+			<span><small>last played</small><b>...</b></span>
+		</a>
 		<div class="intro-row">
 			<button class="intro-btn" type="submit">view portfolio</button>
 		</div>
@@ -38,11 +42,10 @@ import { profileData } from "../data/profile";
 	.intro {
 		display: none;
 	}
-	/* The navbar above stays exactly where it is on the homepage. */
 	:global(.locked) .intro {
 		display: grid;
 		place-items: center;
-		min-height: min(70vh, 620px);
+		min-height: calc(100dvh - 40px);
 	}
 	.intro-window {
 		width: 304px;
@@ -75,6 +78,36 @@ import { profileData } from "../data/profile";
 	}
 	.intro-user div div {
 		line-height: 1.5;
+	}
+	.intro-song {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 12px 12px 0;
+		color: #000;
+		text-decoration: none;
+	}
+	.intro-song img {
+		flex: none;
+		border: 2px solid #000;
+		box-sizing: border-box;
+	}
+	.intro-song span {
+		min-width: 0;
+	}
+	.intro-song :is(small, b) {
+		display: block;
+		overflow: hidden;
+		font: 12pt/1.25 var(--font-main);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.intro-song small {
+		color: #555;
+	}
+	.intro-song:hover b,
+	.intro-song:focus-visible b {
+		text-decoration: underline;
 	}
 	.intro-row {
 		padding: 15px;

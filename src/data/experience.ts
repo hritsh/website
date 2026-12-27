@@ -23,7 +23,7 @@ export const experienceData: ExperienceItem[] = [
 		website: "https://deriv.com",
 		period: "feb - aug 2026",
 		icon: "/png/deriv.png",
-		summary: "built two internal platforms on gcp that run procurement and accounts payable, 3,000+ requests and invoices a month. cut processing time by 40%.",
+		summary: "built two gcp platforms for procurement and accounts payable (3,000+ requests a month), cutting processing time by 40%.",
 	},
 	{
 		company: "Virufy",
@@ -31,7 +31,7 @@ export const experienceData: ExperienceItem[] = [
 		website: "https://virufy.org",
 		period: "dec 2025 - apr 2026",
 		icon: "/png/virufy.png",
-		summary: "healthcare non-profit. built the app 2 hospitals use to record cough and breath audio, and the aws pipeline behind it.",
+		summary: "built the app 2 hospitals use to record cough and breath audio, and the aws pipeline behind it.",
 	},
 	{
 		company: "Circum Medtech",
@@ -47,7 +47,7 @@ export const experienceData: ExperienceItem[] = [
 		website: "https://www.globalpayments.com",
 		period: "jun - aug 2024",
 		icon: "/png/globalpayments.png",
-		summary: "worked on zego's property management software: utility billing for 10k+ rental units, and led 3 interns building an app for residents.",
+		summary: "worked on utility billing for 10k+ rental units, and led 3 interns building an app for residents.",
 	},
 	{
 		company: "Unity Infotech",
@@ -55,7 +55,7 @@ export const experienceData: ExperienceItem[] = [
 		website: "https://www.unityinfotech.com",
 		period: "may - aug 2023",
 		icon: "/png/unityinfotech.png",
-		summary: "flutter and .net work on a corporate banking app and a grocery app, including porting the grocery app to the web.",
+		summary: "worked on a banking app and a grocery app in flutter and .net.",
 	},
 	{
 		company: "RIT",
@@ -63,6 +63,6 @@ export const experienceData: ExperienceItem[] = [
 		website: "https://www.rit.edu",
 		period: "aug 2021 - may 2025",
 		icon: "/png/rit.png",
-		summary: "3.80, summa cum laude. also tech director of student government, tech lead at the google dev group, and vp of the chess club.",
+		summary: "3.80, summa cum laude. tech director of student government and vp of the chess club.",
 	},
 ];

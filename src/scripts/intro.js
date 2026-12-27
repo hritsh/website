@@ -26,9 +26,8 @@ async function enter() {
 	remember(true);
 	scrollTo(0, 0);
 	if (!still) {
-		[".main-header, .profile-sidebar", ".page-content-container main"].forEach((selector, i) =>
-			document.querySelectorAll(selector).forEach((el) => moook(el, 0, 12, i * 66)),
-		);
+		moook(document.querySelector(".main-header"), 0, -24);
+		[".profile-sidebar", ".page-content-container main"].forEach((selector, i) => moook(document.querySelector(selector), 0, 12, 66 + i * 66));
 	}
 	busy = false;
 }

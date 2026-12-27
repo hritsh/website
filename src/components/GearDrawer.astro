@@ -1,0 +1,180 @@
+---
+import Window from "./Window.astro";
+import { gearData } from "../data/gear";
+import { sprite } from "../data/sprites";
+---
+
+<Window title="Gear" class="flush">
+	<div class="cabinet" id="gear">
+		<div class="tray" id="gear-tray">
+			<div class="items">
+				{
+					gearData.map(({ id, name, status, state, note }) => (
+						<button class="item" data-id={id} aria-describedby="gear-card">
+							<img {...sprite(id)} alt={name} />
+							<template>
+								<b>{name}</b>
+								<span data-state={state}>{status}</span>
+								<p>{note}</p>
+							</template>
+						</button>
+					))
+				}
+			</div>
+			<div class="card" id="gear-card" role="tooltip" hidden></div>
+		</div>
+		<button class="front" aria-expanded="true" aria-controls="gear-tray" aria-label="Gear drawer"><i></i></button>
+	</div>
+</Window>
+
+<script>
+	import "../scripts/drawer.js";
+</script>
+
+<style>
+	.cabinet {
+		--px: 2px;
+		overflow: hidden;
+		background: #000;
+	}
+	.tray {
+		position: relative;
+		border: solid #a0622d;
+		border-width: 0 12px;
+		background: #e8e0d0 radial-gradient(#c8bca4 1px, transparent 1.5px) 0 0 / 8px 8px;
+		/* the cabinet above throws a hard shadow on the back of the drawer */
+		box-shadow:
+			inset 0 14px 0 #0005,
+			inset 2px 0 0 #000,
+			inset -2px 0 0 #000;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.cabinet.shut .tray {
+		visibility: hidden;
+	}
+	.items {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-evenly;
+		gap: 16px 20px;
+		padding: 34px 20px 22px;
+	}
+	.item {
+		flex: none;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: grab;
+		touch-action: pan-y;
+		will-change: transform;
+	}
+	.item:active {
+		cursor: grabbing;
+	}
+	.item img {
+		display: block;
+		width: calc(var(--w) * var(--px));
+		height: calc(var(--h) * var(--px));
+		image-rendering: pixelated;
+		pointer-events: none;
+		filter: drop-shadow(3px 3px 0 #0003);
+	}
+	.item:hover,
+	.item:focus-visible {
+		z-index: 1;
+		outline: none;
+	}
+	.item:is(:hover, :focus-visible) img {
+		filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(3px 3px 0 #0003);
+	}
+	.card {
+		position: absolute;
+		left: 0;
+		top: 0;
+		z-index: 3;
+		width: max-content;
+		max-width: 230px;
+		border: 2px solid #000;
+		background: #fff;
+		box-shadow: 3px 3px 0 #000;
+		box-sizing: border-box;
+		pointer-events: none;
+	}
+	.card :global(b) {
+		display: block;
+		padding: 5px 9px 6px;
+		background: #000;
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+	}
+	.card :global(span) {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 7px 9px 0;
+		font: 12pt/1 var(--font-main);
+	}
+	.card :global(span::before) {
+		content: "";
+		width: 8px;
+		height: 8px;
+		background: #00aa00;
+	}
+	.card :global([data-state="meh"]::before) {
+		background: #ffaa00;
+	}
+	.card :global([data-state="dead"]::before) {
+		background: #ff0000;
+	}
+	.card :global(p) {
+		margin: 0;
+		padding: 6px 9px 8px;
+		font: 12pt/1.25 var(--font-main);
+	}
+	.front {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 72px;
+		border: solid #000;
+		border-width: 2px 0 0;
+		background:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='36' shape-rendering='crispEdges'%3E%3Cpath fill='%23a0622d' d='M0 8h62v2H0zM62 10h40v2H62zM102 8h58v2h-58zM20 20h50v2H20zM70 22h64v2H70zM0 30h30v2H0zM30 32h60v2H30zM90 30h70v2H90z'/%3E%3C/svg%3E"),
+			#c8844a;
+		box-shadow:
+			inset 0 4px 0 #e8a868,
+			inset 0 -4px 0 #a0622d;
+	}
+	.front i {
+		width: 132px;
+		height: 20px;
+		border: 2px solid #000;
+		border-radius: 4px;
+		background: linear-gradient(#fff 0 3px, #c0c0c0 3px 11px, #808080 11px);
+		box-shadow: 0 4px 0 #0005;
+	}
+	.front:hover i,
+	.front:focus-visible i {
+		background: linear-gradient(#fff 0 3px, #ffff55 3px 11px, #c8a000 11px);
+	}
+	.front:focus-visible {
+		outline: none;
+	}
+	@media (max-width: 640px) {
+		/* 5 device pixels per art pixel on a 3x screen */
+		.cabinet {
+			--px: 1.6667px;
+		}
+		.items {
+			gap: 12px;
+			padding: 28px 8px 16px;
+		}
+		.tray {
+			border-width: 0 6px;
+		}
+	}
+</style>

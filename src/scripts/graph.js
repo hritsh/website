@@ -1,4 +1,4 @@
-// Springy device graph. Each card is tied to a resting spot, and dragging one tugs its neighbours.
+// Springy device graph. Each device is tied to a resting spot, and dragging one tugs its neighbours.
 const graph = document.getElementById("graph");
 const svg = graph.querySelector("svg");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,11 +13,11 @@ const nodes = [...graph.querySelectorAll(".device")].map((el) => ({
 	vx: 0,
 	vy: 0,
 }));
-const links = JSON.parse(graph.dataset.cables).map(([a, b]) => ({
-	a: nodes.find((node) => node.id === a),
-	b: nodes.find((node) => node.id === b),
-	line: svg.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "line")),
-}));
+const links = JSON.parse(graph.dataset.cables).map(([a, b, wireless]) => {
+	const line = svg.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
+	if (wireless) line.setAttribute("stroke-dasharray", "2 6");
+	return { a: nodes.find((node) => node.id === a), b: nodes.find((node) => node.id === b), line };
+});
 
 let held = null;
 let frame = 0;
@@ -40,10 +40,10 @@ function layout() {
 function draw() {
 	for (const { el, x, y } of nodes) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 	for (const { a, b, line } of links) {
-		line.setAttribute("x1", Math.round(a.hx + a.x));
-		line.setAttribute("y1", Math.round(a.hy + a.y));
-		line.setAttribute("x2", Math.round(b.hx + b.x));
-		line.setAttribute("y2", Math.round(b.hy + b.y));
+		const [x1, y1, x2, y2] = [a.hx + a.x, a.hy + a.y - 8, b.hx + b.x, b.hy + b.y - 8].map(Math.round);
+		// slack: the further apart the ends are, the tighter the cable
+		const sag = Math.max(8, 70 - Math.hypot(x2 - x1, y2 - y1) * 0.1);
+		line.setAttribute("d", `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + sag} ${x2} ${y2}`);
 	}
 }
 
@@ -82,7 +82,6 @@ const wake = () => {
 graph.addEventListener("pointerdown", (event) => {
 	const node = nodes.find(({ el }) => el.contains(event.target));
 	if (!node) return;
-	event.preventDefault();
 	node.el.setPointerCapture(event.pointerId);
 	node.el.classList.add("held");
 	held = node;
@@ -120,3 +119,15 @@ if (!still) {
 	}
 	wake();
 }
+
+// Whatever you point at shows what it runs in the bar underneath.
+export function select(id) {
+	for (const { el } of nodes) el.setAttribute("aria-pressed", String(el.dataset.id === id));
+	document.querySelectorAll("#runs [data-for]").forEach((row) => (row.hidden = row.dataset.for !== id));
+}
+for (const type of ["pointerover", "pointerdown", "focusin"])
+	graph.addEventListener(type, ({ target }) => {
+		const id = target.closest?.(".device")?.dataset.id;
+		if (id && !held) select(id);
+		else if (held) select(held.id);
+	});

@@ -108,6 +108,7 @@ small {
 }
 
 /* Intro up: the homepage is loaded but hidden behind it. */
+.locked .main-header,
 .locked .page-content-container,
 .locked .footer {
     display: none;

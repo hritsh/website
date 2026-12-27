@@ -1,9 +1,11 @@
 import { profileData } from "../data/profile";
 
 document.addEventListener("DOMContentLoaded", function () {
+	const song = document.getElementById("intro-song");
 	fetch(`https://www.ballix.net/whatsplaying/now?user=${encodeURIComponent(profileData.lastfmUser)}`)
 		.then((r) => r.json())
 		.then((data) => {
+			fillIntro(data);
 			const img = document.getElementById("lastfm-album-img");
 			img.src = data.image && data.image.large ? data.image.large : "";
 			img.style.display = data.image && data.image.large ? "block" : "none";
@@ -34,8 +36,19 @@ document.addEventListener("DOMContentLoaded", function () {
 			}
 		})
 		.catch(() => {
+			song?.remove();
 			document.getElementById("lastfm-widget").innerHTML = '<div style="color:#c00;">Could not load Last.fm data.</div>';
 		});
+
+	function fillIntro({ name, artist, url, image, nowplaying }) {
+		if (!song) return;
+		if (!name) return song.remove();
+		const art = song.querySelector("img");
+		if (image?.medium) art.src = image.medium;
+		song.querySelector("small").textContent = String(nowplaying) === "true" ? "listening to" : "last played";
+		song.querySelector("b").textContent = `${name}, ${artist}`;
+		if (url) song.href = url;
+	}
 
 	function getTimeAgo(dateStr) {
 		if (!dateStr) return "";

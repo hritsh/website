@@ -148,12 +148,12 @@ const filters = ["all", ...projectTypes];
 	}
 	:global(.as-list) .project-tile:not([hidden]) {
 		display: grid;
-		grid-template-columns: 24px 150px 1fr auto;
+		grid-template-columns: 24px 136px 1fr auto;
 		align-items: center;
 		justify-items: start;
 		gap: 12px;
 		min-height: 34px;
-		padding: 5px 12px;
+		padding: 7px 12px;
 		box-sizing: border-box;
 		align-content: center;
 		text-align: left;
@@ -172,6 +172,12 @@ const filters = ["all", ...projectTypes];
 		display: block;
 		font-size: 10pt;
 	}
+	:global(.as-list) .blurb {
+		color: #333;
+	}
+	:global(.as-list) .project-tile:hover .blurb {
+		color: inherit;
+	}
 	:global(.as-list) .year {
 		font-family: var(--font-main);
 	}
@@ -188,7 +194,13 @@ const filters = ["all", ...projectTypes];
 			grid-area: 2 / 2 / auto / 4;
 			margin-top: -8px;
 		}
+		.toolbar div:first-child {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
 		.toolbar button {
+			flex-shrink: 0;
 			padding: 0 9px;
 		}
 	}

@@ -21,7 +21,7 @@ document.querySelector(".main-header .resize")?.addEventListener("click", () => 
 document.querySelector(".main-header .close")?.addEventListener("click", () => {
 	const off = document.createElement("dialog");
 	off.className = "shutdown";
-	off.innerHTML = `<div><p>it is now safe to switch off your macintosh.</p><button class="btn" autofocus>restart</button></div>`;
+	off.innerHTML = `<div><p>you may now switch off your macintosh safely.</p><button class="btn" autofocus>restart</button></div>`;
 	document.body.append(off);
 	off.addEventListener("close", () => off.remove());
 	off.querySelector("button").addEventListener("click", () => off.close());

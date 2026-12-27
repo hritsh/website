@@ -3,7 +3,12 @@ import Layout from "../layouts/Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Window from "../components/Window.astro";
 import { agentNames, cables, devices } from "../data/homelab";
+import { sprite } from "../data/sprites";
+import GearDrawer from "../components/GearDrawer.astro";
 import snapshot from "../data/usage.json";
+
+// home: which machine lights up when you point at an agent
+const home = (agent: string) => devices.find(({ agents }) => agents?.includes(agent))?.id;
 
 // Rendered from the last saved numbers, then refreshed from /api/usage.
 const agents = Object.entries(snapshot.agents)
@@ -26,20 +31,26 @@ const colors: Record<string, string> = {
 			<div class="graph" id="graph" data-cables={JSON.stringify(cables)}>
 				<svg aria-hidden="true"></svg>
 				{
-					devices.map(({ id, name, at, small, apps, agents = [] }) => (
-						<div class="device" data-id={id} data-at={at.join()} data-small={small.join()} style={`left:${at[0] * 100}%;top:${at[1] * 100}%`}>
+					devices.map(({ id, name, sprite: file, at, small }) => (
+						<button class="device" data-id={id} data-at={at.join()} data-small={small.join()} aria-pressed={String(id === "pro")} style={`left:${at[0] * 100}%;top:${at[1] * 100}%`}>
+							<img {...sprite(file)} />
+							<span>{name}</span>
+						</button>
+					))
+				}
+			</div>
+			<div class="runs" id="runs" aria-live="polite">
+				{
+					devices.map(({ id, name, apps, agents = [] }) => (
+						<p data-for={id} hidden={id !== "pro"}>
 							<b>{name}</b>
-							<ul>
-								{agents.map((agent) => (
-									<li class="agent" data-agent={agent}>
-										{agentNames[agent]}
-									</li>
-								))}
-								{apps.map((app) => (
-									<li>{app}</li>
-								))}
-							</ul>
-						</div>
+							{agents.map((agent) => (
+								<span class="agent">{agentNames[agent]}</span>
+							))}
+							{apps.map((app) => (
+								<span>{app}</span>
+							))}
+						</p>
 					))
 				}
 			</div>
@@ -48,7 +59,7 @@ const colors: Record<string, string> = {
 			<div class="usage" id="usage">
 				{
 					agents.map(([id]) => (
-						<div class="row" data-agent={id} style={`--color:${colors[id]}`}>
+						<div class="row" data-agent={id} data-home={home(id)} style={`--color:${colors[id]}`}>
 							<span>{agentNames[id]}</span>
 							<i>
 								<b />
@@ -60,11 +71,12 @@ const colors: Record<string, string> = {
 				<p><output id="total"></output> tokens in {snapshot.days} days</p>
 			</div>
 		</Window>
+		<GearDrawer />
 	</div>
 </Layout>
 
 <script>
-	import "../scripts/graph.js";
+	import { select } from "../scripts/graph.js";
 	import snapshot from "../data/usage.json";
 
 	const panel = document.getElementById("usage")!;
@@ -87,17 +99,17 @@ const colors: Record<string, string> = {
 		.then((data) => data?.agents && Object.keys(data.agents).length && draw(data.agents))
 		.catch(() => {});
 
-	// Point at an agent and the machine it lives on lights up, and the other way round.
-	document.addEventListener("pointerover", (event) => {
-		const agent = (event.target as Element).closest<HTMLElement>("[data-agent]")?.dataset.agent;
-		document.querySelectorAll<HTMLElement>("[data-agent]").forEach((el) => el.classList.toggle("lit", el.dataset.agent === agent));
+	// Point at an agent and the machine it lives on lights up.
+	panel.addEventListener("pointerover", (event) => {
+		const id = (event.target as Element).closest<HTMLElement>("[data-home]")?.dataset.home;
+		if (id) select(id);
 	});
 </script>
 
 <style>
 	.graph {
 		position: relative;
-		height: 520px;
+		height: 500px;
 		overflow: hidden;
 		background: #fff radial-gradient(#aaa 1px, transparent 1.5px) 0 0 / 16px 16px;
 		user-select: none;
@@ -110,41 +122,62 @@ const colors: Record<string, string> = {
 		height: 100%;
 		stroke: #000;
 		stroke-width: 2;
+		fill: none;
 		shape-rendering: crispEdges;
 	}
 	.device {
 		position: absolute;
-		width: 136px;
+		display: grid;
+		justify-items: center;
+		gap: 6px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #000;
 		translate: -50% -50%;
-		border: 2px solid #000;
-		background: #fff;
-		box-shadow: 3px 3px 0 #000;
-		box-sizing: border-box;
-		touch-action: none;
+		touch-action: pan-y;
 		cursor: grab;
 		will-change: transform;
 	}
 	.device.held {
 		z-index: 2;
-		box-shadow: 6px 6px 0 #000;
 		cursor: grabbing;
 	}
-	.device b {
-		display: block;
-		padding: 4px 8px 5px;
+	.device img {
+		width: calc(var(--w) * var(--px, 2px));
+		height: calc(var(--h) * var(--px, 2px));
+		image-rendering: pixelated;
+		pointer-events: none;
+	}
+	.device span {
+		padding: 2px 5px 3px;
+		background: #fff;
+		font: 12pt/1 var(--font-main);
+		white-space: nowrap;
+	}
+	.device[aria-pressed="true"] span {
 		background: #000;
 		color: #fff;
-		font: 12pt/1 var(--font-main);
 	}
-	.device ul {
+	.device:focus-visible {
+		outline: 2px dotted #000;
+		outline-offset: 3px;
+	}
+	.runs {
+		border-top: 2px solid #000;
+	}
+	.runs p:not([hidden]) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 18px;
+		min-height: 40px;
 		margin: 0;
-		padding: 4px 8px 5px;
-		list-style: none;
-		cursor: inherit;
+		padding: 8px 14px;
+		box-sizing: border-box;
 	}
-	.device li {
-		font: 10pt/1.45 var(--font-main);
-		cursor: inherit;
+	.runs :is(b, span) {
+		font: 12pt/1 var(--font-main);
 	}
 	.agent::before {
 		content: "";
@@ -154,11 +187,6 @@ const colors: Record<string, string> = {
 		margin-right: 6px;
 		background: #ff5555;
 		animation: blink 1.6s steps(1) infinite;
-	}
-	.agent.lit {
-		margin: 0 -8px;
-		padding: 0 8px;
-		background: #ffff55;
 	}
 	@keyframes blink {
 		50% {
@@ -181,8 +209,10 @@ const colors: Record<string, string> = {
 	.usage p output {
 		font: 12pt/1 var(--font-main);
 	}
-	.row.lit span {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.row:hover span {
+			text-decoration: underline;
+		}
 	}
 	.row output {
 		text-align: right;
@@ -209,7 +239,13 @@ const colors: Record<string, string> = {
 	}
 	@media (max-width: 640px) {
 		.graph {
-			height: 720px;
+			--px: 1.6667px;
+			height: 640px;
+		}
+		/* room for the longest list, so the page doesn't jump */
+		.runs p:not([hidden]) {
+			min-height: 78px;
+			align-content: center;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

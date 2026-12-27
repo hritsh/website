@@ -79,21 +79,6 @@ ul[role],
     animation-delay: calc(var(--pop-i, 0) * 50ms);
 }
 
-/* --- Window hover ------------------------------------------------------------
-   The window lifts slightly and its hard shadow grows to match. */
-.master-container .window {
-    transition:
-        transform 0.2s var(--ease-settle),
-        box-shadow 0.2s var(--ease-settle);
-}
-
-@media (hover: hover) {
-    .master-container .window:hover {
-        transform: translate(-1px, -1px);
-        box-shadow: 5px 5px 0 0 #000;
-    }
-}
-
 /* --- Icon nudge --------------------------------------------------------------
    Link, project and company icons lift a couple of pixels on hover. */
 .link-icon,
@@ -122,7 +107,6 @@ ul[role],
         animation: none;
     }
 
-    .master-container .window,
     .link-icon,
     .project-icon,
     .company-icon {
