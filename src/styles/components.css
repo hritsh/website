@@ -230,21 +230,24 @@ main #links-main {
     padding: 0;
 }
 
-/* Project icons, shared by the homepage and the finder */
+/* Projects, shared by the homepage and the projects page */
 .projects-finder {
+    --columns: 2;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    /* The tiles on the edges have their outer lines cut off by the window. */
+    margin: 0 -2px -2px 0;
 }
 
 .project-tile {
     display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 7px;
-    padding: 10px 4px 8px;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    margin: -2px 0 0 -2px;
+    border: 2px dotted #b0b0b0;
     color: #000;
-    text-align: center;
     text-decoration: none;
 }
 
@@ -253,38 +256,35 @@ main #links-main {
 }
 
 .project-tile img {
+    width: 40px;
+    height: 40px;
     box-sizing: border-box;
     border: 2px solid #000;
     background: #fff;
-    box-shadow: 2px 2px 0 #888;
-    image-rendering: auto;
     object-fit: contain;
 }
 
-.projects-finder small {
-    margin-top: -2px;
-    color: #444;
-    font-size: 9pt;
-    line-height: 1.25;
+.project-tile :is(b, small) {
+    display: block;
+    font: 12pt/1.15 var(--font-main);
+}
+
+.project-tile small {
+    margin-top: 3px;
+    color: #555;
+}
+
+.project-tile:is(:hover, :focus-visible) {
+    background: #ffff55;
+    outline: none;
 }
 
 .project-tile:is(:hover, :focus-visible) small {
     color: inherit;
 }
 
-.project-tile span {
-    font: 11pt/1.1 var(--font-main);
-}
-
-.project-tile:hover,
-.project-tile:focus-visible {
-    background: #000;
-    color: #fff;
-    outline: none;
-}
-
-@media (max-width: 768px) {
+@media (max-width: 480px) {
     .projects-finder {
-        grid-template-columns: repeat(2, 1fr);
+        --columns: 1;
     }
 }

@@ -13,37 +13,28 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 <Layout title="Projects | Hritish Mahajan" description="everything i've built, from iphone 5c hacks to class projects.">
 	<div class="master-container">
 		<Navbar />
-		<Window title="Projects" class="flush finder all" id="finder">
+		<Window title="Projects" class="flush all" id="finder">
 			<div class="toolbar">
 				<div role="group" aria-label="Filter by type">
 					{filters.map((type) => <button data-type={type} aria-pressed={type === "all" ? "true" : "false"}>{type}</button>)}
 				</div>
+				<output aria-label="How many">{projectsData.length}</output>
 			</div>
-			<div class="count">
-				<span><output>{projectsData.length}</output> items</span>
-				<div role="group" aria-label="View">
-					<button data-view="icons" aria-pressed="true" aria-label="icons">
-						<svg width="14" height="14" shape-rendering="crispEdges"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"></path></svg>
-					</button>
-					<button data-view="list" aria-pressed="false" aria-label="list">
-						<svg width="14" height="14" shape-rendering="crispEdges"><path d="M0 1h14v2H0zM0 6h14v2H0zM0 11h14v2H0z"></path></svg>
-					</button>
-				</div>
-			</div>
-			<div class="items">
+			<div class="projects-finder">
 				{
 					groups.map(({ type, list }) => (
 						<section>
 							<h2>
 								{type} <small>{typeNotes[type]}</small>
 							</h2>
-							{list.map(({ slug, name, types, year, icon, blurb }) => (
-						<a class="project-tile" href={`/projects/${slug}/`} data-types={types.join()}>
-							<img src={icon} width="48" height="48" alt="" />
-							<span>{name}</span>
-							<small class="blurb">{blurb}</small>
-							<small class="year">{year}</small>
-						</a>
+							{list.map(({ slug, name, types, icon, blurb }) => (
+								<a class="project-tile" href={`/projects/${slug}/`} data-types={types.join()}>
+									<img src={icon} width="40" height="40" alt="" />
+									<span>
+										<b>{name}</b>
+										<small>{blurb}</small>
+									</span>
+								</a>
 							))}
 						</section>
 					))
@@ -58,17 +49,11 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 
 	const finder = document.getElementById("finder")!;
 	const items = [...finder.querySelectorAll<HTMLElement>("[data-types]")];
+	const buttons = [...finder.querySelectorAll<HTMLElement>("[data-type]")];
 	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-	const press = (name: "type" | "view", value: string) =>
-		finder
-			.querySelectorAll<HTMLElement>(`[data-${name}]`)
-			.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset[name] === value)));
-
-	function show(type: string, view: string, animate = true) {
-		press("type", type);
-		press("view", view);
-		finder.classList.toggle("as-list", view === "list");
+	function show(type: string, animate = true) {
+		for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.type === type));
 		finder.classList.toggle("all", type === "all");
 		const visible = items.filter((item) => {
 			item.hidden = type !== "all" && !item.dataset.types!.split(",").includes(type);
@@ -76,38 +61,29 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 		});
 		finder.querySelector("output")!.textContent = String(visible.length);
 		if (animate && !still) visible.forEach((item, i) => moook(item, 0, 10, Math.min(i, 14) * 16));
-		const query = new URLSearchParams();
-		if (type !== "all") query.set("type", type);
-		if (view !== "icons") query.set("view", view);
-		history.replaceState(null, "", query.size ? `?${query}` : location.pathname);
+		history.replaceState(null, "", type === "all" ? location.pathname : `?${new URLSearchParams({ type })}`);
 	}
 
-	const start = new URLSearchParams(location.search);
-	let type = start.get("type") ?? "all";
-	let view = start.get("view") ?? "icons";
-	if (!finder.querySelector(`[data-type="${CSS.escape(type)}"]`)) type = "all";
-	if (type !== "all" || view !== "icons") show(type, view, false);
-
-	finder.addEventListener("click", (event) => {
-		const button = (event.target as Element).closest<HTMLElement>("button[data-type], button[data-view]");
-		if (!button) return;
-		type = button.dataset.type ?? type;
-		view = button.dataset.view ?? view;
-		show(type, view);
-	});
+	const start = new URLSearchParams(location.search).get("type");
+	if (buttons.some(({ dataset }) => dataset.type === start)) show(start!, false);
+	for (const button of buttons) button.addEventListener("click", () => show(button.dataset.type!));
 </script>
 
 <style>
+	.toolbar,
+	.toolbar div {
+		display: flex;
+	}
 	.toolbar {
+		align-items: center;
+		justify-content: space-between;
 		border-bottom: 2px solid #000;
 	}
-	.toolbar div,
-	.count div {
-		display: flex;
+	.toolbar div {
 		flex-wrap: wrap;
 	}
-	:is(.toolbar, .count) button {
-		min-height: 34px;
+	.toolbar button {
+		min-height: 36px;
 		padding: 0 12px;
 		border: 0;
 		background: none;
@@ -115,11 +91,7 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 		font: 12pt var(--font-main);
 		text-transform: lowercase;
 	}
-	.count svg {
-		display: block;
-		fill: currentColor;
-	}
-	:is(.toolbar, .count) button[aria-pressed="true"] {
+	.toolbar button[aria-pressed="true"] {
 		background: #000;
 		color: #fff;
 	}
@@ -128,23 +100,14 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 			text-decoration: underline;
 		}
 	}
-	.count {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding-left: 12px;
-		border-bottom: 1px solid #000;
+	.toolbar output {
+		align-self: end;
+		padding: 0 14px 10px;
 		color: #555;
-		font: 10pt var(--font-main);
+		font: 12pt/1 var(--font-main);
 	}
-	.count output {
-		font: inherit;
-	}
-	.items {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-		gap: 8px;
-		padding: 0 14px 18px;
+	.projects-finder {
+		--columns: 3;
 	}
 	section {
 		display: contents;
@@ -153,90 +116,29 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 		display: none;
 		grid-column: 1 / -1;
 		flex-wrap: wrap;
-		align-items: baseline;
 		gap: 2px 12px;
-		margin: 10px -14px 4px;
-		padding: 7px 14px 8px;
+		position: relative;
+		margin: -2px 0 0;
+		padding: 9px 14px 10px;
 		background: #000;
 		color: #fff;
 		font: 12pt/1.1 var(--font-main);
 	}
 	h2 small {
 		color: #bbb;
+		font: inherit;
 	}
 	:global(.all) h2 {
 		display: flex;
 	}
-	section:first-child h2 {
-		margin-top: 0;
-	}
-	:global(.finder:not(.all)) .items {
-		padding-top: 18px;
-	}
-	.items [hidden] {
-		display: none;
-	}
-	.items small {
-		font: 12pt/1.15 var(--font-main);
-	}
-	.items .year {
-		display: none;
-	}
-	.items .blurb {
-		max-width: 150px;
-		color: #555;
-	}
-	.items .project-tile:hover .blurb {
-		color: inherit;
-	}
-	:global(.finder.as-list) .items {
-		display: block;
-		padding: 0;
-	}
-	:global(.as-list) h2 {
-		margin: 0;
-	}
-	:global(.as-list) .project-tile:not([hidden]) {
-		display: grid;
-		grid-template-columns: 24px 136px 1fr auto;
-		align-items: center;
-		justify-items: start;
-		gap: 12px;
-		min-height: 34px;
-		padding: 7px 12px;
-		box-sizing: border-box;
-		align-content: center;
-		text-align: left;
-	}
-	:global(.as-list) .project-tile + .project-tile {
-		border-top: 1px dotted #000;
-	}
-	:global(.as-list) .project-tile img {
-		width: 24px;
-		height: 24px;
-		padding: 0;
-		border: 0;
-		box-shadow: none;
-	}
-	:global(.as-list) .items small {
-		display: block;
-		max-width: none;
-	}
-	:global(.as-list) .year {
-		font-family: var(--font-main);
-	}
-	@media (max-width: 640px) {
-		.items {
-			grid-template-columns: repeat(2, 1fr);
-			gap: 6px;
-			padding-inline: 14px;
+	@media (max-width: 860px) {
+		.projects-finder {
+			--columns: 2;
 		}
-		:global(.as-list) .project-tile:not([hidden]) {
-			grid-template-columns: 24px 1fr auto;
-		}
-		:global(.as-list) .blurb {
-			grid-area: 2 / 2 / auto / 4;
-			margin-top: -4px;
+	}
+	@media (max-width: 560px) {
+		.projects-finder {
+			--columns: 1;
 		}
 		.toolbar button {
 			padding: 0 9px;

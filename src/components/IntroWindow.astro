@@ -1,5 +1,5 @@
 ---
-import Cd from "./Cd.astro";
+import Disc from "./Disc.astro";
 import { primaryLinks } from "../data/links";
 import { profileData } from "../data/profile";
 ---
@@ -15,15 +15,6 @@ import { profileData } from "../data/profile";
 				<div class="dim">{profileData.location}</div>
 			</div>
 		</div>
-		<a class="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
-			<Cd />
-			<b data-song="title">...</b>
-			<span data-song="artist"></span>
-			<small data-song="when"></small>
-		</a>
-		<div class="intro-row">
-			<button class="intro-btn" type="submit">view portfolio</button>
-		</div>
 		<nav class="intro-links">
 			{
 				primaryLinks.map((link) => (
@@ -34,6 +25,18 @@ import { profileData } from "../data/profile";
 				))
 			}
 		</nav>
+		<a class="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
+			<Disc kind="cd" />
+			<b data-song="title">...</b>
+			<span data-song="artist"></span>
+			<small data-song="when"></small>
+		</a>
+		<div class="intro-row">
+			<button class="intro-btn" type="submit">
+				enter portfolio
+				<svg width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h9v1H0zM5 0h1v1H5zM6 1h1v1H6zM7 2h1v1H7zM7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5z" /></svg>
+			</button>
+		</div>
 	</form>
 </div>
 
@@ -88,7 +91,6 @@ import { profileData } from "../data/profile";
 	}
 	.intro-song {
 		display: block;
-		margin-top: 12px;
 		padding: 14px 12px 0;
 		border-top: 2px dotted #000;
 		color: #000;
@@ -115,31 +117,59 @@ import { profileData } from "../data/profile";
 	.intro-row {
 		padding: 15px;
 	}
-	/* default button: the thick outer ring from classic mac os */
+	/* Four shadows make the outline, which leaves the corners notched. It sinks when pressed. */
 	.intro-btn {
-		display: block;
-		width: 100%;
-		height: 32px;
-		border: 2px solid #000;
-		border-radius: 6px;
-		background: #fff;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		width: calc(100% - 6px);
+		height: 38px;
+		margin: 3px;
+		padding: 0 0 2px;
+		border: 0;
+		border-radius: 0;
+		background: #ffdd33;
 		color: #000;
 		box-shadow:
-			0 0 0 1px #fff,
-			0 0 0 3px #000;
-		font: 12pt var(--font-main);
+			inset 0 3px #fff3a8,
+			inset 0 -4px #d99a00,
+			0 -3px #000,
+			0 3px #000,
+			-3px 0 #000,
+			3px 0 #000;
+		font: 14pt/1 var(--font-main);
 		text-transform: lowercase;
 	}
-	.intro-btn:hover,
-	.intro-btn:focus-visible,
-	.is-open .intro-btn {
-		background: #000;
-		color: #fff;
+	.intro-btn:is(:hover, :focus-visible) {
+		background: #ffff55;
 		outline: none;
+	}
+	.intro-btn:active {
+		padding: 3px 0 0;
+		background: #d99a00;
+		box-shadow:
+			inset 0 4px #a87400,
+			0 -3px #000,
+			0 3px #000,
+			-3px 0 #000,
+			3px 0 #000;
+	}
+	.intro-btn svg {
+		fill: currentColor;
+	}
+	.intro-btn:is(:hover, :focus-visible) svg {
+		animation: nudge 0.6s steps(1) infinite;
+	}
+	@keyframes nudge {
+		50% {
+			transform: translateX(4px);
+		}
 	}
 	.intro-links {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin-top: 12px;
 		border-top: 2px dotted #000;
 	}
 	.intro-links a {
@@ -160,10 +190,5 @@ import { profileData } from "../data/profile";
 	.intro-links a:hover img,
 	.intro-links a:focus-visible img {
 		filter: invert(1);
-	}
-	@media (pointer: coarse) {
-		.intro-btn {
-			height: 40px;
-		}
 	}
 </style>

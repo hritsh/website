@@ -1,0 +1,19 @@
+---
+// A cd, or a record in its sleeve, drawn in big pixels by disc.js. lastfm.js puts the real cover on it.
+interface Props {
+	kind: "cd" | "vinyl";
+}
+const { kind } = Astro.props;
+const [width, height] = kind === "cd" ? [46, 46] : [60, 40];
+---
+
+<canvas data-disc={kind} width={width} height={height} aria-hidden="true"></canvas>
+
+<style define:vars={{ width: `${width * 3}px` }}>
+	canvas {
+		display: block;
+		width: var(--width);
+		margin: 0 auto;
+		image-rendering: pixelated;
+	}
+</style>

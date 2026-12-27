@@ -4,7 +4,7 @@ import Window from "./Window.astro";
 
 <Window title="AI usage" class="flush" showCloseBtn closeBtnLink="/homelab/#usage" closeBtnText="open">
 	<a class="mini" id="mini-usage" href="/homelab/#usage">
-		<b><output></output> tokens in the last 30 days</b>
+		<b><output></output> tokens in the last 7 days</b>
 		<svg id="mini-plot" aria-hidden="true"></svg>
 		<div class="top"></div>
 	</a>
@@ -16,7 +16,7 @@ import Window from "./Window.astro";
 	const box = document.getElementById("mini-usage")!;
 	const svg = box.querySelector("svg")!;
 	onUsage((data: any) => {
-		const models = series(data, "models", 30, 3);
+		const models = series(data, "models", 7, 1);
 		const draw = () => plot(svg, models);
 		draw();
 		new ResizeObserver(draw).observe(svg);

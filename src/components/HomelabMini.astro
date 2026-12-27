@@ -4,77 +4,88 @@ import Window from "./Window.astro";
 import { devices } from "../data/homelab";
 import { sprite } from "../data/sprites";
 
-const shown = ["pro", "air", "cloud", "watch", "flip", "5c", "kindle"].map((id) => devices.find((device) => device.id === id)!);
+const find = (id: string) => devices.find((device) => device.id === id)!;
+const pro = find("pro");
+const rest = ["air", "cloud", "watch", "flip", "5c"].map(find);
+// The 13 mini isn't on the homelab map, but I carry it with the flip.
+const names = rest.flatMap(({ name }) => (name === "z flip 6" ? [name, "iphone 13 mini"] : [name]));
+const pile = ["cloud", "macbook-air", "pebble-time-2", "z-flip-6", "iphone-13-mini", "iphone-5c"];
+const apps = [...new Set(rest.flatMap((device) => device.apps))];
 ---
 
 <Window title="Homelab" class="flush" showCloseBtn closeBtnLink="/homelab/" closeBtnText="open">
 	<a class="racks" href="/homelab/" aria-label="Homelab">
-		{
-			shown.map(({ name, sprite: file, about, apps }) => (
-				<span class="device">
-					<img {...sprite(file)} />
-					<b>{name}</b>
-					<small>{about}</small>
-					<i>
-						{apps.map((id) => (
-							<AppIcon id={id} size={18} />
-						))}
-					</i>
-				</span>
-			))
-		}
+		<span class="block">
+			<img class="pro" {...sprite(pro.sprite)} />
+			<b>{pro.name}</b>
+			<small>{pro.about}</small>
+			<i>{pro.apps.map((id) => <AppIcon id={id} size={18} />)}</i>
+		</span>
+		<span class="block">
+			<span class="pile">{pile.map((file) => <img class={file} {...sprite(file)} />)}</span>
+			<b>everything else</b>
+			<small>{names.join(", ")}</small>
+			<i>{apps.map((id) => <AppIcon id={id} size={18} />)}</i>
+		</span>
 	</a>
 </Window>
 
 <style>
 	.racks {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 2px;
-		background: #000;
+		display: block;
 		color: #000;
 		text-decoration: none;
 	}
-	.device {
+	.block {
 		display: grid;
 		justify-items: center;
-		align-content: start;
-		gap: 3px;
-		padding: 10px 6px;
-		background: #fff;
+		gap: 4px;
+		padding: 12px 10px;
 		text-align: center;
 	}
-	.device:first-child {
-		grid-column: 1 / -1;
+	.block + .block {
+		border-top: 2px solid #000;
 	}
-	.device > img {
-		width: auto;
-		height: 44px;
-		max-width: 100%;
-		margin-bottom: 3px;
-		object-fit: contain;
+	.block:hover {
+		background: #ffff55;
+	}
+	.racks:focus-visible {
+		outline: 2px dotted #000;
+		outline-offset: -4px;
+	}
+	img:not(:global(.app-icon)) {
 		image-rendering: pixelated;
 	}
-	.device:first-child > img {
-		height: 72px;
+	.pro {
+		width: 117px;
+		height: 78px;
+	}
+	/* The big ones at the back, the pocket ones in front of them. */
+	.pile {
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		margin-bottom: 2px;
+	}
+	.pile img {
+		position: relative;
+		width: calc(var(--w) * 1px);
+		height: calc(var(--h) * 1px);
 	}
 	:is(b, small) {
-		font: 12pt/1.1 var(--font-main);
+		font: 12pt/1.15 var(--font-main);
 	}
 	small {
 		color: #555;
+	}
+	.block:hover small {
+		color: inherit;
 	}
 	i {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: 4px;
-		margin-top: 4px;
-	}
-	.racks:is(:hover, :focus-visible) {
-		outline: none;
-	}
-	.device:hover {
-		background: #ffff55;
+		margin-top: 5px;
 	}
 </style>

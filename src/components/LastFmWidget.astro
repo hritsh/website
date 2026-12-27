@@ -1,12 +1,12 @@
 ---
-import Vinyl from "./Vinyl.astro";
+import Disc from "./Disc.astro";
 import Window from "./Window.astro";
 import { profileData } from "../data/profile";
 ---
 
 <Window title="Recently Played">
 	<a class="played" id="lastfm-widget" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
-		<Vinyl />
+		<Disc kind="vinyl" />
 		<b data-song="title">...</b>
 		<span data-song="artist"></span>
 		<small data-song="album"></small>

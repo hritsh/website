@@ -6,14 +6,16 @@ import { projectsData } from "../data/projects";
 const featured = await Promise.all(projectsData.filter((project) => project.featured).map(async (project) => ({ ...project, icon: await inline(project.icon) })));
 ---
 
-<Window title="Projects" id="projects" showCloseBtn closeBtnLink="/projects/" closeBtnText={`all ${projectsData.length}`}>
+<Window title="Projects" id="projects" class="flush" showCloseBtn closeBtnLink="/projects/" closeBtnText={`all ${projectsData.length}`}>
 	<div class="projects-finder">
 		{
 			featured.map(({ slug, name, icon, blurb }) => (
 				<a class="project-tile" href={`/projects/${slug}/`}>
-					<img src={icon} width="48" height="48" alt="" />
-					<span>{name}</span>
-					<small>{blurb}</small>
+					<img src={icon} width="40" height="40" alt="" />
+					<span>
+						<b>{name}</b>
+						<small>{blurb}</small>
+					</span>
 				</a>
 			))
 		}
