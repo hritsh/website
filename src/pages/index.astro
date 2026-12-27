@@ -5,11 +5,13 @@ import Navbar from "../components/Navbar.astro";
 import ProfileWindow from "../components/ProfileWindow.astro";
 import LinksWindow from "../components/LinksWindow.astro";
 import LastFmWidget from "../components/LastFmWidget.astro";
+import HomelabMini from "../components/HomelabMini.astro";
 import InterestsWindow from "../components/InterestsWindow.astro";
 import SocialLinksWindow from "../components/SocialLinksWindow.astro";
 import AboutWindow from "../components/AboutWindow.astro";
 import ExperienceWindow from "../components/ExperienceWindow.astro";
 import ProjectsWindow from "../components/ProjectsWindow.astro";
+import UsageMini from "../components/UsageMini.astro";
 import { siteData } from "../data/site";
 ---
 
@@ -28,6 +30,7 @@ import { siteData } from "../data/site";
 				<ProfileWindow id="profile-left" />
 				<LinksWindow id="links-left" />
 				<LastFmWidget />
+				<HomelabMini />
 				<InterestsWindow />
 				<SocialLinksWindow />
 			</aside>
@@ -43,6 +46,7 @@ import { siteData } from "../data/site";
 				<AboutWindow />
 				<ExperienceWindow />
 				<ProjectsWindow />
+				<UsageMini />
 			</main>
 		</div>
 

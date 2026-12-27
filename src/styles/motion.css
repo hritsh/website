@@ -31,12 +31,6 @@ ul[role],
     cursor: var(--cursor-default);
 }
 
-/* An <object> shows its own embedded document's cursor, so let the
-   pointer fall through to the link or menu item around it. */
-.navbar object {
-    pointer-events: none;
-}
-
 /* --- Cursor spotlight on the desktop -----------------------------------------
    A grid of 2x2 pixel dots shows up in three hard-edged rings around the
    pointer. The position snaps to the 8px dither grid (see motion.js), so it
@@ -58,25 +52,20 @@ ul[role],
     visibility: visible;
 }
 
-/* --- Window entrance ---------------------------------------------------------
-   Windows rise a few pixels into place, one after another, with a slight
-   settle. fill-mode `backwards` leaves no transform behind once it ends. */
-@keyframes window-rise {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+/* --- Between pages -----------------------------------------------------------
+   The old page fades into the new one and the menu bar stays where it is. */
+@view-transition {
+    navigation: auto;
 }
 
-.motion-ready .master-container .window,
-.motion-ready .master-container .standard-dialog,
-.motion-ready .master-container .main-header {
-    animation: window-rise 0.45s var(--ease-settle) backwards;
-    animation-delay: calc(var(--pop-i, 0) * 50ms);
+.main-header {
+    view-transition-name: menu-bar;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: 0.14s;
 }
 
 /* --- Icon nudge --------------------------------------------------------------
@@ -101,9 +90,9 @@ ul[role],
         display: none;
     }
 
-    .motion-ready .master-container .window,
-    .motion-ready .master-container .standard-dialog,
-    .motion-ready .master-container .main-header {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
         animation: none;
     }
 

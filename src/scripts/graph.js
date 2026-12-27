@@ -1,8 +1,10 @@
 // Device graph. Boxes stay where you drop them, cables swing after them, and data runs along the cables.
 import { kinds, links as linkData, networks as networkData } from "../data/homelab";
+import { shader } from "./shade.js";
 
 const graph = document.getElementById("graph");
-const svg = graph.querySelector("svg");
+const svg = graph.querySelector("svg.wires");
+const shade = shader(graph.querySelector("canvas"));
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const make = (name, attributes = {}) => {
 	const el = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -20,14 +22,14 @@ const nodes = [...graph.querySelectorAll(".device")].map((el) => ({
 }));
 const find = (id) => nodes.find((node) => node.id === id);
 
-const networks = networkData.map(({ name, members }) => ({ el: graph.querySelector(`[data-network="${name}"]`), members: members.map(find) }));
+const networks = networkData.map(({ name, members, from }) => ({ el: graph.querySelector(`[data-network="${name}"]`), members: members.map(find), from: find(from), area: [0, 0, 0, 0] }));
 
 const links = linkData.map(({ ends, kind, flow }) => {
-	const { color } = kinds[kind];
+	const { color, dash } = kinds[kind];
 	const id = ends.join("-");
 	const group = make("g", { stroke: color, fill: color, "data-link": id });
 	const line = group.appendChild(make("path", { fill: "none" }));
-	if (flow === "dead") line.setAttribute("stroke-dasharray", "2 6");
+	if (dash || flow === "dead") line.setAttribute("stroke-dasharray", dash || "2 6");
 	// Packets start spread out along the cable. A negative speed runs from the second end to the first.
 	const ways = { there: [1, 1, 1], back: [-1, -1, -1], both: [1, 1, -1, -1], dead: [] }[flow];
 	const packets = still ? [] : ways.map((way, i) => ({ way, at: (i * 0.37) % 1, el: group.appendChild(make("rect", { width: 6, height: 6, "stroke-width": 0 })) }));
@@ -65,14 +67,19 @@ function draw(time) {
 		node.py = clamp(node.y * h, node.h + 4, h - node.h - 4);
 		node.el.style.transform = `translate(${Math.round(node.px - node.w)}px, ${Math.round(node.py - node.h)}px)`;
 	}
-	for (const { el, members } of networks) {
+	for (const network of networks) {
+		const { el, members } = network;
 		const pad = phone ? 7 : 13;
 		const left = Math.max(1, Math.min(...members.map((n) => n.px - n.w)) - pad);
 		const top = Math.max(1, Math.min(...members.map((n) => n.py - n.h)) - pad - (phone ? 15 : 9));
-		el.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
-		el.style.width = `${Math.round(Math.min(w - 2, Math.max(...members.map((n) => n.px + n.w)) + pad) - left)}px`;
-		el.style.height = `${Math.round(Math.min(h - 2, Math.max(...members.map((n) => n.py + n.h)) + pad) - top)}px`;
+		const right = Math.min(w - 2, Math.max(...members.map((n) => n.px + n.w)) + pad);
+		const bottom = Math.min(h - 2, Math.max(...members.map((n) => n.py + n.h)) + pad);
+		network.area = [left, top, right, bottom].map(Math.round);
+		el.style.transform = `translate(${network.area[0]}px, ${network.area[1]}px)`;
+		el.style.width = `${network.area[2] - network.area[0]}px`;
+		el.style.height = `${network.area[3] - network.area[1]}px`;
 	}
+	paint();
 	let moving = false;
 	for (const link of links) {
 		const { a, b, line, label, packets, speed } = link;
@@ -108,6 +115,19 @@ function draw(time) {
 		}
 	}
 	return moving;
+}
+
+// The patterns behind the boxes, at 12 frames a second unless something's being dragged.
+let painted = 0;
+let before = "";
+function paint() {
+	const now = performance.now();
+	const areas = networks.map(({ area }) => area);
+	const key = areas.join();
+	if (key === before && now - painted < 83) return;
+	before = key;
+	painted = now;
+	shade({ width: graph.clientWidth, height: graph.clientHeight, seconds: still ? 0 : (now / 1000) % 600, areas, centres: networks.map(({ from }) => [from.px, from.py]), pixel: phone ? 3 : 4 });
 }
 
 // Only runs while the graph is on screen.

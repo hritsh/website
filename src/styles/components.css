@@ -161,7 +161,7 @@ main {
     text-decoration: underline;
 }
 
-.link-icon object {
+.link-icon img {
     height: 32px;
     width: auto;
     margin-bottom: 4px;
@@ -180,76 +180,12 @@ main {
     letter-spacing: 0.5px;
 }
 
-/* Last.fm Widget */
-#lastfm-widget {
-    font-size: var(--font-size-main);
-    width: 100%;
-    margin: 0 auto;
-    text-align: center;
-}
-
-.lastfm-album-art {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 10px auto;
-    background: #eee;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#lastfm-album-img {
-    width: 100px;
-    height: 100px;
-    image-rendering: pixelated;
-    display: none;
-    border: var(--img-border);
-    box-shadow: var(--img-shadow);
-}
-
-#lastfm-track-link {
-    font-size: var(--font-size-main);
-    font-weight: bold;
-    text-decoration: underline;
-}
-
-#lastfm-artist,
-#lastfm-album {
-    font-size: var(--font-size-small);
-    margin-top: 4px;
-}
-
-#lastfm-album {
-    color: #555;
-    margin-top: 2px;
-}
-
-#lastfm-date,
-#lastfm-nowplaying {
-    font-size: var(--font-size-xsmall);
-    margin-top: 8px;
-}
-
-#lastfm-date {
-    color: #888;
-}
-
-#lastfm-nowplaying {
-    color: #008000;
-    display: none;
-}
-
-.lastfm-credit {
-    font-size: 8pt;
-    color: #888;
-    opacity: 0.85;
-    font-family: var(--font-main);
-    text-align: end;
-    transform: translate(6px, 8px);
-}
-
-.lastfm-credit a {
-    color: #888;
+.app-icon {
+    flex: none;
+    border: 1px solid #000;
+    background: #fff;
+    box-sizing: border-box;
+    image-rendering: auto;
 }
 
 /* Responsive: Mobile */

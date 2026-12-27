@@ -1,0 +1,8 @@
+---
+import { app, type App } from "../data/apps";
+
+const { id, size = 18, named = false } = Astro.props as { id: App; size?: number; named?: boolean };
+const { label, src } = app(id);
+---
+
+<img class="app-icon" src={src} width={size} height={size} alt={named ? "" : label} title={named ? undefined : label} draggable="false" />

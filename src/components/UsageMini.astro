@@ -1,0 +1,87 @@
+---
+import Window from "./Window.astro";
+---
+
+<Window title="AI usage" class="flush" showCloseBtn closeBtnLink="/homelab/#usage" closeBtnText="open">
+	<a class="mini" id="mini-usage" href="/homelab/#usage">
+		<b><output></output> tokens in the last 30 days</b>
+		<div class="days"></div>
+		<div class="top"></div>
+	</a>
+</Window>
+
+<script>
+	import { groups, icon, onUsage, short, total } from "../scripts/usage.js";
+
+	const box = document.getElementById("mini-usage")!;
+	onUsage((data: any) => {
+		const models = groups(data, "models", 30);
+		const days = Array.from({ length: 30 }, (_, i) => models.reduce((sum, model) => sum + model.days[i], 0));
+		const most = Math.max(...days);
+		box.querySelector("output")!.textContent = short(total(days));
+		box.querySelector(".days")!.replaceChildren(
+			...days.map((n) => {
+				const bar = document.createElement("i");
+				bar.style.height = `${Math.max(n ? 2 : 0, Math.round((n / most) * 28) * 2)}px`;
+				return bar;
+			}),
+		);
+		box.querySelector(".top")!.replaceChildren(
+			...models.slice(0, 6).map(({ name, days }) => {
+				const row = document.createElement("span");
+				const count = document.createElement("output");
+				count.textContent = short(total(days));
+				row.append(icon(name, 16), name, count);
+				return row;
+			}),
+		);
+	});
+</script>
+
+<style>
+	.mini {
+		display: block;
+		padding: 14px;
+		color: #000;
+		text-decoration: none;
+	}
+	.mini :is(b, output),
+	.mini .top :global(:is(span, output)) {
+		font: 12pt/1 var(--font-main);
+	}
+	.days {
+		display: flex;
+		align-items: flex-end;
+		gap: 3px;
+		height: 56px;
+		margin: 8px 0 10px;
+		border-bottom: 2px solid #000;
+	}
+	.days :global(i) {
+		flex: 1;
+		background: #ff5500;
+	}
+	.top {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px 28px;
+	}
+	.top :global(span) {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+	.top :global(output) {
+		margin-left: auto;
+	}
+	.mini:hover,
+	.mini:focus-visible {
+		background: #ffff55;
+		outline: none;
+	}
+	@media (max-width: 480px) {
+		.top {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

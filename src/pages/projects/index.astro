@@ -2,15 +2,16 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Window from "../../components/Window.astro";
-import { projectsData, projectTypes } from "../../data/projects";
+import { projectsData, projectTypes, typeNotes } from "../../data/projects";
 
 const filters = ["all", ...projectTypes];
+const groups = projectTypes.map((type) => ({ type, list: projectsData.filter(({ types }) => types[0] === type) }));
 ---
 
 <Layout title="Projects | Hritish Mahajan" description="everything i've built, from iphone 5c hacks to class projects.">
 	<div class="master-container">
 		<Navbar />
-		<Window title="Projects" class="flush finder" id="finder">
+		<Window title="Projects" class="flush finder all" id="finder">
 			<div class="toolbar">
 				<div role="group" aria-label="Filter by type">
 					{filters.map((type) => <button data-type={type} aria-pressed={type === "all" ? "true" : "false"}>{type}</button>)}
@@ -29,13 +30,20 @@ const filters = ["all", ...projectTypes];
 			</div>
 			<div class="items">
 				{
-					projectsData.map(({ slug, name, types, year, icon, blurb }) => (
-						<a class="project-tile" href={`/projects/${slug}/`} data-types={types.join(" ")} title={blurb}>
+					groups.map(({ type, list }) => (
+						<section>
+							<h2>
+								{type} <small>{typeNotes[type]}</small>
+							</h2>
+							{list.map(({ slug, name, types, year, icon, blurb }) => (
+						<a class="project-tile" href={`/projects/${slug}/`} data-types={types.join()}>
 							<img src={icon} width="48" height="48" alt="" loading="lazy" />
 							<span>{name}</span>
 							<small class="blurb">{blurb}</small>
 							<small class="year">{year}</small>
 						</a>
+							))}
+						</section>
 					))
 				}
 			</div>
@@ -59,8 +67,9 @@ const filters = ["all", ...projectTypes];
 		press("type", type);
 		press("view", view);
 		finder.classList.toggle("as-list", view === "list");
+		finder.classList.toggle("all", type === "all");
 		const visible = items.filter((item) => {
-			item.hidden = type !== "all" && !item.dataset.types!.split(" ").includes(type);
+			item.hidden = type !== "all" && !item.dataset.types!.split(",").includes(type);
 			return !item.hidden;
 		});
 		finder.querySelector("output")!.textContent = String(visible.length);
@@ -131,19 +140,59 @@ const filters = ["all", ...projectTypes];
 	}
 	.items {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
 		gap: 8px;
-		padding: 18px 14px;
+		padding: 0 14px 18px;
+	}
+	section {
+		display: contents;
+	}
+	h2 {
+		display: none;
+		grid-column: 1 / -1;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 2px 12px;
+		margin: 10px -14px 4px;
+		padding: 7px 14px 8px;
+		background: #000;
+		color: #fff;
+		font: 12pt/1.1 var(--font-main);
+	}
+	h2 small {
+		color: #bbb;
+	}
+	:global(.all) h2 {
+		display: flex;
+	}
+	section:first-child h2 {
+		margin-top: 0;
+	}
+	:global(.finder:not(.all)) .items {
+		padding-top: 18px;
 	}
 	.items [hidden] {
 		display: none;
 	}
 	.items small {
+		font: 12pt/1.15 var(--font-main);
+	}
+	.items .year {
 		display: none;
 	}
-	:global(.as-list) .items {
+	.items .blurb {
+		max-width: 150px;
+		color: #555;
+	}
+	.items .project-tile:hover .blurb {
+		color: inherit;
+	}
+	:global(.finder.as-list) .items {
 		display: block;
 		padding: 0;
+	}
+	:global(.as-list) h2 {
+		margin: 0;
 	}
 	:global(.as-list) .project-tile:not([hidden]) {
 		display: grid;
@@ -169,22 +218,16 @@ const filters = ["all", ...projectTypes];
 	}
 	:global(.as-list) .items small {
 		display: block;
-		font-size: 10pt;
-	}
-	:global(.as-list) .blurb {
-		color: #333;
-	}
-	:global(.as-list) .project-tile:hover .blurb {
-		color: inherit;
+		max-width: none;
 	}
 	:global(.as-list) .year {
 		font-family: var(--font-main);
 	}
 	@media (max-width: 640px) {
 		.items {
-			grid-template-columns: repeat(3, 1fr);
+			grid-template-columns: repeat(2, 1fr);
 			gap: 6px;
-			padding: 12px 6px;
+			padding-inline: 14px;
 		}
 		:global(.as-list) .project-tile:not([hidden]) {
 			grid-template-columns: 24px 1fr auto;

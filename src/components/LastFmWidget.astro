@@ -1,22 +1,55 @@
 ---
+import Vinyl from "./Vinyl.astro";
 import Window from "./Window.astro";
 import { profileData } from "../data/profile";
 ---
 
 <Window title="Recently Played">
-	<div id="lastfm-widget">
-		<div class="lastfm-album-art">
-			<img id="lastfm-album-img" src="/png/cd.png" alt="Album Art" />
-		</div>
-		<div>
-			<a id="lastfm-track-link" href="#" target="_blank">Track Name</a>
-		</div>
-		<div id="lastfm-artist">Artist</div>
-		<div id="lastfm-album">Album</div>
-		<div id="lastfm-date">Played: --</div>
-		<div id="lastfm-nowplaying">Now Playing</div>
-	</div>
-	<div class="lastfm-credit">
-		fetched from <a href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">last.fm</a>
-	</div>
+	<a class="played" id="lastfm-widget" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
+		<Vinyl />
+		<b data-song="title">...</b>
+		<span data-song="artist"></span>
+		<small data-song="album"></small>
+		<small class="when" data-song="when"></small>
+	</a>
 </Window>
+
+<style>
+	.played {
+		display: block;
+		padding: 8px 4px 4px;
+		color: #000;
+		text-align: center;
+		text-decoration: none;
+	}
+	.played :is(b, small, span[data-song]) {
+		display: block;
+		margin-top: 4px;
+		font: 12pt/1.15 var(--font-main);
+		overflow-wrap: anywhere;
+	}
+	.played b {
+		margin-top: 14px;
+		font-size: 14pt;
+	}
+	.played:hover b {
+		text-decoration: underline;
+	}
+	.played small {
+		color: #555;
+	}
+	.played [data-song]:empty {
+		display: none;
+	}
+	.played .when {
+		margin-top: 8px;
+	}
+	.played .when[data-playing]::before {
+		content: "";
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 6px;
+		background: #00aa00;
+	}
+</style>

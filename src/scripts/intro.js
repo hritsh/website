@@ -1,12 +1,9 @@
-import { moook } from "./moook.js";
-
 const root = document.documentElement;
 const intro = document.getElementById("intro");
 const form = document.getElementById("intro-form");
 const links = [...intro.querySelectorAll(".intro-links a")];
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const locked = () => root.classList.contains("locked");
-let busy = false;
 
 const remember = (yes) => {
 	try {
@@ -14,39 +11,24 @@ const remember = (yes) => {
 	} catch {} // storage blocked: the intro just shows again next time
 };
 
-async function enter() {
-	if (busy || !locked()) return;
-	busy = true;
-	form.classList.add("is-open");
-	if (!still) {
-		await new Promise((resolve) => setTimeout(resolve, 120));
-		await moook(form, 0, 0, 0, -24).finished;
-	}
-	root.classList.remove("locked");
-	remember(true);
-	scrollTo(0, 0);
-	if (!still) {
-		moook(document.querySelector(".main-header"), 0, -24);
-		[".profile-sidebar", ".page-content-container main"].forEach((selector, i) => moook(document.querySelector(selector), 0, 12, 66 + i * 66));
-	}
-	busy = false;
+// One fade, the same as going between pages.
+function show(lockIt) {
+	const change = () => {
+		root.classList.toggle("locked", lockIt);
+		scrollTo(0, 0);
+	};
+	remember(!lockIt);
+	if (still || !document.startViewTransition) change();
+	else document.startViewTransition(change);
 }
 
-function lock() {
-	remember(false);
-	form.classList.remove("is-open");
-	form.getAnimations().forEach((animation) => animation.cancel());
-	scrollTo(0, 0);
-	root.classList.remove("motion-ready");
-	root.classList.add("locked");
-	if (!still) moook(form, 0, -24);
-}
+const enter = () => locked() && show(false);
 
 form.addEventListener("submit", (event) => {
 	event.preventDefault();
 	enter();
 });
-document.getElementById("lock-btn")?.addEventListener("click", lock);
+document.getElementById("lock-btn")?.addEventListener("click", () => show(true));
 
 document.addEventListener("keydown", (event) => {
 	if (!locked() || event.metaKey || event.ctrlKey || event.altKey) return;

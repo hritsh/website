@@ -7,4 +7,10 @@ export const interestsData = [
 	{ label: "film", icon: "/icons/film.png" },
 	{ label: "skating", icon: "/icons/skating.png" },
 	{ label: "retro tech", icon: "/icons/retro.png" },
+	{ label: "underground rap", icon: "/icons/rap.png" },
+	{ label: "photography", icon: "/icons/photography.png" },
+	{ label: "open source", icon: "/icons/open-source.png" },
+	{ label: "gaming", icon: "/icons/gaming.png" },
+	{ label: "chess", icon: "/icons/chess.png" },
+	{ label: "philosophy", icon: "/icons/philosophy.png" },
 ];

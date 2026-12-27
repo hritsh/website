@@ -1,0 +1,77 @@
+---
+// The cover, with the record sticking out of it. lastfm.js puts the real cover on both.
+---
+
+<span class="vinyl" data-vinyl>
+	<span class="disc"><img src="/png/cd.png" alt="" /></span>
+	<img class="sleeve" src="/png/cd.png" alt="" />
+</span>
+
+<style>
+	.vinyl {
+		--size: 112px;
+		position: relative;
+		display: block;
+		width: calc(var(--size) * 1.46);
+		height: var(--size);
+		margin: 0 auto;
+	}
+	.sleeve,
+	.disc {
+		position: absolute;
+		top: 0;
+		width: var(--size);
+		height: var(--size);
+		box-sizing: border-box;
+	}
+	.sleeve {
+		left: 0;
+		border: 2px solid #000;
+		background: #fff;
+		box-shadow: 3px 3px 0 #0005;
+		object-fit: cover;
+	}
+	.disc {
+		right: 0;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		/* two bands of light, which is what makes the spin visible */
+		background:
+			conic-gradient(transparent 0 8%, #fff4 11%, transparent 15% 58%, #fff4 61%, transparent 65%),
+			repeating-radial-gradient(#111 0 2px, #333 2px 3px);
+		border: 2px solid #000;
+		animation: spin 1.8s linear infinite;
+		transition: right 0.3s steps(6);
+	}
+	.disc::after {
+		content: "";
+		position: absolute;
+		width: 6px;
+		height: 6px;
+		border: 1px solid #000;
+		border-radius: 50%;
+		background: #c0c0c0;
+	}
+	.disc img {
+		width: 42%;
+		height: 42%;
+		border: 2px solid #000;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+	:global(a:hover) .disc {
+		right: -10px;
+	}
+	@keyframes spin {
+		to {
+			rotate: 1turn;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.disc {
+			animation: none;
+			transition: none;
+		}
+	}
+</style>

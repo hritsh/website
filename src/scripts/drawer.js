@@ -155,12 +155,28 @@ front.addEventListener("click", () => {
 place();
 new ResizeObserver(place).observe(tray);
 
-// Starts shut, opens itself when you scroll to it and shuts once it's off screen. After you use the handle it's yours.
+// Opens itself when you scroll down to it and shuts when you scroll back up, while you can still see it.
+// Shut it by hand and it stays shut until it's been off screen.
 if (!still) {
 	cabinet.classList.add("shut");
 	front.setAttribute("aria-expanded", "false");
 	tray.style.marginTop = `${-tray.offsetHeight}px`;
-	const isOpen = () => front.getAttribute("aria-expanded") === "true";
-	new IntersectionObserver(([entry]) => entry.isIntersecting && !mine && !isOpen() && toggle(true), { threshold: 0.9 }).observe(front);
-	new IntersectionObserver(([entry]) => !entry.isIntersecting && isOpen() && toggle(false, true), { rootMargin: "-90px 0px" }).observe(cabinet);
+	let last = scrollY;
+	let up = 0;
+	const check = () => {
+		const down = scrollY - last;
+		last = scrollY;
+		if (busy) return; // the page changes height while it moves, which scrolls it too
+		const { top, bottom } = cabinet.getBoundingClientRect();
+		const open = front.getAttribute("aria-expanded") === "true";
+		if (top > innerHeight) mine = false;
+		if (down < 0) up -= down;
+		else up = 0;
+		if (!open && !mine && down >= 0 && top > 0 && bottom < innerHeight) toggle(true);
+		else if (open && up > 60 && (top > innerHeight * 0.4 || top > innerHeight - 260)) toggle(false);
+	};
+	addEventListener("scroll", check, { passive: true });
+	// Shut, it can leave you at the very bottom of the page with nothing left to scroll.
+	addEventListener("wheel", ({ deltaY }) => deltaY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && check(), { passive: true });
+	check();
 }

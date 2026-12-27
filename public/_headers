@@ -4,3 +4,19 @@
   Cache-Control: public, max-age=31536000, immutable
 https://:project.:account.workers.dev/*
   X-Robots-Tag: noindex
+/apps/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/cursors/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/png/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/projects/media/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/setup/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/svg/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

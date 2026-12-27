@@ -1,3 +1,5 @@
+import type { App } from "./apps";
+
 // Public page: device and app names only. No hosts, addresses, ports or locations.
 export interface Device {
 	id: string;
@@ -10,30 +12,29 @@ export interface Device {
 	about: string;
 	/** Status glyphs in the title bar. Keys of `glyphs`. */
 	status: (keyof typeof glyphs)[];
-	apps: string[];
-	/** Agents that run here. Keys match the usage bars. */
-	agents?: string[];
+	/** What runs on it, main things first. */
+	apps: App[];
 }
 
 export const devices: Device[] = [
-	{ id: "pro", name: "macbook pro", sprite: "macbook-pro", at: [0.365, 0.115], small: [0.79, 0.345], about: "what i work on", status: ["battery", "wifi", "agent"], agents: ["claude", "codex", "antigravity-cli", "cursor", "pi"], apps: ["t3 code", "raymarch", "popchat"] },
-	{ id: "air", name: "macbook air", sprite: "macbook-air", at: [0.632, 0.4], small: [0.79, 0.525], about: "home server, always on", status: ["plug", "wifi", "bluetooth", "agent"], agents: ["hermes"], apps: ["obsidian sync", "jellyfin", "t3 code", "photo backups", "alexa for the lights"] },
+	{ id: "pro", name: "macbook pro", sprite: "macbook-pro", at: [0.365, 0.147], small: [0.79, 0.335], about: "what i work on", status: ["battery", "wifi", "agent"], apps: ["claude", "codex", "antigravity", "cursor", "pi", "t3code", "raymarch", "nvidia", "popchat", "bar", "zed", "cra", "obsidian", "spotify"] },
+	{ id: "air", name: "macbook air", sprite: "macbook-air", at: [0.632, 0.41], small: [0.79, 0.535], about: "home server, always on", status: ["plug", "wifi", "bluetooth", "agent"], apps: ["hermes", "t3code", "nvidia", "jellyfin", "couchdb", "obsidian", "photos", "alexa", "lights", "rex"] },
 	{ id: "watch", name: "pebble time 2", sprite: "pebble-time-2", at: [0.1, 0.5], small: [0.21, 0.092], about: "how i talk to hermes", status: ["battery", "bluetooth"], apps: ["bedroq"] },
-	{ id: "flip", name: "z flip 6", sprite: "z-flip-6", at: [0.365, 0.64], small: [0.79, 0.151], about: "my phone", status: ["battery", "wifi", "bluetooth"], apps: ["bedroq", "obsidian"] },
-	{ id: "5c", name: "iphone 5c", sprite: "iphone-5c", at: [0.1, 0.86], small: [0.21, 0.225], about: "music and photos", status: ["battery", "bluetooth"], apps: ["lib5cdac", "cameralite", "oldsend"] },
-	{ id: "kindle", name: "kindle voyage", sprite: "kindle-voyage", at: [0.1, 0.13], small: [0.21, 0.353], about: "drawing, photo frame", status: ["battery", "usb"], apps: ["kindle paint", "kindle frame"] },
-	{ id: "projector", name: "projector", sprite: "projector", at: [0.9, 0.38], small: [0.79, 0.665], about: "the air's screen", status: ["plug"], apps: ["rooted android"] },
-	{ id: "oneplus", name: "oneplus 8", sprite: "oneplus-8", at: [0.9, 0.87], small: [0.79, 0.912], about: "ran an llm, now it's stuck charging", status: ["broken", "usb"], apps: ["rooted", "local llm"] },
-	{ id: "cloud", name: "cloud", sprite: "cloud", at: [0.9, 0.115], small: [0.21, 0.525], about: "two free servers and one i pay for", status: ["plug", "lock"], apps: ["vaultwarden", "vpn", "ad blocking"] },
-	{ id: "leds", name: "led strip", sprite: "led-strip", at: [0.9, 0.625], small: [0.79, 0.782], about: "lights in my room", status: ["plug", "bluetooth"], apps: ["my own app", "voice control"] },
+	{ id: "flip", name: "z flip 6", sprite: "z-flip-6", at: [0.365, 0.65], small: [0.79, 0.146], about: "my phone", status: ["battery", "wifi", "bluetooth"], apps: ["bedroq", "obsidian", "spotify", "localsend"] },
+	{ id: "5c", name: "iphone 5c", sprite: "iphone-5c", at: [0.1, 0.86], small: [0.21, 0.23], about: "music and photos", status: ["battery", "bluetooth"], apps: ["lib5cdac", "cameralite", "oldsend"] },
+	{ id: "kindle", name: "kindle voyage", sprite: "kindle-voyage", at: [0.1, 0.13], small: [0.21, 0.365], about: "drawing, photo frame", status: ["battery", "usb"], apps: ["kindlepaint", "kindleframe"] },
+	{ id: "projector", name: "projector", sprite: "projector", at: [0.9, 0.4], small: [0.79, 0.68], about: "the air's screen", status: ["plug"], apps: ["android"] },
+	{ id: "oneplus", name: "oneplus 8", sprite: "oneplus-8", at: [0.9, 0.87], small: [0.79, 0.915], about: "stuck on the charging screen", status: ["broken", "usb"], apps: ["android"] },
+	{ id: "cloud", name: "cloud", sprite: "cloud", at: [0.9, 0.14], small: [0.21, 0.53], about: "two free servers, one paid", status: ["plug", "lock"], apps: ["wireguard", "adguard", "vaultwarden", "caddy"] },
+	{ id: "leds", name: "led strip", sprite: "led-strip", at: [0.9, 0.635], small: [0.79, 0.795], about: "lights in my room", status: ["plug", "bluetooth"], apps: ["lights"] },
 ];
 
 export const kinds = {
-	internet: { label: "internet", color: "#ff5500" },
-	tailscale: { label: "tailscale", color: "#0055ff" },
-	bluetooth: { label: "bluetooth", color: "#aa00aa" },
-	cable: { label: "cable", color: "#000000" },
-} as const;
+	internet: { label: "internet", color: "#f38020", icon: "internet", dash: "" },
+	tailscale: { label: "tailscale", color: "#4b4846", icon: "tailscale", dash: "4 3" },
+	bluetooth: { label: "bluetooth", color: "#0082fc", icon: "bluetooth", dash: "" },
+	cable: { label: "cable", color: "#000000", icon: "cable", dash: "" },
+} as const satisfies Record<string, { label: string; color: string; icon: App; dash: string }>;
 
 export interface Link {
 	ends: [string, string];
@@ -41,37 +42,31 @@ export interface Link {
 	/** Written on the line, so keep it to a word or two. */
 	label: string;
 	about: string;
+	/** When it isn't the one for its kind. */
+	icon?: App;
 	/** Which way things move. Nothing moves on a dead one. */
 	flow: "there" | "back" | "both" | "dead";
 }
 
 export const links: Link[] = [
 	{ ends: ["watch", "flip"], kind: "bluetooth", label: "my voice", flow: "both", about: "what i said goes out, the answer comes back." },
-	{ ends: ["flip", "air"], kind: "internet", label: "questions", flow: "both", about: "what i asked the watch goes to hermes through a cloudflare tunnel, so it works from anywhere." },
-	{ ends: ["flip", "5c"], kind: "bluetooth", label: "music", flow: "there", about: "spotify plays on the flip and comes out of the 5c's headphone jack." },
-	{ ends: ["pro", "air"], kind: "tailscale", label: "notes, code", flow: "both", about: "obsidian notes stay in sync, and i can start coding agents on the air from the pro." },
+	{ ends: ["flip", "air"], kind: "internet", icon: "cloudflare", label: "questions", flow: "both", about: "a cloudflare tunnel from bedroq to hermes. about 0.3 seconds there and back." },
+	{ ends: ["flip", "5c"], kind: "bluetooth", label: "music", flow: "there", about: "spotify plays on the flip and comes out of the 5c's headphone jack, through lib5cdac." },
+	{ ends: ["pro", "air"], kind: "tailscale", label: "notes, code", flow: "both", about: "obsidian syncs through couchdb on the air, and t3 code can start agents on either mac." },
 	{ ends: ["pro", "kindle"], kind: "cable", label: "apps", flow: "there", about: "how the apps i make get onto it." },
-	{ ends: ["air", "cloud"], kind: "internet", label: "backups", flow: "back", about: "backups from the servers come home to the air." },
-	{ ends: ["air", "projector"], kind: "cable", label: "movies", flow: "there", about: "the air plays, the projector shows it." },
-	{ ends: ["air", "leds"], kind: "bluetooth", label: "colours", flow: "there", about: "from my phone, my watch, or by saying alexa." },
-	{ ends: ["air", "oneplus"], kind: "cable", label: "usb", flow: "dead", about: "it ran a small llm until it got stuck on the charging screen." },
+	{ ends: ["air", "cloud"], kind: "internet", label: "backups", flow: "back", about: "the servers' backups get copied to the air." },
+	{ ends: ["air", "projector"], kind: "cable", label: "movies", flow: "there", about: "jellyfin plays on the air, the projector shows it." },
+	{ ends: ["air", "leds"], kind: "bluetooth", label: "colours", flow: "there", about: "my watch, my phone, a hotkey and saying alexa all go through the air." },
+	{ ends: ["air", "oneplus"], kind: "cable", label: "adb", flow: "dead", about: "it's rooted with a broken screen, so i ran it over adb. now it won't boot past the charging screen." },
 ];
 
-/** Boxes drawn around the devices that share a network. */
+/** Areas drawn behind the devices that share a network. shade.js has a pattern for each one, in this order. */
 export const networks = [
-	{ name: "tailscale", members: ["pro", "air", "flip"], color: "#0055ff" },
-	{ name: "bluetooth", members: ["watch", "flip", "5c"], color: "#aa00aa" },
-	{ name: "at home", members: ["air", "projector", "leds", "oneplus"], color: "#00882b" },
-];
-
-export const agentNames: Record<string, string> = {
-	claude: "claude code",
-	codex: "codex",
-	"antigravity-cli": "antigravity",
-	cursor: "cursor",
-	pi: "pi",
-	hermes: "hermes",
-};
+	{ name: "tailscale", icon: "tailscale", members: ["pro", "air", "flip"], from: "air", color: "#4b4846" },
+	{ name: "bluetooth", icon: "bluetooth", members: ["watch", "flip", "5c"], from: "flip", color: "#0082fc" },
+	{ name: "at home", icon: "home", members: ["air", "projector", "leds", "oneplus"], from: "leds", color: "#00882b" },
+	{ name: "internet", icon: "internet", members: ["cloud"], from: "cloud", color: "#d9660a" },
+] as const;
 
 /** 9x9 bitmaps. */
 export const glyphs = {

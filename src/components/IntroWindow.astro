@@ -1,4 +1,5 @@
 ---
+import Vinyl from "./Vinyl.astro";
 import { primaryLinks } from "../data/links";
 import { profileData } from "../data/profile";
 ---
@@ -10,13 +11,16 @@ import { profileData } from "../data/profile";
 		<div class="intro-user">
 			<img src="/png/me_1bit.png" width="96" height="96" alt="" />
 			<div>
-				<div>master's student, uiuc</div>
-				<div>{profileData.location}</div>
+				<div>hello, i'm hritish & i build stuff</div>
+				<div class="dim">master's student, uiuc</div>
+				<div class="dim">{profileData.location}</div>
 			</div>
 		</div>
-		<a class="intro-song" id="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
-			<img src="/png/cd.png" width="34" height="34" alt="" />
-			<span><small>last played</small><b>...</b></span>
+		<a class="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
+			<Vinyl />
+			<b data-song="title">...</b>
+			<span data-song="artist"></span>
+			<small data-song="when"></small>
 		</a>
 		<div class="intro-row">
 			<button class="intro-btn" type="submit">view portfolio</button>
@@ -60,9 +64,9 @@ import { profileData } from "../data/profile";
 		display: flex;
 		align-items: center;
 		gap: 8px;
+		height: 100%;
 		margin: 0 auto;
 		padding: 0 8px;
-		line-height: 1;
 		font-size: 16pt;
 	}
 	.intro-user {
@@ -77,32 +81,30 @@ import { profileData } from "../data/profile";
 		image-rendering: pixelated;
 	}
 	.intro-user div div {
-		line-height: 1.5;
+		line-height: 1.35;
+	}
+	.intro-user .dim {
+		margin-top: 3px;
+		color: #555;
 	}
 	.intro-song {
-		display: flex;
-		align-items: center;
-		gap: 10px;
+		display: block;
 		margin-top: 12px;
-		padding: 10px 12px 0;
+		padding: 14px 12px 0;
 		border-top: 2px dotted #000;
 		color: #000;
+		text-align: center;
 		text-decoration: none;
 	}
-	.intro-song img {
-		flex: none;
-		border: 2px solid #000;
-		box-sizing: border-box;
-	}
-	.intro-song span {
-		min-width: 0;
-	}
-	.intro-song :is(small, b) {
+	.intro-song [data-song] {
 		display: block;
 		overflow: hidden;
-		font: 12pt/1.25 var(--font-main);
+		font: 12pt/1.3 var(--font-main);
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.intro-song b {
+		margin-top: 10px;
 	}
 	.intro-song small {
 		color: #555;

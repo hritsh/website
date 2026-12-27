@@ -1,4 +1,6 @@
 ---
+import type { App } from "../data/apps";
+import AppIcon from "./AppIcon.astro";
 import Window from "./Window.astro";
 
 const themes = [
@@ -10,16 +12,42 @@ const themes = [
 	["obsidian", "#f08090"],
 	["borland", "#0000aa"],
 ];
-const parts = [
-	["the bar", "sketchybar. it has my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, unread messages, volume and battery. it's one small swift program, so it barely uses the cpu."],
-	["launcher", "my fork of raymarch, on cmd space. apps, clipboard history, emojis, screenshots, spotify search, maths."],
-	["dictation", "press a key, talk, and it types wherever the cursor is. it runs on the mac and takes under half a second."],
-	["spaces", "my main apps each have their own space and shortcut. i turned off the sliding animation, so it just jumps there. cmd tab skips finder when it has no windows open."],
-	["agents", "claude code, codex, antigravity, cursor and pi, all in t3 code. some of them run on the air so they keep going when i close the lid."],
-	["quick questions", "popchat drops chatgpt, claude, gemini or grok over whatever i'm doing."],
-	["hotkeys", "the lights, the vpn and using my ipad as a second screen are one shortcut each."],
-	["spotify", "i stripped it down so it uses about half the cpu at startup, and it's themed to match."],
+const parts: [App, string, string][] = [
+	["bar", "the bar", "sketchybar, with my own swift helper behind it. it shows my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, unread messages, volume and battery. it used to be 3 helpers on 1.35% of the cpu. now it's one, on 0.47% and 41mb of ram."],
+	["raymarch", "raymarch", "my fork of a swift launcher, on cmd space. apps, files, clipboard history that can read the text in images, emojis, screenshots, window tiling, a calculator, spotify and dictation. it replaced raycast."],
+	["nvidia", "dictation", "nvidia's parakeet tdt 0.6b v3, on the neural engine through fluidaudio. f5, talk, and it types where the cursor is in under half a second. a second model, parakeet ctc 110m, fixes the 80 or so names and words it kept getting wrong."],
+	["t3code", "agents", "claude code, codex, antigravity, cursor and pi, all in t3 code. some of them run on the air, so they keep going when i close the lid."],
+	["spaces", "spaces", "each main app has its own space and shortcut. raymarch sends the app's name to a small daemon over a unix socket, and it jumps straight there without the sliding animation."],
+	["popchat", "quick questions", "popchat drops chatgpt, claude, gemini or grok over whatever i'm doing. it's under 1mb."],
+	["spotify", "spotify", "i stripped it down, so opening it takes 5.6 seconds of cpu time instead of 9.9. it's themed to match."],
+	["zed", "editors", "zed and neovim."],
 ];
+const keys = [
+	["⌘ space", "raymarch"],
+	["f5", "dictate"],
+	["⌥⇧ s", "screenshot"],
+	["⌘⇧ 2", "copy text off the screen"],
+	["⌘⇧ x", "clipboard"],
+	["⌥ space", "quick chat"],
+	["⌥ p", "add this song to a playlist"],
+	["⌥⌃ ← →", "tile a window"],
+	["⌥⇧ v", "vpn"],
+	["⌥⇧ l", "lights"],
+	["⌥⇧ i", "ipad as a second screen"],
+	["⌥⇧ h", "projector"],
+	["⌥⇧ a", "keep the mac awake"],
+	["⌥⇧ g", "copied photo to google photos"],
+];
+// Where the song goes in each strip, and its colour. The strips are 1332x58.
+const songs: Record<string, [number, string]> = {
+	matrix: [954, "#5fb678"],
+	cyan: [954, "#5fb5c2"],
+	amber: [954, "#cb9c4b"],
+	purple: [954, "#9668c6"],
+	red: [954, "#c95651"],
+	obsidian: [938, "#a5e0ad"],
+	borland: [944, "#94e59f"],
+};
 const launchers = [
 	["/projects/media/raymarch.webp", "the launcher in matrix, picking a theme"],
 	["/setup/launcher-borland.webp", "the launcher in borland"],
@@ -33,11 +61,21 @@ const launchers = [
 			the macbook pro i use all day. most of this is in my <a href="https://github.com/hritsh/dotfiles" target="_blank">dotfiles</a>.
 		</p>
 	</div>
+	<a class="shot" href="/setup/desk.webp" target="_blank">
+		<img src="/setup/desk.webp" width="2000" height="1299" alt="t3 code, with raymarch open over it and the bar on top. it's recording me" loading="lazy" />
+	</a>
 	<div class="desk" id="themes">
 		{
 			themes.map(([name], i) => (
 				<div class="strip" data-theme={name} hidden={i > 0} tabindex="0">
-					<img src={`/setup/bar-${name}-left.webp`} width="666" height="29" alt={`my bar in ${name}`} loading="lazy" />
+					<span>
+						<img src={`/setup/bar-${name}-left.webp`} width="666" height="29" alt={`my bar in ${name}`} loading="lazy" />
+						<svg viewBox="0 0 1332 58" aria-hidden="true">
+							<text x={songs[name][0]} y="38" fill={songs[name][1]} data-caps={["obsidian", "borland"].includes(name) ? "" : undefined}>
+								cathedral cut - diamond*
+							</text>
+						</svg>
+					</span>
 					<img src={`/setup/bar-${name}-right.webp`} width="666" height="29" alt="" loading="lazy" />
 				</div>
 			))
@@ -63,27 +101,118 @@ const launchers = [
 	</div>
 	<dl>
 		{
-			parts.map(([name, text]) => (
+			parts.map(([icon, name, text]) => (
 				<div>
-					<dt>{name}</dt>
+					<dt>
+						<AppIcon id={icon} size={20} named />
+						{name}
+					</dt>
 					<dd>{text}</dd>
 				</div>
 			))
 		}
 	</dl>
+	<ul class="keys">
+		{
+			keys.map(([combo, does]) => (
+				<li>
+					<span>
+						{combo.split(" ").flatMap((part) => (/^[⌘⌥⇧⌃]+$/.test(part) ? [...part] : [part])).map((key) => (
+							<kbd>{key}</kbd>
+						))}
+					</span>
+					{does}
+				</li>
+			))
+		}
+	</ul>
 </Window>
 
 <script>
+	import { onSong } from "../scripts/song.js";
+
+	// The song on the bar is whatever i'm playing. My bar cuts it off at about this length too.
+	onSong(({ title, artist }: Record<string, string>) => {
+		for (const text of document.querySelectorAll<SVGTextElement>("#themes text")) {
+			const line = `${"caps" in text.dataset ? title.toUpperCase() : title.toLowerCase()} - ${artist.toLowerCase()}`;
+			text.textContent = line.length > 24 ? `${line.slice(0, 23).trimEnd()}…` : line;
+		}
+	});
+
 	const themes = document.getElementById("themes")!;
+	// On a phone the strips scroll sideways, and the song's at the far end.
+	const toSong = () => themes.querySelectorAll(".strip").forEach((strip) => (strip.scrollLeft = 999));
+	toSong();
 	themes.addEventListener("click", ({ target }) => {
 		const name = (target as Element).closest<HTMLElement>("[data-pick]")?.dataset.pick;
 		if (!name) return;
 		for (const strip of themes.querySelectorAll<HTMLElement>("[data-theme]")) strip.hidden = strip.dataset.theme !== name;
 		for (const button of themes.querySelectorAll<HTMLElement>("[data-pick]")) button.setAttribute("aria-pressed", String(button.dataset.pick === name));
+		toSong();
 	});
 </script>
 
 <style>
+	@font-face {
+		font-family: "gohu";
+		src: url("/fonts/gohu14.woff2") format("woff2");
+	}
+	.shot img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-top: 2px solid #000;
+		box-sizing: border-box;
+	}
+	.strip span {
+		position: relative;
+		display: block;
+		max-width: 666px;
+	}
+	.strip span img {
+		display: block;
+	}
+	.strip svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+	}
+	.strip text {
+		font: 27px "gohu", monospace;
+		text-transform: none;
+		white-space: pre;
+	}
+	.keys {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px 24px;
+		margin: 0;
+		padding: 14px 16px 16px;
+		border-top: 2px solid #000;
+		list-style: none;
+	}
+	.keys li {
+		display: grid;
+		grid-template-columns: 104px 1fr;
+		align-items: center;
+		gap: 10px;
+		font: 12pt/1.1 var(--font-main);
+	}
+	.keys span {
+		display: flex;
+		justify-content: flex-end;
+		gap: 3px;
+	}
+	kbd {
+		min-width: 12px;
+		padding: 3px 5px 4px;
+		border: 2px solid #000;
+		border-radius: 4px;
+		background: #fff;
+		box-shadow: 0 2px 0 #000;
+		font: 11pt/1 var(--font-main);
+		text-align: center;
+	}
 	.intro {
 		padding: 14px 16px;
 	}
@@ -108,7 +237,7 @@ const launchers = [
 		max-width: 666px;
 		height: auto;
 	}
-	.strip img + img {
+	.strip > img {
 		justify-self: end;
 	}
 	.swatches {
@@ -173,7 +302,10 @@ const launchers = [
 		border-right: 2px dotted #000;
 	}
 	dt {
-		margin-bottom: 4px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 6px;
 		font: 12pt/1.2 var(--font-main);
 	}
 	dd {
@@ -182,7 +314,8 @@ const launchers = [
 		line-height: 1.4;
 	}
 	@media (max-width: 640px) {
-		dl {
+		dl,
+		.keys {
 			grid-template-columns: 1fr;
 		}
 		dl div:nth-child(odd) {
@@ -205,10 +338,10 @@ const launchers = [
 			padding-inline: 10px;
 			overflow-x: auto;
 		}
-		.strip img {
+		.strip :is(img, span) {
 			width: 520px;
 		}
-		.strip img + img {
+		.strip > img {
 			justify-self: start;
 		}
 	}

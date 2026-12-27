@@ -1,6 +1,15 @@
 export const projectTypes = ["hardware", "ai", "apps", "web", "games", "open source"] as const;
 export type ProjectType = (typeof projectTypes)[number];
 
+export const typeNotes: Record<ProjectType, string> = {
+	hardware: "old phones, watches and kindles",
+	ai: "agents, chatbots and models",
+	apps: "for macs, phones and the terminal",
+	web: "sites and browser extensions",
+	games: "one i made, one i got running",
+	"open source": "prs to other people's projects",
+};
+
 /** A paragraph, or a list. */
 type Block = string | string[];
 
@@ -165,22 +174,61 @@ export const projectsData: Project[] = [
 		],
 		sections: [
 			{
-				title: "what i added",
+				title: "why",
+				body: [
+					"raycast runs a script's hotkey through a hidden web view, then node, then bash. this registers it with macos directly and runs swift, so it doesn't get lost.",
+				],
+			},
+			{
+				title: "dictation",
+				body: [
+					"press a key, talk, and it types where the cursor is, in under half a second. it all runs on the mac.",
+					[
+						"nvidia's parakeet tdt 0.6b v3, on the neural engine through fluidaudio. it's 460mb and does 25 languages",
+						"parakeet ctc 110m listens for a list of names and words, and fixes the ones that got misheard",
+						"live captions next to the cursor, and you can edit them before it pastes",
+						"takes out um and uh",
+						"phonon-2 is there too. it's english only and uses less memory",
+					],
+				],
+			},
+			{
+				title: "clipboard",
 				body: [
 					[
-						"dictation anywhere, running on the mac, with a list of words it should know",
-						"screenshots with a window and region picker",
-						"clipboard history that searches the text inside images",
-						"spotify search and queue",
-						"a calculator that does percentages, units, currency and time zones",
-						"a live camera preview",
-						"quick look on files and clipboard items",
+						"searches the text inside images, with apple's vision framework",
+						"copied files stay files, so pasting gives you the real one",
+						"paste and keep it open, for pasting a few things in a row",
+						"uploads photos to google photos in original quality",
+					],
+				],
+			},
+			{
+				title: "windows and apps",
+				body: [
+					[
+						"tiles windows and moves them between screens, leaving room for my bar",
+						"jumps to an app on another space without the slide, by messaging a small daemon over a unix socket",
+						"caps lock as a hyper key",
+					],
+				],
+			},
+			{
+				title: "everything else",
+				body: [
+					[
+						"plays spotify songs without opening it, queues them, and adds what's playing to a playlist",
+						"screenshots of a window, a region or a screen, and copying text off the screen",
+						"a calculator with units, percentages, currency and time zones",
+						"vpn, keyboard backlight and keeping the mac awake, all on hotkeys",
+						"synonyms, camera preview, quick look and an emoji picker",
+						"stats on what i use it for, like spotify wrapped",
 					],
 				],
 			},
 			{
 				title: "themes",
-				body: ["there's a theme picker that previews as you scroll. it changes the launcher, the bar at the top of my screen and the window borders together."],
+				body: ["obsidian, borland and matrix in 6 colours. the picker previews them as you scroll, and it changes the launcher, my bar and the window borders together."],
 			},
 		],
 		stack: "swift, lua",

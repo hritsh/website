@@ -14,7 +14,7 @@ import { socialLinks } from "../data/links";
 					onclick={`if(window.goatcounter){goatcounter.count({path:'/social/${link.label.toLowerCase()}', title:'Social - ${link.label}'});}`}
 				>
 					<span class="link-icon">
-						<object data={link.icon} />
+						<img src={link.icon} width="32" height="32" alt="" />
 					</span>
 					<span class="link-label">{link.label}</span>
 				</a>

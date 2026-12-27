@@ -5,27 +5,15 @@ import Window from "../components/Window.astro";
 import Glyph from "../components/Glyph.astro";
 import SetupWindow from "../components/SetupWindow.astro";
 import HermesWindow from "../components/HermesWindow.astro";
-import { agentNames, devices, kinds, links, networks } from "../data/homelab";
-import { sprite } from "../data/sprites";
+import AirWindow from "../components/AirWindow.astro";
+import AppIcon from "../components/AppIcon.astro";
 import GearDrawer from "../components/GearDrawer.astro";
-import snapshot from "../data/usage.json";
+import UsageWindow from "../components/UsageWindow.astro";
+import { app } from "../data/apps";
+import { devices, kinds, links, networks } from "../data/homelab";
+import { sprite } from "../data/sprites";
 
 const named = (id: string) => devices.find((device) => device.id === id)!.name;
-// home: which machine lights up when you point at an agent
-const home = (agent: string) => devices.find(({ agents }) => agents?.includes(agent))?.id;
-
-// Rendered from the last saved numbers, then refreshed from /api/usage.
-const agents = Object.entries(snapshot.agents)
-	.filter(([id]) => agentNames[id])
-	.sort((a, b) => b[1] - a[1]);
-const colors: Record<string, string> = {
-	claude: "#ff5500",
-	codex: "#00aaaa",
-	"antigravity-cli": "#0055ff",
-	cursor: "#555555",
-	pi: "#aa00aa",
-	hermes: "#ff5555",
-};
 ---
 
 <Layout title="Homelab | Hritish Mahajan" description="my home server, my mac setup, and the old phones i still use.">
@@ -33,23 +21,28 @@ const colors: Record<string, string> = {
 		<Navbar />
 		<Window title="Homelab" class="flush">
 			<div class="graph" id="graph">
+				<canvas aria-hidden="true"></canvas>
 				{
-					networks.map(({ name, color }) => (
+					networks.map(({ name, color, icon }) => (
 						<div class="network" data-network={name} style={`--c:${color}`}>
-							<span>{name}</span>
+							<span>
+								<AppIcon id={icon} size={14} named />
+								{name}
+							</span>
 						</div>
 					))
 				}
-				<svg aria-hidden="true"></svg>
+				<svg class="wires" aria-hidden="true"></svg>
 				{
-					links.map(({ ends, kind, label }) => (
+					links.map(({ ends, kind, label, icon }) => (
 						<button class="wire" data-label={ends.join("-")} style={`--c:${kinds[kind].color}`} aria-label={`${ends.map(named).join(" to ")}: ${label}`}>
+							<AppIcon id={icon ?? kinds[kind].icon} size={14} named />
 							{label}
 						</button>
 					))
 				}
 				{
-					devices.map(({ id, name, sprite: file, at, small, about, status }) => (
+					devices.map(({ id, name, sprite: file, at, small, about, status, apps }) => (
 						<button class="device" data-id={id} data-at={at.join()} data-small={small.join()} aria-pressed="false">
 							<b>
 								{name}
@@ -61,28 +54,36 @@ const colors: Record<string, string> = {
 							</b>
 							<img {...sprite(file)} />
 							<span>{about}</span>
+							<span class="apps">
+								{apps.map((id) => (
+									<AppIcon id={id} />
+								))}
+							</span>
 						</button>
 					))
 				}
 				<ul class="legend">
 					{
-						Object.values(kinds).map(({ label, color }) => (
-							<li style={`--c:${color}`}>{label}</li>
+						Object.values(kinds).map(({ label, color, icon }) => (
+							<li style={`--c:${color}`}>
+								<AppIcon id={icon} size={16} named />
+								{label}
+							</li>
 						))
 					}
 				</ul>
 			</div>
 			<div class="runs" id="runs" aria-live="polite">
-				<p data-for="">drag stuff around. point at a box or a cable to see what it does.</p>
+				<p data-for="">drag stuff around. point at something to see what it runs or does.</p>
 				{
-					devices.map(({ id, name, apps, agents = [] }) => (
+					devices.map(({ id, name, apps }) => (
 						<p data-for={id} hidden>
 							<b>{name}</b>
-							{agents.map((agent) => (
-								<span class="agent">{agentNames[agent]}</span>
-							))}
-							{apps.map((app) => (
-								<span>{app}</span>
+							{apps.map((id) => (
+								<span>
+									<AppIcon id={id} named />
+									{app(id).label}
+								</span>
 							))}
 						</p>
 					))
@@ -98,67 +99,32 @@ const colors: Record<string, string> = {
 				}
 			</div>
 		</Window>
-		<SetupWindow />
+		<AirWindow />
 		<HermesWindow />
-		<Window title="AI usage" class="flush">
-			<div class="usage" id="usage">
-				{
-					agents.map(([id]) => (
-						<div class="row" data-agent={id} data-home={home(id)} style={`--color:${colors[id]}`}>
-							<span>{agentNames[id]}</span>
-							<i>
-								<b />
-							</i>
-							<output />
-						</div>
-					))
-				}
-				<p><output id="total"></output> tokens in {snapshot.days} days</p>
-			</div>
-		</Window>
+		<SetupWindow />
+		<UsageWindow />
 		<GearDrawer />
 	</div>
 </Layout>
 
 <script>
-	import { select } from "../scripts/graph.js";
-	import snapshot from "../data/usage.json";
-
-	const panel = document.getElementById("usage")!;
-	const short = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}b` : n >= 1e6 ? `${Math.round(n / 1e6)}m` : `${Math.round(n / 1e3)}k`);
-
-	function draw(agents: Record<string, number>) {
-		const most = Math.max(...Object.values(agents), 1);
-		const total = Object.values(agents).reduce((sum, n) => sum + n, 0);
-		for (const row of panel.querySelectorAll<HTMLElement>("[data-agent]")) {
-			const tokens = agents[row.dataset.agent!] ?? 0;
-			row.style.setProperty("--level", String(tokens / most));
-			row.querySelector("output")!.textContent = short(tokens);
-		}
-		document.getElementById("total")!.textContent = short(total);
-	}
-
-	draw(snapshot.agents);
-	fetch("/api/usage")
-		.then((response) => (response.ok ? response.json() : null))
-		.then((data) => data?.agents && Object.keys(data.agents).length && draw(data.agents))
-		.catch(() => {});
-
-	// Point at an agent and the machine it lives on lights up.
-	panel.addEventListener("pointerover", (event) => {
-		const id = (event.target as Element).closest<HTMLElement>("[data-home]")?.dataset.home;
-		if (id) select(id);
-	});
+	import "../scripts/graph.js";
 </script>
 
 <style>
 	.graph {
 		position: relative;
-		height: 800px;
+		height: 860px;
 		overflow: hidden;
-		background: #fff radial-gradient(#bbb 1px, transparent 1.5px) 0 0 / 16px 16px;
+		background: #fff;
 		user-select: none;
 		-webkit-user-select: none;
+	}
+	.graph canvas {
+		position: absolute;
+		left: 0;
+		top: 0;
+		image-rendering: pixelated;
 	}
 	.graph svg {
 		position: absolute;
@@ -180,7 +146,6 @@ const colors: Record<string, string> = {
 	}
 	.network {
 		border: 2px dashed var(--c);
-		background: color-mix(in srgb, var(--c) 7%, transparent);
 		box-sizing: border-box;
 		pointer-events: none;
 	}
@@ -188,7 +153,10 @@ const colors: Record<string, string> = {
 		position: absolute;
 		left: -2px;
 		top: -2px;
-		padding: 3px 6px 4px;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 3px 7px 3px 4px;
 		background: var(--c);
 		color: #fff;
 		font: 12pt/1 var(--font-main);
@@ -240,13 +208,27 @@ const colors: Record<string, string> = {
 		padding: 0 6px;
 		font: 12pt/1.1 var(--font-main);
 	}
+	.device .apps {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 3px;
+	}
+	.device .apps :global(img) {
+		width: 18px;
+		height: 18px;
+		image-rendering: auto;
+	}
 	.device[aria-pressed="true"],
 	.device:focus-visible {
 		outline: 2px solid #000;
 	}
 	.wire {
 		z-index: 1;
-		padding: 2px 5px 3px;
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		padding: 2px 6px 2px 3px;
 		border: 2px solid var(--c);
 		background: #fff;
 		color: #000;
@@ -283,10 +265,12 @@ const colors: Record<string, string> = {
 		gap: 7px;
 		font: 12pt/1 var(--font-main);
 	}
-	.legend li::before {
+	.legend li::after {
 		content: "";
+		order: 1;
 		width: 18px;
 		height: 4px;
+		margin-left: auto;
 		background: var(--c);
 	}
 	.runs {
@@ -302,6 +286,11 @@ const colors: Record<string, string> = {
 		padding: 8px 14px;
 		box-sizing: border-box;
 	}
+	.runs span {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
 	.runs :is(b, span) {
 		font: 12pt/1 var(--font-main);
 	}
@@ -310,68 +299,10 @@ const colors: Record<string, string> = {
 		background: #000;
 		color: #fff;
 	}
-	.agent::before {
-		content: "";
-		display: inline-block;
-		width: 6px;
-		height: 6px;
-		margin-right: 6px;
-		background: #ff5555;
-		animation: blink 1.6s steps(1) infinite;
-	}
-	@keyframes blink {
-		50% {
-			background: #aaa;
-		}
-	}
-	.usage {
-		padding: 12px 16px 4px;
-	}
-	.row {
-		display: grid;
-		grid-template-columns: 96px 1fr 48px;
-		align-items: center;
-		gap: 12px;
-		padding: 6px 0;
-	}
-	.row span,
-	.row output,
-	.usage p,
-	.usage p output {
-		font: 12pt/1 var(--font-main);
-	}
-	@media (hover: hover) {
-		.row:hover span {
-			text-decoration: underline;
-		}
-	}
-	.row output {
-		text-align: right;
-	}
-	.row i {
-		height: 16px;
-		padding: 2px;
-		border: 2px solid #000;
-		box-sizing: border-box;
-	}
-	/* stepped so the bar always ends on a whole segment */
-	.row b {
-		display: block;
-		width: max(4px, round(down, calc(var(--level, 0) * 100%), 6px));
-		height: 100%;
-		background: repeating-linear-gradient(90deg, var(--color) 0 4px, transparent 4px 6px);
-		transition: width 0.5s steps(12);
-	}
-	.usage p {
-		margin: 8px 0 0;
-		padding: 10px 0;
-		border-top: 2px dotted #000;
-		text-align: right;
-	}
 	@media (max-width: 640px) {
 		.graph {
 			--px: 1px;
-			height: 1130px;
+			height: 1210px;
 		}
 		.device {
 			width: 128px;
@@ -396,13 +327,8 @@ const colors: Record<string, string> = {
 		}
 		/* room for the longest list, so the page doesn't jump */
 		.runs p:not([hidden]) {
-			min-height: 78px;
+			min-height: 128px;
 			align-content: center;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.agent::before {
-			animation: none;
 		}
 	}
 </style>

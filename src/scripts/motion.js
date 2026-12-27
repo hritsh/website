@@ -1,19 +1,6 @@
-// Staggered window entrance and the cursor spotlight on the desktop background.
+// The cursor spotlight on the desktop background.
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function staggerWindows() {
-	const items = document.querySelectorAll(
-		".master-container .main-header, .master-container .window, .master-container .standard-dialog",
-	);
-	let i = 0;
-	items.forEach((el) => {
-		// Hidden windows (the mobile duplicates) don't take a slot in the sequence.
-		if (el.offsetParent === null) return;
-		el.style.setProperty("--pop-i", String(Math.min(i++, 12)));
-	});
-	document.documentElement.classList.add("motion-ready");
-}
 
 function setupSpotlight() {
 	if (reduceMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -49,6 +36,4 @@ function setupSpotlight() {
 	window.addEventListener("blur", () => spot.classList.remove("is-active"));
 }
 
-// The intro plays its own entrance into the homepage.
-if (!reduceMotion && !document.documentElement.classList.contains("locked")) staggerWindows();
 setupSpotlight();
