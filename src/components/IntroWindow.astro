@@ -1,28 +1,28 @@
 ---
 import { primaryLinks } from "../data/links";
 import { profileData } from "../data/profile";
+import { siteData } from "../data/site";
 ---
 
-<div class="login" id="login">
-	<form class="window login-window" id="login-form">
-		<div class="title-bar"><h1 class="title">log in</h1></div>
+<div class="intro" id="intro">
+	<form class="window intro-window" id="intro-form">
+		<div class="title-bar"><h1 class="title"><img src="/svg/myspace.svg" width="24" height="24" alt="" />{siteData.name}</h1></div>
 		<div class="separator"></div>
-		<div class="login-status">
+		<div class="intro-status">
 			<i class="padlock" aria-hidden="true"></i>
 			<span data-clock></span>
 		</div>
-		<div class="login-user">
+		<div class="intro-user">
 			<img src="/png/me_1bit.png" width="72" height="72" alt="" />
 			<div>
 				<div>{profileData.name}</div>
 				<div>uiuc cs · {profileData.location}</div>
 			</div>
 		</div>
-		<div class="login-row">
-			<div class="login-field" id="login-field" aria-hidden="true"><b></b><i></i></div>
-			<button class="login-btn" type="submit">log in</button>
+		<div class="intro-row">
+			<button class="intro-btn" type="submit">view portfolio</button>
 		</div>
-		<nav class="login-links">
+		<nav class="intro-links">
 			{
 				primaryLinks.map((link) => (
 					<a href={link.url} target={link.target}>
@@ -33,46 +33,42 @@ import { profileData } from "../data/profile";
 			}
 		</nav>
 	</form>
-	<div class="hit-count" id="hit-count" hidden>
-		<i class="globe" aria-hidden="true"></i>
-		hit count
-		<output></output>
-	</div>
 </div>
 
 <script>
-	import "/src/scripts/login.js";
+	import "/src/scripts/intro.js";
 </script>
 
 <style>
-	.login {
+	.intro {
 		display: none;
 	}
-	:global(.locked) .login {
+	:global(.locked) .intro {
 		position: fixed;
 		inset: 0;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 16px;
 	}
-	.login-window {
+	.intro-window {
 		width: 304px;
 		max-width: calc(100vw - 32px);
 		margin: 0;
 		box-sizing: border-box;
 	}
-	.login-window :is(div, span, a) {
+	.intro-window :is(div, span, a) {
 		font-family: var(--font-main);
 	}
-	.login-window .title {
+	.intro-window .title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 		margin: 0 auto;
 		padding: 0 8px;
 		line-height: 1;
 		font-size: 16pt;
 	}
-	.login-status {
+	.intro-status {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -87,56 +83,28 @@ import { profileData } from "../data/profile";
 	.is-open .padlock {
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h6v2H4zM2 2h2v2H2zM10 2h2v4h-2zM0 6h14v8H0z'/%3E%3Cpath fill='%23fff' d='M6 8h2v4H6z'/%3E%3C/svg%3E");
 	}
-	.login-user {
+	.intro-user {
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		padding: 12px 12px 0;
 		line-height: 1.5;
 	}
-	.login-user img {
+	.intro-user img {
 		border: 2px solid #000;
 		image-rendering: pixelated;
 	}
-	.login-user div div {
+	.intro-user div div {
 		line-height: 1.5;
 	}
-	.login-row {
-		display: flex;
-		gap: 10px;
-		padding: 12px;
-	}
-	.login-field {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		height: 28px;
-		padding: 0 8px;
-		border: 2px solid #000;
-		box-sizing: border-box;
-		cursor: text;
-	}
-	/* one 6px square per typed character */
-	.login-field b {
-		width: calc(var(--typed, 8) * 10px);
-		height: 6px;
-		background: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 10px);
-	}
-	.login-field i {
-		width: 2px;
-		height: 14px;
-		background: #000;
-		animation: caret 1s steps(1) infinite;
-	}
-	@keyframes caret {
-		50% {
-			opacity: 0;
-		}
+	.intro-row {
+		padding: 15px;
 	}
 	/* default button: the thick outer ring from classic mac os */
-	.login-btn {
-		height: 28px;
-		padding: 0 14px;
+	.intro-btn {
+		display: block;
+		width: 100%;
+		height: 32px;
 		border: 2px solid #000;
 		border-radius: 6px;
 		background: #fff;
@@ -147,19 +115,19 @@ import { profileData } from "../data/profile";
 		font: 12pt var(--font-main);
 		text-transform: lowercase;
 	}
-	.login-btn:hover,
-	.login-btn:focus-visible,
-	.is-open .login-btn {
+	.intro-btn:hover,
+	.intro-btn:focus-visible,
+	.is-open .intro-btn {
 		background: #000;
 		color: #fff;
 		outline: none;
 	}
-	.login-links {
+	.intro-links {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		border-top: 2px dotted #000;
 	}
-	.login-links a {
+	.intro-links a {
 		display: grid;
 		justify-items: center;
 		gap: 5px;
@@ -168,56 +136,19 @@ import { profileData } from "../data/profile";
 		font: 12pt/1 var(--font-main);
 		text-decoration: none;
 	}
-	.login-links a:hover,
-	.login-links a:focus-visible {
+	.intro-links a:hover,
+	.intro-links a:focus-visible {
 		background: #000;
 		color: #fff;
 		outline: none;
 	}
-	.login-links a:hover img,
-	.login-links a:focus-visible img {
+	.intro-links a:hover img,
+	.intro-links a:focus-visible img {
 		filter: invert(1);
 	}
-	.hit-count {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 4px 4px 4px 8px;
-		box-shadow: 4px 4px 0 #000;
-		border: 2px solid #000;
-		background: #fff;
-	}
-	.hit-count[hidden] {
-		display: none;
-	}
-	.hit-count output {
-		padding: 2px 5px;
-		background: #000;
-		color: #5f5;
-		font-size: 12pt;
-		letter-spacing: 2px;
-	}
-	.globe {
-		width: 16px;
-		height: 16px;
-		background: url("/png/globe.png");
-		animation: globe 2.4s steps(12) infinite;
-	}
-	@keyframes globe {
-		to {
-			background-position: -192px 0;
-		}
-	}
 	@media (pointer: coarse) {
-		.login-field,
-		.login-btn {
-			height: 36px;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.globe,
-		.login-field i {
-			animation: none;
+		.intro-btn {
+			height: 40px;
 		}
 	}
 </style>

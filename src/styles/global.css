@@ -107,7 +107,7 @@ small {
     pointer-events: auto;
 }
 
-/* Login screen up: the homepage is loaded but hidden behind it. */
+/* Intro up: the homepage is loaded but hidden behind it. */
 .locked .master-container {
     display: none;
 }

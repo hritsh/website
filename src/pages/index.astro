@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import LoginWindow from "../components/LoginWindow.astro";
+import IntroWindow from "../components/IntroWindow.astro";
 import Navbar from "../components/Navbar.astro";
 import ProfileWindow from "../components/ProfileWindow.astro";
 import LinksWindow from "../components/LinksWindow.astro";
@@ -19,7 +19,7 @@ import { siteData } from "../data/site";
 	<script is:inline>
 		if (!sessionStorage.getItem("in")) document.documentElement.classList.add("locked");
 	</script>
-	<LoginWindow />
+	<IntroWindow />
 	<div class="master-container">
 		<Navbar lockable />
 
@@ -51,8 +51,8 @@ import { siteData } from "../data/site";
 		<!-- Footer -->
 		<footer class="standard-dialog footer">
 			<p id="site-traffic-counts" class="dialog-text traffic-counts" hidden>
-				<span data-counter="homepage" hidden><strong></strong> hit count</span>
-				<span data-counter="lastfm" hidden><strong></strong> Last.fm redirects</span>
+				<span data-counter="homepage" hidden><i class="globe" aria-hidden="true"></i> hit count <output></output></span>
+				<span data-counter="lastfm" hidden>last.fm redirects <output></output></span>
 			</p>
 			<p class="dialog-text">{siteData.footer}</p>
 		</footer>
@@ -62,28 +62,54 @@ import { siteData } from "../data/site";
 <script>
 	import "/src/scripts/lastfm.js";
 
-	import { counters, formatCount } from "/src/scripts/counters.js";
-
-	counters.then((data) => {
-		for (const field of document.querySelectorAll<HTMLElement>("#site-traffic-counts [data-counter]")) {
-			const count = formatCount(data?.[field.dataset.counter ?? ""]);
-			const number = field.querySelector("strong");
-			if (!count || !number) continue;
-			number.textContent = count;
-			field.hidden = false;
-			field.parentElement!.hidden = false;
-		}
-	});
+	// The analytics server pushes these counts to a Cloudflare Worker, so the dashboard needs no public endpoint.
+	fetch("https://counters.hritish.com/counters.json", { credentials: "omit" })
+		.then((response) => (response.ok ? response.json() : null))
+		.then((data) => {
+			for (const field of document.querySelectorAll<HTMLElement>("#site-traffic-counts [data-counter]")) {
+				const count = data?.[field.dataset.counter ?? ""]?.count;
+				if (!Number.isSafeInteger(count) || count < 0) continue;
+				field.querySelector("output")!.textContent = String(count).padStart(6, "0");
+				field.hidden = false;
+				field.parentElement!.hidden = false;
+			}
+		})
+		.catch(() => {});
 </script>
 
 <style>
-	.traffic-counts > span:not([hidden]) {
-		display: inline-block;
-		margin-inline: 0.5rem;
+	.traffic-counts:not([hidden]) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 20px;
 	}
-
-	.traffic-counts strong {
-		font-family: monospace;
-		letter-spacing: 0.08em;
+	.traffic-counts > span:not([hidden]) {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.traffic-counts output {
+		padding: 2px 5px;
+		background: #000;
+		color: #5f5;
+		font: 12pt var(--font-main);
+		letter-spacing: 2px;
+	}
+	.globe {
+		width: 16px;
+		height: 16px;
+		background: url("/png/globe.png");
+		animation: globe 2.4s steps(12) infinite;
+	}
+	@keyframes globe {
+		to {
+			background-position: -192px 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.globe {
+			animation: none;
+		}
 	}
 </style>
