@@ -1,0 +1,69 @@
+---
+import type { App } from "../data/apps";
+import AppIcon from "./AppIcon.astro";
+import Window from "./Window.astro";
+
+const stack: [App, string, string][] = [
+	["t3code", "t3 code", "all my coding agents"],
+	["cra", "cra", "browser, agents use it too"],
+	["spark", "spark", "email and calendar"],
+	["beeper", "beeper", "every chat app in one"],
+	["obsidian", "obsidian", "notes and reminders"],
+	["spotify", "spotify", "debloated, no ads"],
+	["rex", "rex", "terminal, on both macs"],
+	["raymarch", "raymarch", "launcher, my fork"],
+	["popchat", "popchat", "quick questions, i made it"],
+	["bar", "sketchybar", "menu bar"],
+	["zed", "zed", "editor"],
+	["compositor", "compositor", "image editor"],
+];
+---
+
+<Window title="What I use every day" class="flush">
+	<ul>
+		{
+			stack.map(([id, name, what]) => (
+				<li>
+					<AppIcon id={id} size={44} named />
+					<b>{name}</b>
+					<span>{what}</span>
+				</li>
+			))
+		}
+	</ul>
+</Window>
+
+<style>
+	ul {
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		gap: 18px 8px;
+		margin: 0;
+		padding: 18px 12px;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		gap: 5px;
+		text-align: center;
+	}
+	li :global(img) {
+		transition: translate 0.12s steps(3);
+	}
+	li:hover :global(img) {
+		translate: 0 -5px;
+	}
+	:is(b, span) {
+		font: 12pt/1.1 var(--font-main);
+	}
+	span {
+		color: #555;
+	}
+	@media (max-width: 640px) {
+		ul {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+</style>

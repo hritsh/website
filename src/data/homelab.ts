@@ -17,22 +17,22 @@ export interface Device {
 }
 
 export const devices: Device[] = [
-	{ id: "pro", name: "macbook pro", sprite: "macbook-pro", at: [0.365, 0.14], small: [0.79, 0.335], about: "what i work on", status: ["battery", "wifi", "agent"], apps: ["claude", "codex", "antigravity", "cursor", "pi", "t3code", "raymarch", "nvidia", "popchat", "bar", "zed", "cra", "obsidian", "spotify"] },
-	{ id: "air", name: "macbook air", sprite: "macbook-air", at: [0.632, 0.455], small: [0.79, 0.535], about: "home server", status: ["plug", "wifi", "bluetooth", "agent"], apps: ["hermes", "t3code", "nvidia", "jellyfin", "couchdb", "obsidian", "photos", "alexa", "lights", "rex"] },
+	{ id: "pro", name: "macbook pro", sprite: "macbook-pro", at: [0.365, 0.14], small: [0.79, 0.335], about: "what i work on", status: ["battery", "wifi", "agent"], apps: ["t3code", "claude", "codex", "antigravity", "cursor", "pi", "cra", "spark", "beeper", "obsidian", "spotify", "rex", "raymarch", "nvidia", "popchat", "bar", "zed", "compositor"] },
+	{ id: "air", name: "macbook air", sprite: "macbook-air", at: [0.632, 0.455], small: [0.79, 0.535], about: "home server", status: ["plug", "wifi", "bluetooth", "agent"], apps: ["hermes", "t3code", "spark", "beeper", "obsidian", "couchdb", "jellyfin", "photos", "nvidia", "alexa", "lights", "rex"] },
 	{ id: "watch", name: "pebble time 2", sprite: "pebble-time-2", at: [0.1, 0.51], small: [0.21, 0.092], about: "how i talk to hermes", status: ["battery", "bluetooth"], apps: ["bedroq"] },
 	{ id: "flip", name: "z flip 6", sprite: "z-flip-6", at: [0.365, 0.7], small: [0.79, 0.146], about: "my phone", status: ["battery", "wifi", "bluetooth"], apps: ["bedroq", "obsidian", "spotify", "localsend"] },
 	{ id: "5c", name: "iphone 5c", sprite: "iphone-5c", at: [0.1, 0.86], small: [0.21, 0.23], about: "music and photos", status: ["battery", "bluetooth"], apps: ["lib5cdac", "cameralite", "oldsend"] },
 	{ id: "kindle", name: "kindle voyage", sprite: "kindle-voyage", at: [0.1, 0.13], small: [0.21, 0.365], about: "drawing, photo frame", status: ["battery", "usb"], apps: ["kindlepaint", "kindleframe"] },
 	{ id: "projector", name: "projector", sprite: "projector", at: [0.9, 0.4], small: [0.79, 0.68], about: "the air's screen", status: ["plug"], apps: ["android"] },
 	{ id: "oneplus", name: "oneplus 8", sprite: "oneplus-8", at: [0.9, 0.87], small: [0.79, 0.915], about: "stuck on the charging screen", status: ["broken", "usb"], apps: ["android"] },
-	{ id: "cloud", name: "cloud", sprite: "cloud", at: [0.9, 0.14], small: [0.21, 0.53], about: "two free servers, one paid", status: ["plug", "lock"], apps: ["wireguard", "adguard", "vaultwarden", "caddy"] },
+	{ id: "cloud", name: "cloud", sprite: "cloud", at: [0.9, 0.14], small: [0.21, 0.53], about: "oracle, racknerd", status: ["plug", "lock"], apps: ["wireguard", "adguard", "vaultwarden", "caddy"] },
 	{ id: "leds", name: "led strip", sprite: "led-strip", at: [0.9, 0.635], small: [0.79, 0.795], about: "lights in my room", status: ["plug", "bluetooth"], apps: ["lights"] },
 ];
 
 export const kinds = {
-	internet: { label: "internet", color: "#f38020", icon: "internet", dash: "" },
-	tailscale: { label: "tailscale", color: "#4b4846", icon: "tailscale", dash: "4 3" },
-	bluetooth: { label: "bluetooth", color: "#0082fc", icon: "bluetooth", dash: "" },
+	internet: { label: "internet", color: "#c04a00", icon: "internet", dash: "" },
+	tailscale: { label: "tailscale", color: "#222222", icon: "tailscale", dash: "7 4" },
+	bluetooth: { label: "bluetooth", color: "#0048c8", icon: "bluetooth", dash: "" },
 	cable: { label: "cable", color: "#000000", icon: "cable", dash: "" },
 } as const satisfies Record<string, { label: string; color: string; icon: App; dash: string }>;
 

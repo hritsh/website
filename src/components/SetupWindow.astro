@@ -1,6 +1,7 @@
 ---
 import type { App } from "../data/apps";
 import AppIcon from "./AppIcon.astro";
+import Desk from "./Desk.astro";
 import Window from "./Window.astro";
 
 const themes = [
@@ -20,7 +21,9 @@ const parts: [App, string, string][] = [
 	["spaces", "spaces", "each main app has its own space and shortcut. raymarch sends the app's name to instant-focus, a small daemon in my dotfiles, over a unix socket. it jumps straight there without the sliding animation."],
 	["popchat", "quick questions", "popchat opens chatgpt, claude, gemini or grok in a window over whatever i'm doing. it's native, so the app's under 1mb."],
 	["spotify", "spotify", "patched with spicetify. i took out everything i don't use, so starting it takes 44% less cpu, and it's themed to match."],
-	["zed", "editors", "zed and neovim."],
+	["beeper", "beeper", "every chat app in one window. i restyled it, and added a list at the top for chats i need to get back to."],
+	["zed", "editors", "zed and lazyvim, with yazi for files. borders draws a square outline round the window i'm in."],
+	["claude", "shared skills", "one folder of skills that claude code, codex and cursor all read, so i only write things down once."],
 ];
 const keys = [
 	["⌘ space", "raymarch"],
@@ -38,67 +41,15 @@ const keys = [
 	["⌥⇧ a", "keep the mac awake"],
 	["⌥⇧ g", "copied photo to google photos"],
 ];
-// Where the song goes in each strip, and its colour. The strips are 1332x58.
-const songs: Record<string, [number, string]> = {
-	matrix: [954, "#5fb678"],
-	cyan: [954, "#5fb5c2"],
-	amber: [954, "#cb9c4b"],
-	purple: [954, "#9668c6"],
-	red: [954, "#c95651"],
-	obsidian: [938, "#a5e0ad"],
-	borland: [944, "#94e59f"],
-};
-const launchers = [
-	["/projects/media/raymarch.webp", "the launcher in matrix, picking a theme"],
-	["/setup/launcher-borland.webp", "the launcher in borland"],
-	["/setup/launcher-cyan.webp", "the launcher's settings in cyan"],
-];
 ---
 
 <Window title="My mac setup" id="setup" class="flush">
 	<div class="intro">
 		<p>
-			the macbook pro i use all day. most of this is in my <a href="https://github.com/hritsh/dotfiles" target="_blank">dotfiles</a>.
+			this is my screen, rebuilt in html. the numbers on top switch spaces, and raymarch opens like it does on the mac. most of it's in my <a href="https://github.com/hritsh/dotfiles" target="_blank">dotfiles</a>.
 		</p>
 	</div>
-	<a class="shot" href="/setup/desk.webp" target="_blank">
-		<img src="/setup/desk.webp" width="2000" height="1299" alt="t3 code, with raymarch open over it and the bar on top. it's recording me" loading="lazy" />
-	</a>
-	<div class="desk" id="themes">
-		<div class="launchers">
-			{
-				launchers.map(([src, alt]) => (
-					<a href={src} target="_blank">
-						<img src={src} width="1007" height="644" alt={alt} loading="lazy" />
-					</a>
-				))
-			}
-		</div>
-		{
-			themes.map(([name], i) => (
-				<div class="strip" data-theme={name} hidden={i > 0} tabindex="0">
-					<span>
-						<img src={`/setup/bar-${name}-left.webp`} width="666" height="29" alt={`my bar in ${name}`} loading="lazy" />
-						<svg viewBox="0 0 1332 58" aria-hidden="true">
-							<text x={songs[name][0]} y="38" fill={songs[name][1]} data-caps={["obsidian", "borland"].includes(name) ? "" : undefined}>
-								cathedral cut - diamond*
-							</text>
-						</svg>
-					</span>
-					<img src={`/setup/bar-${name}-right.webp`} width="666" height="29" alt="" loading="lazy" />
-				</div>
-			))
-		}
-		<div class="swatches" role="group" aria-label="Theme">
-			{
-				themes.map(([name, color], i) => (
-					<button data-pick={name} aria-pressed={String(i === 0)} style={`--c:${color}`}>
-						{name}
-					</button>
-				))
-			}
-		</div>
-	</div>
+	<Desk themes={themes} />
 	<dl>
 		{
 			parts.map(([icon, name, text]) => (
@@ -128,60 +79,7 @@ const launchers = [
 	</ul>
 </Window>
 
-<script>
-	import { onSong } from "../scripts/song.js";
-
-	// The song on the bar is whatever i'm playing. My bar cuts it off at about this length too.
-	onSong(({ title, artist }: Record<string, string>) => {
-		for (const text of document.querySelectorAll<SVGTextElement>("#themes text")) {
-			const line = `${"caps" in text.dataset ? title.toUpperCase() : title.toLowerCase()} - ${artist.toLowerCase()}`;
-			text.textContent = line.length > 24 ? `${line.slice(0, 23).trimEnd()}…` : line;
-		}
-	});
-
-	const themes = document.getElementById("themes")!;
-	// On a phone the strips scroll sideways, and the song's at the far end.
-	const toSong = () => themes.querySelectorAll(".strip").forEach((strip) => (strip.scrollLeft = 999));
-	toSong();
-	themes.addEventListener("click", ({ target }) => {
-		const name = (target as Element).closest<HTMLElement>("[data-pick]")?.dataset.pick;
-		if (!name) return;
-		for (const strip of themes.querySelectorAll<HTMLElement>("[data-theme]")) strip.hidden = strip.dataset.theme !== name;
-		for (const button of themes.querySelectorAll<HTMLElement>("[data-pick]")) button.setAttribute("aria-pressed", String(button.dataset.pick === name));
-		toSong();
-	});
-</script>
-
 <style>
-	@font-face {
-		font-family: "gohu";
-		src: url("/fonts/gohu14.woff2") format("woff2");
-	}
-	.shot img {
-		display: block;
-		width: 100%;
-		height: auto;
-		border-top: 2px solid #000;
-		box-sizing: border-box;
-	}
-	.strip span {
-		position: relative;
-		display: block;
-		max-width: 666px;
-	}
-	.strip span img {
-		display: block;
-	}
-	.strip svg {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-	}
-	.strip text {
-		font: 27px "gohu", monospace;
-		text-transform: none;
-		white-space: pre;
-	}
 	.keys {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -222,68 +120,6 @@ const launchers = [
 		font-size: 12pt;
 		line-height: 1.45;
 	}
-	.desk {
-		border: solid #000;
-		border-width: 2px 0;
-		background: #000;
-	}
-	.strip:not([hidden]) {
-		display: grid;
-		gap: 4px;
-		padding: 4px 16px;
-	}
-	.strip img {
-		width: 100%;
-		max-width: 666px;
-		height: auto;
-	}
-	.strip > img {
-		justify-self: end;
-	}
-	.swatches {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin-top: 12px;
-		padding: 10px 16px;
-		background: #fff;
-	}
-	.swatches button {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		min-height: 30px;
-		padding: 0 10px;
-		border: 2px solid #000;
-		background: #fff;
-		color: #000;
-		font: 12pt/1 var(--font-main);
-	}
-	.swatches button::before {
-		content: "";
-		width: 10px;
-		height: 10px;
-		border: 1px solid #000;
-		background: var(--c);
-	}
-	.swatches button:hover,
-	.swatches button:focus-visible,
-	.swatches [aria-pressed="true"] {
-		background: #000;
-		color: #fff;
-		outline: none;
-	}
-	.launchers {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 10px;
-		padding: 16px;
-	}
-	.launchers img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
 	dl {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -321,26 +157,6 @@ const launchers = [
 		}
 		dl div:nth-child(2) {
 			border-top: 2px dotted #000;
-		}
-		.launchers {
-			display: flex;
-			overflow-x: auto;
-			scroll-snap-type: x mandatory;
-		}
-		.launchers a {
-			flex: 0 0 88%;
-			scroll-snap-align: center;
-		}
-		.strip,
-		.strip:not([hidden]) {
-			padding-inline: 10px;
-			overflow-x: auto;
-		}
-		.strip :is(img, span) {
-			width: 520px;
-		}
-		.strip > img {
-			justify-self: start;
 		}
 	}
 </style>

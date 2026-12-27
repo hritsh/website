@@ -8,6 +8,7 @@ import HermesWindow from "../components/HermesWindow.astro";
 import AirWindow from "../components/AirWindow.astro";
 import AppIcon from "../components/AppIcon.astro";
 import GearDrawer from "../components/GearDrawer.astro";
+import StackWindow from "../components/StackWindow.astro";
 import UsageWindow from "../components/UsageWindow.astro";
 import { app } from "../data/apps";
 import { devices, kinds, links, networks } from "../data/homelab";
@@ -19,7 +20,32 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 <Layout title="Homelab | Hritish Mahajan" description="my home server, my mac setup, and the old phones i still use.">
 	<div class="master-container">
 		<Navbar />
-		<Window title="Homelab" class="flush">
+		<StackWindow />
+		<Window title="Homelab" class="flush lab">
+			<div class="runs" id="runs" aria-live="polite">
+				{
+					devices.map(({ id, name, apps }) => (
+						<p data-for={id} hidden={id !== "pro"}>
+							<b>{name}</b>
+							{apps.map((id) => (
+								<span>
+									<AppIcon id={id} named />
+									{app(id).label}
+								</span>
+							))}
+						</p>
+					))
+				}
+				{
+					links.map(({ ends, kind, about }) => (
+						<p data-for={ends.join("-")} hidden>
+							<b>{ends.map(named).join(" + ")}</b>
+							<span>{kinds[kind].label}</span>
+							<span>{about}</span>
+						</p>
+					))
+				}
+			</div>
 			<div class="graph" id="graph">
 				<canvas aria-hidden="true"></canvas>
 				{
@@ -71,32 +97,8 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 							</li>
 						))
 					}
+					<li class="hint">drag anything around</li>
 				</ul>
-			</div>
-			<div class="runs" id="runs" aria-live="polite">
-				<p data-for="">drag stuff around. point at something to see what it runs or does.</p>
-				{
-					devices.map(({ id, name, apps }) => (
-						<p data-for={id} hidden>
-							<b>{name}</b>
-							{apps.map((id) => (
-								<span>
-									<AppIcon id={id} named />
-									{app(id).label}
-								</span>
-							))}
-						</p>
-					))
-				}
-				{
-					links.map(({ ends, kind, about }) => (
-						<p data-for={ends.join("-")} hidden>
-							<b>{ends.map(named).join(" + ")}</b>
-							<span>{kinds[kind].label}</span>
-							<span>{about}</span>
-						</p>
-					))
-				}
 			</div>
 		</Window>
 		<AirWindow />
@@ -104,6 +106,11 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 		<SetupWindow />
 		<UsageWindow />
 		<GearDrawer />
+		<footer class="standard-dialog">
+			<a href="#top">back to top</a>
+			<a href="/projects/">projects</a>
+			<a href="https://github.com/hritsh/dotfiles" target="_blank">dotfiles</a>
+		</footer>
 	</div>
 </Layout>
 
@@ -134,8 +141,11 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 		pointer-events: none;
 	}
 	.graph :global(path) {
-		stroke-width: 2;
-		shape-rendering: crispEdges;
+		stroke-width: 4;
+	}
+	.graph :global(.edge) {
+		stroke: #fff;
+		stroke-width: 9;
 	}
 	.network,
 	.device,
@@ -265,7 +275,11 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 		gap: 7px;
 		font: 12pt/1 var(--font-main);
 	}
-	.legend li::after {
+	.legend .hint {
+		grid-column: 1 / -1;
+		color: #555;
+	}
+	.legend li:not(.hint)::after {
 		content: "";
 		order: 1;
 		width: 18px;
@@ -273,18 +287,35 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 		margin-left: auto;
 		background: var(--c);
 	}
-	.runs {
-		border-top: 2px solid #000;
+	/* the status line follows you down the graph, so it has to stick to the page and not the window */
+	:global(.lab),
+	:global(.lab .window-pane) {
+		overflow: clip;
 	}
-	.runs p:not([hidden]) {
+	.runs {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		display: grid;
+		border-bottom: 2px solid #000;
+		background: #000;
+		color: #fff;
+	}
+	/* All on top of each other, so it's always as tall as the longest and nothing moves. */
+	.runs p {
+		grid-area: 1 / 1;
 		display: flex;
 		flex-wrap: wrap;
+		align-content: center;
 		align-items: center;
-		gap: 6px 18px;
-		min-height: 40px;
+		gap: 7px 16px;
 		margin: 0;
-		padding: 8px 14px;
-		box-sizing: border-box;
+		padding: 9px 14px;
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+	}
+	.runs p[hidden] {
+		visibility: hidden;
 	}
 	.runs span {
 		display: flex;
@@ -296,13 +327,22 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 	}
 	.runs b {
 		padding: 3px 6px 4px;
-		background: #000;
-		color: #fff;
+		background: #ffff55;
+		color: #000;
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 28px;
+		/* room to scroll the drawer all the way open and shut */
+		margin: 16px 0 38vh;
+		font: 12pt/1.1 var(--font-main);
 	}
 	@media (max-width: 640px) {
 		.graph {
 			--px: 1px;
-			height: 1210px;
+			height: 1250px;
 		}
 		.device {
 			width: 128px;
@@ -325,10 +365,14 @@ const named = (id: string) => devices.find((device) => device.id === id)!.name;
 			bottom: 20px;
 			grid-template-columns: auto;
 		}
-		/* room for the longest list, so the page doesn't jump */
-		.runs p:not([hidden]) {
-			min-height: 128px;
-			align-content: center;
+		.runs p {
+			gap: 5px 9px;
+			padding: 7px 9px;
+			font-size: 10pt;
+		}
+		.runs :is(b, span) {
+			font-size: 10pt;
+			gap: 4px;
 		}
 	}
 </style>

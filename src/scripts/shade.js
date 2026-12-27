@@ -50,7 +50,8 @@ void main() {
 	if (within(p, area[3])) color = vec4(internet(c), 1);
 	if (within(p, area[1]) && (color.a < 1.0 || odd)) color = vec4(bluetooth(p, c), 1);
 	if (within(p, area[2]) && (color.a < 1.0 || odd)) color = vec4(leds(p, c), 1);
-	gl_FragColor = color;
+	// kept pale, so the cables stand out
+	gl_FragColor = vec4(mix(vec3(1), color.rgb, 0.42) * color.a, color.a);
 }`;
 
 export function shader(canvas) {

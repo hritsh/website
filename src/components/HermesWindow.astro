@@ -22,6 +22,10 @@ const parts: [App, string, string][] = [
 	["qwen", "the model", "qwen4 35b on openrouter. if it's down it tries nemotron 3.5 lightning, then claude haiku 5.5. it can't spend more than $1 a week."],
 	["cloudflare", "getting there", "a cloudflare tunnel to a small server on the air. going through discord took 2.6 seconds, this takes 0.3. discord's still the backup."],
 	["nvidia", "rambling", "for longer notes, up to 5 minutes. parakeet tdt 0.6b v3 on the air transcribes it and it's saved to obsidian."],
+	["beeper", "my chats", "beeper has an mcp server, so hermes can search and answer every chat app i use through one login."],
+	["spark", "email and calendar", "spark has a cli. hermes uses it to check my inbox, read a thread or see what's on tomorrow."],
+	["obsidian", "notes", "my vault is a normal folder on the air. reminders, voice notes and things to look up later all go in it."],
+	["t3code", "code", "it can start a thread in t3 code, and i get the answer on my wrist."],
 	["discord", "carrying on", "every question gets its own discord thread, so i can keep going from my phone or the mac."],
 ];
 const screens = [
@@ -191,7 +195,8 @@ const screens = [
 		padding: 12px 16px;
 		border-bottom: 2px dotted #000;
 	}
-	dl div:nth-last-child(-n + 2) {
+	dl div:last-child,
+	dl div:nth-last-child(2):nth-child(odd) {
 		border-bottom: 0;
 	}
 	dl div:nth-child(odd) {
@@ -304,7 +309,7 @@ const screens = [
 		dl div:nth-child(odd) {
 			border-right: 0;
 		}
-		dl div:nth-child(3) {
+		dl div:nth-last-child(2):nth-child(odd) {
 			border-bottom: 2px dotted #000;
 		}
 	}

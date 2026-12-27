@@ -1,0 +1,858 @@
+---
+import type { App } from "../data/apps";
+import { profileData } from "../data/profile";
+import AppIcon from "./AppIcon.astro";
+
+const { themes } = Astro.props as { themes: string[][] };
+
+const spaces: [App, string][] = [
+	["spotify", "spotify"],
+	["obsidian", "obsidian"],
+	["t3code", "t3 code"],
+	["cra", "cra"],
+	["spark", "spark"],
+	["rex", "rex"],
+];
+// Real thread names, short versions of what happened.
+const threads: { project: string; color: string; title: string; when: string; icon: App; chat: [string, string][] }[] = [
+	{ project: "website", color: "#2a4ad8", title: "Website rehaul", when: "Working", icon: "claude", chat: [["me", "can you just recreate my setup screenshot instead of it being an image"], ["did", "Ran 14 commands, edited 6 files"], ["ai", "Done. You're looking at it."]] },
+	{ project: "sandbox", color: "#c8403c", title: "Mac setup power and efficiency", when: "36m", icon: "claude", chat: [["me", "what's using my battery"], ["did", "Ran 9 commands"], ["ai", "Your menu bar. It runs 3 helpers and they use 1.35% of the CPU between them. I made it one, at 0.47%."]] },
+	{ project: "agents", color: "#6a5ae0", title: "Hermes app and Pebble workflow", when: "10h", icon: "antigravity", chat: [["me", "going through discord takes 2.6 seconds, thats too slow for a watch"], ["did", "Edited 4 files"], ["ai", "It goes straight to Hermes through a tunnel now. 0.3 seconds. Discord is the backup."]] },
+	{ project: "raymarch", color: "#1c8a80", title: "Flat macOS window styling", when: "10h", icon: "codex", chat: [["me", "make the windows square like the rest of my mac"], ["did", "Edited 3 files, ran the build"], ["ai", "Square corners, 1px border, no shadow."]] },
+];
+const commands: [App | "", string, string, string][] = [
+	...spaces.map(([id, name], i) => [id, name, `open:${i + 1}`, "app"] as [App, string, string, string]),
+	["nvidia", "dictate", "dictate", "f5"],
+	...themes.map(([name]) => ["raymarch", `theme: ${name}`, `theme:${name}`, "theme"] as [App, string, string, string]),
+];
+const fetch = [
+	["os", "macos"],
+	["host", "macbook pro 14, m1 pro"],
+	["shell", "zsh"],
+	["terminal", "rex"],
+	["editor", "zed, lazyvim"],
+	["bar", "sketchybar"],
+	["launcher", "raymarch"],
+	["font", "gohufont"],
+];
+---
+
+<div class="desk" id="desk" data-theme="matrix" data-space="3">
+	<div class="bar">
+		<div class="spaces" role="group" aria-label="Spaces">
+			{
+				spaces.map(([id, name], i) => (
+					<button data-space-to={i + 1} aria-label={name} aria-pressed={String(i === 2)}>
+						{i + 1}
+						<AppIcon id={id} size={13} named />
+					</button>
+				))
+			}
+		</div>
+		<span class="front">t3 code</span>
+		<a class="song" href={`https://www.last.fm/user/${profileData.lastfmUser}`} target="_blank">nothing playing</a>
+		<span class="limits">
+			<i style="--n:91%" title="claude">c 91%</i>
+			<i style="--n:72%" title="codex">x 72%</i>
+			<i style="--n:62%" title="antigravity">a 62%</i>
+		</span>
+		<span class="watts">13.41w</span>
+		<span class="mail">99+</span>
+		<span class="battery">80%</span>
+		<time></time>
+	</div>
+
+	<div class="screen">
+		<section data-pane="1" class="spotify" hidden>
+			<img class="cover" src="/png/cd.png" alt="" />
+			<div>
+				<b class="name">nothing playing</b>
+				<span class="artist"></span>
+				<pre class="progress" aria-hidden="true">[=========&gt;           ]</pre>
+				<span class="when"></span>
+			</div>
+		</section>
+
+		<section data-pane="2" class="obsidian" hidden>
+			<ul class="files">
+				<li>Core</li>
+				<li>Projects</li>
+				<li class="on">Website</li>
+				<li>Devices and setup</li>
+				<li>Interests and taste</li>
+				<li>Reminders</li>
+			</ul>
+			<article>
+				<h3>Website</h3>
+				{
+					["cd on the lock screen", "coverflow for projects", "drawer that opens when you scroll", "make the bar live"].map((item) => (
+						<label>
+							<input type="checkbox" checked />
+							<span>{item}</span>
+						</label>
+					))
+				}
+				<label>
+					<input type="checkbox" />
+					<span>stop adding things to the website</span>
+				</label>
+			</article>
+		</section>
+
+		<section data-pane="3" class="t3">
+			<nav>
+				<b>T3 Code</b>
+				{
+					threads.map(({ project, color, title, when, icon }, i) => (
+						<button data-thread={i} aria-pressed={String(i === 0)}>
+							<small>
+								<i style={`background:${color}`}>{project[0]}</i>
+								{project}
+								<em>{when}</em>
+							</small>
+							<span>
+								{title}
+								<AppIcon id={icon} size={13} named />
+							</span>
+						</button>
+					))
+				}
+			</nav>
+			<div class="chat">
+				{
+					threads.map(({ chat }, i) => (
+						<div class="log" data-log={i} hidden={i > 0}>
+							{chat.map(([who, text]) => (
+								<p class={who}>{text}</p>
+							))}
+						</div>
+					))
+				}
+				<form>
+					<input name="message" aria-label="Message" placeholder="Ask anything" autocomplete="off" maxlength="140" />
+					<span>
+						<AppIcon id="claude" size={13} named />
+						Opus 5.6
+					</span>
+					<button aria-label="Send">↑</button>
+				</form>
+			</div>
+		</section>
+
+		<section data-pane="4" class="cra" hidden>
+			<div class="address">hritish.com/homelab</div>
+			<div class="page">
+				<p>you're on it</p>
+			</div>
+		</section>
+
+		<section data-pane="5" class="spark" hidden>
+			<b>inbox</b>
+			<span>3,837 unread</span>
+		</section>
+
+		<section data-pane="6" class="rex" hidden>
+			<p><i>~</i> neofetch</p>
+			<div>
+				<pre aria-hidden="true">{`        .:'
+    __ :'__
+ .'\`  \`-'  \`\`.
+:          .-'
+:         :
+ :         \`-;
+  \`.__.-.__.'`}</pre>
+				<dl>
+					{fetch.map(([key, value]) => (
+						<div>
+							<dt>{key}</dt>
+							<dd>{value}</dd>
+						</div>
+					))}
+				</dl>
+			</div>
+			<p><i>~</i> <span class="caret"></span></p>
+		</section>
+
+		<div class="raymarch" role="dialog" aria-label="Raymarch" hidden>
+			<input placeholder="search apps & commands…" aria-label="Search" autocomplete="off" spellcheck="false" />
+			<ul>
+				{
+					commands.map(([id, name, run, kind]) => (
+						<li>
+							<button data-run={run} tabindex="-1">
+								{id && <AppIcon id={id} size={16} named />}
+								{name}
+								<small>{kind}</small>
+							</button>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+		<div class="hud" role="status" hidden>
+			<i></i><i></i><i></i><i></i><i></i>
+			<span>Listening</span>
+		</div>
+	</div>
+</div>
+<div class="under">
+	<button data-do="raymarch"><kbd>⌘ space</kbd> raymarch</button>
+	<button data-do="dictate"><kbd>f5</kbd> dictate</button>
+	<span role="group" aria-label="Theme">
+		{
+			themes.map(([name, color], i) => (
+				<button data-pick={name} aria-pressed={String(i === 0)} style={`--c:${color}`}>
+					{name}
+				</button>
+			))
+		}
+	</span>
+</div>
+
+<script>
+	import "../scripts/desk.js";
+</script>
+
+<style>
+	@font-face {
+		font-family: "gohu";
+		src: url("/fonts/gohu14.woff2") format("woff2");
+	}
+	.desk {
+		--bg: #000;
+		--text: #b8ffca;
+		--muted: #3fa357;
+		--line: #1f6330;
+		--accent: #00ff41;
+		--song: #36b872;
+		--fill: #00ff412b;
+		border: solid #000;
+		border-width: 2px 0;
+		background: var(--bg);
+		color: var(--text);
+	}
+	.desk[data-theme="cyan"] {
+		--text: #d4fbff;
+		--muted: #3399a8;
+		--line: #1b5966;
+		--accent: #00f0ff;
+		--song: #36b8c4;
+		--fill: #00f0ff2b;
+	}
+	.desk[data-theme="amber"] {
+		--text: #ffebc2;
+		--muted: #a87628;
+		--line: #664718;
+		--accent: #ffb000;
+		--song: #d49a38;
+		--fill: #ffb0002b;
+	}
+	.desk[data-theme="purple"] {
+		--text: #eedbff;
+		--muted: #8e5cb8;
+		--line: #4b2a66;
+		--accent: #c77dff;
+		--song: #9e66cc;
+		--fill: #c77dff2b;
+	}
+	.desk[data-theme="red"] {
+		--text: #ffd4d4;
+		--muted: #b84444;
+		--line: #661d1d;
+		--accent: #ff2a2a;
+		--song: #d94c4c;
+		--fill: #ff2a2a30;
+	}
+	.desk[data-theme="obsidian"] {
+		--text: #c0caf5;
+		--muted: #8e99c8;
+		--line: #565f89;
+		--accent: #ff8aa0;
+		--song: #94e2a8;
+		--fill: #ff8aa026;
+	}
+	.desk[data-theme="borland"] {
+		--bg: #000058;
+		--text: #e8f0ff;
+		--muted: #88a8d8;
+		--line: #3a5f9e;
+		--accent: #ffff55;
+		--song: #78e898;
+		--fill: #008080;
+	}
+	.desk :is(button, input, p, span, b, small, em, time, a, pre, dt, dd, li, h3, article, label) {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: inherit;
+		font: 14px/1.2 "gohu", monospace;
+		letter-spacing: 0;
+		text-align: left;
+	}
+	.desk ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.desk button {
+		cursor: pointer;
+	}
+	.desk [hidden] {
+		display: none !important;
+	}
+
+	/* sketchybar */
+	.desk .bar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		height: 30px;
+		padding: 0 10px;
+		border-bottom: 1px solid var(--line);
+		background: #000;
+		white-space: nowrap;
+	}
+	.spaces {
+		display: flex;
+	}
+	.desk .spaces button {
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		height: 22px;
+		padding: 0 5px;
+		color: var(--muted);
+	}
+	.spaces button :global(img) {
+		filter: grayscale(1) brightness(0.8);
+	}
+	.desk .spaces [aria-pressed="true"] {
+		background: var(--fill);
+		color: var(--accent);
+	}
+	.spaces [aria-pressed="true"] :global(img) {
+		filter: none;
+	}
+	.front::before {
+		content: "> ";
+		color: var(--accent);
+	}
+	.desk .song {
+		flex: 1;
+		overflow: hidden;
+		color: var(--song);
+		text-align: center;
+		text-decoration: none;
+		text-overflow: ellipsis;
+	}
+	.limits {
+		display: flex;
+		gap: 9px;
+	}
+	.limits i {
+		padding-bottom: 2px;
+		background: linear-gradient(var(--accent) 0 0) 0 100% / var(--n) 2px no-repeat, linear-gradient(var(--line) 0 0) 0 100% / 100% 2px no-repeat;
+		font: 14px/1.1 "gohu", monospace;
+	}
+	.watts {
+		min-width: 42px;
+	}
+	.desk :is(.mail, .battery, time)::before {
+		content: "/ ";
+		color: var(--line);
+	}
+	.desk time {
+		color: var(--accent);
+	}
+
+	/* a space */
+	.screen {
+		position: relative;
+		height: 440px;
+		overflow: hidden;
+	}
+	section {
+		position: absolute;
+		inset: 0;
+	}
+
+	.t3 {
+		display: grid;
+		grid-template-columns: 236px 1fr;
+		background: #0b0b0b;
+		color: #ddd;
+	}
+	.desk .t3 :is(button, input, p, span, b, small, em),
+	.log :global(p) {
+		font: 13px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif;
+	}
+	.t3 nav {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 10px 8px;
+		border-right: 1px solid #2a2a2a;
+		background: #000;
+	}
+	.desk .t3 nav > b {
+		padding: 2px 8px 8px;
+		font-weight: 600;
+	}
+	.desk .t3 nav button {
+		padding: 7px 8px;
+		border-radius: 7px;
+	}
+	.desk .t3 nav button:hover,
+	.desk .t3 nav [aria-pressed="true"] {
+		background: #222;
+	}
+	.t3 nav :is(small, span) {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.desk .t3 nav small {
+		color: #999;
+		font-size: 11px;
+	}
+	.desk .t3 nav em {
+		margin-left: auto;
+		font-size: 11px;
+	}
+	.t3 nav small i {
+		width: 14px;
+		height: 14px;
+		border-radius: 3px;
+		color: #fff;
+		font: 700 9px/14px system-ui, sans-serif;
+		text-align: center;
+	}
+	.t3 nav span {
+		justify-content: space-between;
+	}
+	.chat {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+		padding: 16px;
+	}
+	.log {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		overflow-y: auto;
+		scrollbar-width: none;
+	}
+	.log :global(p) {
+		margin: 0;
+		padding: 0;
+		letter-spacing: 0;
+	}
+	.log :global(.me) {
+		align-self: flex-end;
+		max-width: 75%;
+		padding: 7px 12px !important;
+		border-radius: 14px !important;
+		background: #262626 !important;
+	}
+	.log :global(.did) {
+		color: #8a8a8a !important;
+	}
+	.t3 form {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: 12px;
+		padding: 9px 9px 9px 14px;
+		border: 1px solid #333;
+		border-radius: 14px;
+		background: #171717;
+	}
+	.desk .t3 form input {
+		flex: 1;
+		min-width: 0;
+		background: none;
+		color: #fff;
+	}
+	.desk .t3 form span {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		color: #aaa;
+	}
+	.desk .t3 form button {
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: #eee;
+		color: #000;
+		text-align: center;
+	}
+
+	.spotify {
+		display: grid;
+		grid-template-columns: auto auto;
+		place-content: center;
+		align-items: center;
+		gap: 24px;
+	}
+	.cover {
+		width: 200px;
+		height: 200px;
+		border: 1px solid var(--accent);
+		object-fit: cover;
+	}
+	.spotify > div {
+		display: grid;
+		gap: 8px;
+		max-width: 320px;
+	}
+	.desk .spotify b {
+		color: var(--accent);
+		font-size: 28px;
+	}
+	.desk .spotify pre {
+		margin: 10px 0 0;
+		color: var(--song);
+	}
+	.desk .when {
+		color: var(--muted);
+	}
+
+	.obsidian {
+		display: grid;
+		grid-template-columns: 190px 1fr;
+	}
+	.files {
+		padding: 14px 8px !important;
+		border-right: 1px solid var(--line);
+	}
+	.desk .files li {
+		padding: 5px 8px;
+		color: var(--muted);
+	}
+	.desk .files .on {
+		background: var(--fill);
+		color: var(--accent);
+	}
+	.desk .obsidian article {
+		display: grid;
+		align-content: start;
+		gap: 12px;
+		max-width: none;
+		padding: 18px 24px;
+	}
+	.desk .obsidian h3 {
+		margin-bottom: 6px;
+		color: var(--accent);
+		font-size: 28px;
+	}
+	.desk .obsidian label {
+		margin: 0;
+		padding: 0;
+		cursor: pointer;
+	}
+	.desk .obsidian label::before {
+		display: none;
+	}
+	.desk .obsidian label span::before {
+		content: "[ ] ";
+		color: var(--accent);
+	}
+	.desk .obsidian :checked + span {
+		color: var(--muted);
+		text-decoration: line-through;
+	}
+	.desk .obsidian :checked + span::before {
+		content: "[x] ";
+	}
+
+	.cra {
+		display: grid;
+		grid-template-rows: auto 1fr;
+	}
+	.address {
+		padding: 9px 14px;
+		border-bottom: 1px solid var(--line);
+		color: var(--muted);
+		font: 14px/1 "gohu", monospace;
+	}
+	.page {
+		display: grid;
+		place-content: center;
+		background: linear-gradient(90deg, #fff 21px, transparent 1%) 50%, linear-gradient(#fff 21px, transparent 1%) 50%, #000;
+		background-size: 22px 22px;
+	}
+	.desk .page p {
+		padding: 14px 20px;
+		border: 2px solid #000;
+		background: #fff;
+		box-shadow: 2px 2px #000;
+		color: #000;
+		font: 14pt/1 var(--font-main);
+	}
+
+	.spark {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 8px;
+	}
+	.desk .spark span {
+		color: var(--accent);
+		font-size: 42px;
+	}
+	.desk .spark :is(b, p) {
+		color: var(--muted);
+	}
+
+	.rex {
+		display: grid;
+		align-content: start;
+		gap: 16px;
+		padding: 18px 20px;
+	}
+	.rex p i {
+		color: var(--accent);
+		font: inherit;
+	}
+	.rex > div {
+		display: flex;
+		gap: 32px;
+	}
+	.desk .rex pre {
+		color: var(--accent);
+		white-space: pre;
+	}
+	.desk .rex dl {
+		display: grid;
+		gap: 3px;
+		margin: 0;
+	}
+	.desk .rex dl div {
+		display: flex;
+		gap: 10px;
+		padding: 0;
+		border: 0;
+	}
+	.desk .rex dt {
+		width: 70px;
+		color: var(--accent);
+	}
+	.caret {
+		display: inline-block;
+		width: 8px;
+		height: 15px;
+		background: var(--text) !important;
+		vertical-align: -3px;
+		animation: blink 1s steps(2) infinite;
+	}
+	@keyframes blink {
+		to {
+			opacity: 0;
+		}
+	}
+
+	/* raymarch, over whatever's open */
+	.raymarch {
+		position: absolute;
+		left: 50%;
+		top: 44px;
+		z-index: 2;
+		width: min(500px, calc(100% - 24px));
+		border: 1px solid var(--accent);
+		background: var(--bg);
+		transform: translateX(-50%);
+	}
+	.desk .raymarch input {
+		width: 100%;
+		padding: 14px 16px;
+		border-bottom: 1px solid var(--line);
+		box-sizing: border-box;
+		color: var(--text);
+	}
+	.desk input::placeholder {
+		color: var(--muted);
+		opacity: 1;
+	}
+	.desk .t3 input::placeholder {
+		color: #888;
+	}
+	.raymarch ul {
+		max-height: 238px;
+		overflow-y: auto;
+		padding: 6px !important;
+		scrollbar-width: none;
+	}
+	.raymarch ul::-webkit-scrollbar {
+		display: none;
+	}
+	.desk .raymarch button {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		padding: 8px 10px;
+		border: 1px solid transparent;
+		box-sizing: border-box;
+	}
+	.desk .raymarch button.on {
+		border-color: var(--line);
+		background: var(--fill);
+	}
+	.desk .raymarch small {
+		margin-left: auto;
+		color: var(--muted);
+	}
+	.hud {
+		position: absolute;
+		left: 50%;
+		bottom: 76px;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		padding: 11px 14px;
+		border: 1px solid var(--accent);
+		border-radius: 4px;
+		background: var(--bg);
+		transform: translateX(-50%);
+	}
+	.hud i {
+		width: 3px;
+		height: 14px;
+		background: var(--accent);
+		animation: talk 0.5s steps(4) infinite alternate;
+	}
+	.hud i:nth-child(even) {
+		animation-delay: -0.3s;
+	}
+	.hud i:nth-child(3) {
+		animation-delay: -0.15s;
+	}
+	.desk .hud span {
+		margin-left: 8px;
+		color: var(--accent);
+	}
+	@keyframes talk {
+		from {
+			scale: 1 0.2;
+		}
+	}
+
+	.under {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 10px 16px;
+		border-bottom: 2px solid #000;
+	}
+	.under span {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.under button {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		min-height: 30px;
+		padding: 0 9px;
+		border: 2px solid #000;
+		background: #fff;
+		color: #000;
+		font: 12pt/1 var(--font-main);
+	}
+	.under kbd {
+		font: 11pt/1 var(--font-main);
+		color: #666;
+	}
+	.under button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+		background: #000;
+		color: #fff;
+		outline: none;
+	}
+	.under button:is(:hover, :focus-visible) kbd {
+		color: #ccc;
+	}
+	.under [data-pick]::before {
+		content: "";
+		width: 10px;
+		height: 10px;
+		border: 1px solid #000;
+		background: var(--c);
+	}
+	@media (max-width: 900px) {
+		.limits,
+		.watts {
+			display: none;
+		}
+	}
+	@media (max-width: 640px) {
+		.desk .bar {
+			gap: 8px;
+			padding: 0 6px;
+		}
+		.desk :is(.front, .mail, .battery) {
+			display: none;
+		}
+		.desk .spaces button {
+			padding: 0 4px;
+		}
+		.desk .spaces button:not([aria-pressed="true"]) :global(img) {
+			display: none;
+		}
+		.t3 {
+			grid-template: auto 1fr / 1fr;
+		}
+		.t3 nav {
+			flex-direction: row;
+			overflow-x: auto;
+			border-right: 0;
+			border-bottom: 1px solid #2a2a2a;
+			scrollbar-width: none;
+		}
+		.t3 nav > b {
+			display: none;
+		}
+		.t3 nav button {
+			flex: 0 0 200px;
+		}
+		.t3 form span {
+			display: none !important;
+		}
+		/* any smaller and ios zooms in when you tap it */
+		.desk .t3 form input,
+		.desk .raymarch input {
+			font-size: 16px;
+		}
+		.spotify {
+			grid-template-columns: auto;
+			justify-items: center;
+		}
+		.cover {
+			width: 160px;
+			height: 160px;
+		}
+		.obsidian {
+			grid-template-columns: 1fr;
+		}
+		.files {
+			display: none;
+		}
+		.rex > div {
+			flex-direction: column;
+			gap: 14px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.caret,
+		.hud i {
+			animation: none;
+		}
+	}
+</style>

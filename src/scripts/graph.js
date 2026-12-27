@@ -28,12 +28,13 @@ const links = linkData.map(({ ends, kind, flow }) => {
 	const { color, dash } = kinds[kind];
 	const id = ends.join("-");
 	const group = make("g", { stroke: color, fill: color, "data-link": id });
+	const edge = group.appendChild(make("path", { fill: "none", class: "edge" }));
 	const line = group.appendChild(make("path", { fill: "none" }));
 	if (dash || flow === "dead") line.setAttribute("stroke-dasharray", dash || "2 6");
 	// Packets start spread out along the cable. A negative speed runs from the second end to the first.
 	const ways = { there: [1, 1, 1], back: [-1, -1, -1], both: [1, 1, -1, -1], dead: [] }[flow];
-	const packets = still ? [] : ways.map((way, i) => ({ way, at: (i * 0.37) % 1, el: group.appendChild(make("rect", { width: 6, height: 6, "stroke-width": 0 })) }));
-	return { id, a: find(ends[0]), b: find(ends[1]), group, line, packets, label: graph.querySelector(`[data-label="${id}"]`), mid: null, speed: [0, 0] };
+	const packets = still ? [] : ways.map((way, i) => ({ way, at: (i * 0.37) % 1, el: group.appendChild(make("rect", { width: 10, height: 10, stroke: "#fff", "stroke-width": 2 })) }));
+	return { id, a: find(ends[0]), b: find(ends[1]), group, edge, line, packets, label: graph.querySelector(`[data-label="${id}"]`), mid: null, speed: [0, 0] };
 });
 
 // Positions are fractions of the graph, so whatever you moved survives a resize.
@@ -82,7 +83,7 @@ function draw(time) {
 	paint();
 	let moving = false;
 	for (const link of links) {
-		const { a, b, line, label, packets, speed } = link;
+		const { a, b, edge, line, label, packets, speed } = link;
 		let from = leave(a, b.px, b.py);
 		let to = leave(b, a.px, a.py);
 		const sag = clamp(34 - Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.05, 6, 34) * (Math.abs(to[0] - from[0]) > 30 ? 1 : 0);
@@ -102,14 +103,14 @@ function draw(time) {
 			moving ||= Math.abs(speed[i]) > 0.05;
 		}
 		const at = (t) => [0, 1].map((i) => (1 - t) ** 2 * from[i] + 2 * t * (1 - t) * link.mid[i] + t * t * to[i]);
-		line.setAttribute("d", `M${from.map(Math.round)}Q${link.mid.map(Math.round)} ${to.map(Math.round)}`);
+		for (const path of [edge, line]) path.setAttribute("d", `M${from.map(Math.round)}Q${link.mid.map(Math.round)} ${to.map(Math.round)}`);
 		const [x, y] = at(0.5).map(Math.round);
 		label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
 		// Same speed on every cable, on a 2px grid so it moves like the rest of the pixels.
 		const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
 		for (const packet of packets) {
 			packet.at = (packet.at + (packet.way * time * 0.045) / length + 1) % 1;
-			const [px, py] = at(packet.at).map((n) => Math.round(n / 2) * 2 - 3);
+			const [px, py] = at(packet.at).map((n) => Math.round(n / 2) * 2 - 5);
 			packet.el.setAttribute("x", px);
 			packet.el.setAttribute("y", py);
 		}
@@ -186,7 +187,7 @@ layout();
 document.fonts.ready.then(layout);
 new ResizeObserver(layout).observe(graph);
 
-// Whatever you point at is explained in the bar underneath, and its cables stand out.
+// Whatever you point at is explained in the bar on top, and its cables stand out.
 export function select(id) {
 	const touches = (link) => link.id === id || link.a.id === id || link.b.id === id;
 	graph.classList.add("picked");
