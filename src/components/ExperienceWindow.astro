@@ -7,7 +7,7 @@ import { experienceData } from "../data/experience";
 	{
 		experienceData.map(({ company, role, period, icon, summary }) => (
 			<details name="experience">
-				<summary>
+				<summary data-about={summary}>
 					<img src={icon} width="24" height="24" alt="" loading="lazy" />
 					<span class="job">
 						<b>{company}</b> {role}
@@ -61,6 +61,27 @@ import { experienceData } from "../data/experience";
 		summary:hover .when {
 			background: #000;
 			color: #fff;
+		}
+		/* Pointing at one hangs its description under it, over the next rows, so nothing moves. Clicking opens it for real. */
+		:global(#experience .window-pane) {
+			overflow: visible;
+		}
+		details {
+			position: relative;
+		}
+		details:not([open]) summary:hover::after {
+			content: attr(data-about);
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 100%;
+			z-index: 5;
+			padding: 0 12px 13px 46px;
+			background: #000;
+			color: #fff;
+			font-size: 11pt;
+			line-height: 1.35;
+			pointer-events: none;
 		}
 	}
 	summary:focus-visible {

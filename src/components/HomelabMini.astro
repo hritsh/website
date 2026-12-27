@@ -7,9 +7,15 @@ import { sprite } from "../data/sprites";
 const find = (id: string) => devices.find((device) => device.id === id)!;
 const pro = find("pro");
 const rest = ["air", "cloud", "watch", "flip", "5c"].map(find);
-// The 13 mini isn't on the homelab map, but I carry it with the flip.
-const names = rest.flatMap(({ name }) => (name === "z flip 6" ? [name, "iphone 13 mini"] : [name]));
-const pile = ["cloud", "macbook-air", "pebble-time-2", "z-flip-6", "iphone-13-mini", "iphone-5c"];
+// Back to front: what it is, where it sits in the pile, and how big its pixels are. The 13 mini isn't on the homelab map, but I carry it with the flip.
+const pile: [string, string, number, number, number][] = [
+	["cloud", "oracle and racknerd", 0, 0, 1.5],
+	["macbook-air", "macbook air", 50, 12, 1.5],
+	["iphone-13-mini", "iphone 13 mini", 156, 26, 1.5],
+	["iphone-5c", "iphone 5c", 184, 26, 1.5],
+	["z-flip-6", "z flip 6", 136, 47, 1.5],
+	["pebble-time-2", "pebble time 2", 212, 6, 1.5],
+];
 const apps = [...new Set(rest.flatMap((device) => device.apps))];
 ---
 
@@ -18,14 +24,19 @@ const apps = [...new Set(rest.flatMap((device) => device.apps))];
 		<span class="block">
 			<img class="pro" {...sprite(pro.sprite)} />
 			<b>{pro.name}</b>
-			<small>{pro.about}</small>
-			<i>{pro.apps.map((id) => <AppIcon id={id} size={18} />)}</i>
+			<i>{pro.apps.map((id) => <AppIcon id={id} size={20} />)}</i>
 		</span>
 		<span class="block">
-			<span class="pile">{pile.map((file) => <img class={file} {...sprite(file)} />)}</span>
+			<span class="pile">
+				{
+					pile.map(([file, name, x, y, k]) => {
+						const { width, height, src, alt } = sprite(file);
+						return <img src={src} alt={alt} data-tip={name} width={(width / 2) * k} height={(height / 2) * k} style={`left:${x}px;top:${y}px`} />;
+					})
+				}
+			</span>
 			<b>everything else</b>
-			<small>{names.join(", ")}</small>
-			<i>{apps.map((id) => <AppIcon id={id} size={18} />)}</i>
+			<i>{apps.map((id) => <AppIcon id={id} size={20} />)}</i>
 		</span>
 	</a>
 </Window>
@@ -39,53 +50,40 @@ const apps = [...new Set(rest.flatMap((device) => device.apps))];
 	.block {
 		display: grid;
 		justify-items: center;
-		gap: 4px;
-		padding: 12px 10px;
-		text-align: center;
+		gap: 8px;
+		padding: 14px 12px;
 	}
 	.block + .block {
 		border-top: 2px solid #000;
-	}
-	.block:hover {
-		background: #ffff55;
 	}
 	.racks:focus-visible {
 		outline: 2px dotted #000;
 		outline-offset: -4px;
 	}
-	img:not(:global(.app-icon)) {
+	.pro {
+		width: 156px;
+		height: 104px;
 		image-rendering: pixelated;
 	}
-	.pro {
-		width: 117px;
-		height: 78px;
-	}
-	/* The big ones at the back, the pocket ones in front of them. */
 	.pile {
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		margin-bottom: 2px;
+		position: relative;
+		width: 257px;
+		height: 91px;
 	}
 	.pile img {
-		position: relative;
-		width: calc(var(--w) * 1px);
-		height: calc(var(--h) * 1px);
+		position: absolute;
+		image-rendering: pixelated;
 	}
-	:is(b, small) {
-		font: 12pt/1.15 var(--font-main);
+	.pile img:hover {
+		translate: 0 -4px;
 	}
-	small {
-		color: #555;
-	}
-	.block:hover small {
-		color: inherit;
+	b {
+		font: 12pt/1 var(--font-main);
 	}
 	i {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 4px;
-		margin-top: 5px;
+		gap: 5px;
 	}
 </style>

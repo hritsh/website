@@ -288,3 +288,18 @@ main #links-main {
         --columns: 1;
     }
 }
+
+/* Icon names, placed by tips.js */
+.tip-label {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    padding: 4px 7px 5px;
+    border: 2px solid #000;
+    background: #ffff55;
+    color: #000;
+    font: 12pt/1 var(--font-main);
+    white-space: nowrap;
+    pointer-events: none;
+}

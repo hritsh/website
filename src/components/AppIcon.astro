@@ -6,4 +6,4 @@ const { id, size = 18, named = false } = Astro.props as { id: App; size?: number
 const { label, src } = app(id);
 ---
 
-<img class="app-icon" src={await inline(src, 56)} width={size} height={size} alt={named ? "" : label} title={named ? undefined : label} draggable="false" />
+<img class="app-icon" src={await inline(src, 56)} width={size} height={size} alt={named ? "" : label} data-tip={named ? undefined : label} draggable="false" />

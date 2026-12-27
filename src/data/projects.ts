@@ -247,34 +247,6 @@ export const projectsData: Project[] = [
 		],
 	},
 	{
-		slug: "clanker-fm",
-		name: "clanker-fm",
-		types: ["ai", "web"],
-		year: 2025,
-		icon: "/projects/clanker_fm.png",
-		featured: true,
-		blurb: "roasts your music taste",
-		body: [
-			"clanker-fm is a website where an ai judges your music taste. you log in with spotify, it goes through your listening history, asks you 6 questions about it and gives you a score out of 10. there's also a page with your stats, and one that finds people with similar taste.",
-			"spotify wrapped got boring and it's only once a year. pudding.cool made a great one of these, but it had fixed rules and i wanted to see what a real model would say.",
-		],
-		sections: [
-			{
-				title: "how it works",
-				body: [
-					"the first version called the ai for every question, so it was slow and kept sending the same data. now it's 2 calls: one for your recent tracks, and one that writes the questions, every possible reaction and the verdict at once. the questions feel instant and it uses about 40% fewer tokens.",
-				],
-			},
-			{ title: "right now", body: ["spotify won't let small apps go public anymore, so i'm adding last.fm."] },
-		],
-		stack: "next.js, supabase, openai, gemini",
-		repo: gh("clanker-fm"),
-		links: [{ label: "live", url: "https://clanker-fm.hritish.com" }],
-		image: media("clanker-fm.webp"),
-		video: media("clanker-fm.mp4"),
-		alt: "clanker scanning someone's albums and complaining",
-	},
-	{
 		slug: "kindle-paint",
 		name: "kindle paint",
 		types: ["hardware", "apps"],
@@ -429,6 +401,34 @@ export const projectsData: Project[] = [
 		repo: gh("teauxdeaux"),
 		image: media("teauxdeaux.webp"),
 		alt: "the planner board with days on top and categories below",
+	},
+	{
+		slug: "clanker-fm",
+		name: "clanker-fm",
+		types: ["ai", "web"],
+		year: 2025,
+		icon: "/projects/clanker_fm.png",
+		featured: true,
+		blurb: "roasts your music taste",
+		body: [
+			"clanker-fm is a website where an ai judges your music taste. you log in with spotify, it goes through your listening history, asks you 6 questions about it and gives you a score out of 10. there's also a page with your stats, and one that finds people with similar taste.",
+			"spotify wrapped got boring and it's only once a year. pudding.cool made a great one of these, but it had fixed rules and i wanted to see what a real model would say.",
+		],
+		sections: [
+			{
+				title: "how it works",
+				body: [
+					"the first version called the ai for every question, so it was slow and kept sending the same data. now it's 2 calls: one for your recent tracks, and one that writes the questions, every possible reaction and the verdict at once. the questions feel instant and it uses about 40% fewer tokens.",
+				],
+			},
+			{ title: "right now", body: ["spotify won't let small apps go public anymore, so i'm adding last.fm."] },
+		],
+		stack: "next.js, supabase, openai, gemini",
+		repo: gh("clanker-fm"),
+		links: [{ label: "live", url: "https://clanker-fm.hritish.com" }],
+		image: media("clanker-fm.webp"),
+		video: media("clanker-fm.mp4"),
+		alt: "clanker scanning someone's albums and complaining",
 	},
 	{
 		slug: "jpeg98",

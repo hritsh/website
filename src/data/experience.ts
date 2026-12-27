@@ -30,8 +30,8 @@ export const experienceData: ExperienceItem[] = [
 		summary: "built the app 2 hospitals use to record cough and breath audio, and the aws pipeline behind it.",
 	},
 	{
-		company: "Circum Medtech",
-		role: "machine learning engineer",
+		company: "Circum Life Sciences",
+		role: "ML engineer",
 		period: "jun - nov 2025",
 		icon: "/png/circum.png",
 		summary: "contract work. trained sepsis prediction models on 200,000+ intensive care records and built the app clinicians watch vitals on.",
