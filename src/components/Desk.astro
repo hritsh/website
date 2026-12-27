@@ -15,9 +15,9 @@ const spaces: [App, string][] = [
 ];
 // Real thread names, short versions of what happened.
 const threads: { project: string; color: string; title: string; when: string; icon: App; chat: [string, string][] }[] = [
-	{ project: "website", color: "#2a4ad8", title: "Website rehaul", when: "Working", icon: "claude", chat: [["me", "can you just recreate my setup screenshot instead of it being an image"], ["did", "Ran 14 commands, edited 6 files"], ["ai", "Done. You're looking at it."]] },
-	{ project: "sandbox", color: "#c8403c", title: "Mac setup power and efficiency", when: "36m", icon: "claude", chat: [["me", "what's using my battery"], ["did", "Ran 9 commands"], ["ai", "Your menu bar. It runs 3 helpers and they use 1.35% of the CPU between them. I made it one, at 0.47%."]] },
-	{ project: "agents", color: "#6a5ae0", title: "Hermes app and Pebble workflow", when: "10h", icon: "antigravity", chat: [["me", "going through discord takes 2.6 seconds, thats too slow for a watch"], ["did", "Edited 4 files"], ["ai", "It goes straight to Hermes through a tunnel now. 0.3 seconds. Discord is the backup."]] },
+	{ project: "website", color: "#2a4ad8", title: "Website rehaul", when: "Working", icon: "claude", chat: [["me", "can you just recreate my setup screenshot instead of it being an image"], ["did", "Ran 14 commands, edited 6 files"], ["ai", "Done. It's HTML now."]] },
+	{ project: "sandbox", color: "#c8403c", title: "Mac setup power and efficiency", when: "36m", icon: "claude", chat: [["me", "what's using my battery"], ["did", "Ran 9 commands"], ["ai", "Your menu bar. It was running 3 helpers, so I made it one."]] },
+	{ project: "agents", color: "#6a5ae0", title: "Hermes app and Pebble workflow", when: "10h", icon: "antigravity", chat: [["me", "going through discord is too slow for a watch"], ["did", "Edited 4 files"], ["ai", "It goes straight to Hermes through a tunnel now."]] },
 	{ project: "raymarch", color: "#1c8a80", title: "Flat macOS window styling", when: "10h", icon: "codex", chat: [["me", "make the windows square like the rest of my mac"], ["did", "Edited 3 files, ran the build"], ["ai", "Square corners, 1px border, no shadow."]] },
 ];
 const commands: [App | "", string, string, string][] = [

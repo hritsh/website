@@ -18,12 +18,12 @@ const parts: [App, string, string][] = [
 	["raymarch", "raymarch", "my fork of a swift launcher, on cmd space. apps, files, clipboard history that can read the text in images, emojis, screenshots, window tiling, a calculator, spotify and dictation. it replaced raycast."],
 	["nvidia", "dictation", "nvidia's parakeet tdt 0.6b v3, on the neural engine through fluidaudio. f5, talk, and it types where the cursor is in under half a second. a second model, parakeet ctc 110m, fixes the 80 or so names and words it kept getting wrong."],
 	["t3code", "agents", "claude code, codex, antigravity, cursor and pi, all in t3 code. some of them run on the air."],
-	["spaces", "spaces", "each main app has its own space and shortcut. raymarch sends the app's name to instant-focus, a small daemon in my dotfiles, over a unix socket. it jumps straight there without the sliding animation."],
+	["spaces", "spaces", "each main app has its own space and shortcut. raymarch tells instant-focus, a small background app i made, which one to open. it jumps straight there without the sliding animation. borders draws a square outline round the window i'm in."],
 	["popchat", "quick questions", "popchat opens chatgpt, claude, gemini or grok in a window over whatever i'm doing. it's native, so the app's under 1mb."],
 	["spotify", "spotify", "patched with spicetify. i took out everything i don't use, so starting it takes 44% less cpu, and it's themed to match."],
 	["beeper", "beeper", "every chat app in one window. i restyled it, and added a list at the top for chats i need to get back to."],
-	["zed", "editors", "zed and lazyvim, with yazi for files. borders draws a square outline round the window i'm in."],
-	["claude", "shared skills", "one folder of skills that claude code, codex and cursor all read, so i only write things down once."],
+	["zed", "editors", "zed, and lazyvim in the terminal, with yazi for files."],
+	["claude", "shared skills", "one folder of instructions that claude code, codex and cursor all read, so i only write things down once."],
 ];
 const keys = [
 	["⌘ space", "raymarch"],

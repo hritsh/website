@@ -6,16 +6,16 @@ import Window from "./Window.astro";
 // What it's called, what it is, and what i do with it.
 type Row = [App, string, string, string];
 const air: Row[] = [
-	["hermes", "hermes", "open source ai agent", "i talk to it from my watch or discord. runs on qwen4 35b, through openrouter."],
+	["hermes", "hermes", "open source ai agent", "i talk to it from my watch or discord. more on it below."],
 	["t3code", "t3 code", "open source app for coding agents", "they keep going when my laptop's shut, and i can open them from my phone."],
 	["couchdb", "livesync", "self hosted obsidian sync", "couchdb and a plugin. a bridge keeps the notes as normal files too, so agents can read and write them."],
 	["jellyfin", "jellyfin", "self hosted netflix", "my movies and shows. the m1 transcodes at about 225fps."],
-	["photos", "photo sync", "google photos backup", "a python script. new photos every night in original quality, and it copies over the live photos that get stuck."],
-	["nvidia", "parakeet", "local speech to text", "for voice notes from the watch. tdt 0.6b v3, plus ctc 110m for names. it only loads when there's something to transcribe."],
-	["lights", "lights", "my own server for a cheap led strip", "the watch, a web remote, hotkeys and matter all use it. it reconnects the bluetooth when it drops."],
-	["alexa", "wake word", "self hosted alexa, only for the lights", "openwakeword listens on the air's mic, and whisper checks it before anything happens."],
+	["photos", "photo sync", "google photos backup", "a python script. new photos every night in original quality, and it retries the live photos that fail."],
+	["nvidia", "parakeet", "local speech to text", "for voice notes from the watch. it only loads when there's something to transcribe."],
+	["lights", "lights", "my own server for a cheap led strip", "the watch, a web remote, hotkeys and matter (the smart home one) all use it. it reconnects the bluetooth when it drops."],
+	["alexa", "wake word", "self hosted alexa, only for the lights", "openwakeword listens on the air's mic, and whisper checks what it heard before the lights change."],
 	["beeper", "beeper", "all my chats in one app", "runs here so hermes can use it."],
-	["spark", "spark", "email and calendar", "same, hermes reads it through spark's cli."],
+	["spark", "spark", "email and calendar", "same, so hermes can check my inbox."],
 	["cloudflare", "cloudflare tunnel", "a way in without opening ports", "how my watch gets to hermes."],
 	["rex", "rex", "terminal", "sessions stay open on the air, and i pick them up on the pro."],
 ];
@@ -28,7 +28,7 @@ const cloud: Row[] = [
 const small: Row[] = [
 	["bedroq", "bedroq", "hermes and t3 code on my pebble", "also my notes, claude limits, and lights."],
 	["lib5cdac", "lib5cdac", "bluetooth dac on an iphone 5c", "music from my phone comes out of its headphone jack."],
-	["cameralite", "cameralite", "camera tweak for the 5c", "looks like the normal ios 10 one. 77kb."],
+	["cameralite", "cameralite", "camera tweak for the 5c", "mirrored selfies, a screen flash and quick toggles, in 77kb."],
 	["oldsend", "oldsend", "localsend for really old iphones", "gets files on and off the 5c over wifi."],
 	["kindlepaint", "kindle paint", "macpaint on a kindle", "finger painting, on e-ink."],
 	["kindleframe", "kindle frame", "photo frame on a kindle", "dithers my photos for the screen."],
@@ -36,7 +36,7 @@ const small: Row[] = [
 const groups = [
 	{ title: "on the air", about: "an 8gb m1 macbook air that never turns off", list: air },
 	{ title: "in the cloud", about: "oracle and racknerd", list: cloud },
-	{ title: "on old phones and a watch", about: "apps i made for them", list: small },
+	{ title: "on my watch, the 5c and a kindle", about: "apps i made for them", list: small },
 ];
 ---
 

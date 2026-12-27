@@ -16,16 +16,16 @@ const things: [string, string, keyof typeof brains, string][] = [
 	["how much claude do i have left", "reads my limits for claude and codex", "none", "0.3s"],
 	["remind me to submit my homework at 11", "adds it to obsidian and sets an alarm on the watch", "none", "0.3s"],
 	["what's on my calendar tomorrow", "hermes looks it up and sends back a short answer", "qwen", "3 to 5s"],
-	["start a codex thread on bedroq", "hermes starts it in t3 code on the air", "qwen", "3 to 5s"],
+	["start a codex thread on bedroq", "hermes starts it in t3 code", "qwen", "3 to 5s"],
 ];
 const parts: [App, string, string][] = [
 	["qwen", "the model", "qwen4 35b on openrouter. if it's down it tries nemotron 3.5 lightning, then claude haiku 5.5. it can't spend more than $1 a week."],
 	["cloudflare", "getting there", "a cloudflare tunnel to a small server on the air. going through discord took 2.6 seconds, this takes 0.3. discord's still the backup."],
 	["nvidia", "rambling", "for longer notes, up to 5 minutes. parakeet tdt 0.6b v3 on the air transcribes it and it's saved to obsidian."],
-	["beeper", "my chats", "beeper has an mcp server, so hermes can search and answer every chat app i use through one login."],
-	["spark", "email and calendar", "spark has a cli. hermes uses it to check my inbox, read a thread or see what's on tomorrow."],
+	["beeper", "my chats", "beeper lets agents connect to it (mcp), so hermes can search and answer every chat app i use through one login."],
+	["spark", "email and calendar", "spark has a command line tool. hermes uses it to check my inbox, read a thread or see what's on tomorrow."],
 	["obsidian", "notes", "my vault is a normal folder on the air. reminders, voice notes and things to look up later all go in it."],
-	["t3code", "code", "it can start a thread in t3 code, and i get the answer on my wrist."],
+	["t3code", "code", "it starts coding agents in t3 code on the air, and the answer comes back to the watch."],
 	["discord", "carrying on", "every question gets its own discord thread, so i can keep going from my phone or the mac."],
 ];
 const screens = [
