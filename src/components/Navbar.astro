@@ -4,9 +4,10 @@ import { siteData } from "../data/site";
 
 export interface Props {
 	pageTitle?: string;
+	lockable?: boolean;
 }
 
-const { pageTitle } = Astro.props;
+const { pageTitle, lockable = false } = Astro.props;
 ---
 
 <header class="main-header window">
@@ -75,7 +76,16 @@ const { pageTitle } = Astro.props;
 			</li>
 		</ul>
 		<div class="navbar-right">
-			<span id="navbar-clock" class="navbar-clock"></span>
+			{
+				lockable && (
+					<button id="lock-btn" class="info-btn" aria-label="Log out">
+						<svg width="14" height="14" shape-rendering="crispEdges" aria-hidden="true">
+							<path d="M4 0h6v2H4zM2 2h2v4H2zM10 2h2v4h-2zM0 6h14v8H0zM6 8v4h2V8z" fill-rule="evenodd" />
+						</svg>
+					</button>
+				)
+			}
+			<span data-clock class="navbar-clock"></span>
 			<button
 				id="about-info-btn"
 				class="info-btn"

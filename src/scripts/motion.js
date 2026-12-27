@@ -49,5 +49,6 @@ function setupSpotlight() {
 	window.addEventListener("blur", () => spot.classList.remove("is-active"));
 }
 
-if (!reduceMotion) staggerWindows();
+// The login screen plays its own entrance into the homepage.
+if (!reduceMotion && !document.documentElement.classList.contains("locked")) staggerWindows();
 setupSpotlight();
