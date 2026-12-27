@@ -5,33 +5,38 @@ const { slug } = Astro.props as { slug: string };
 const current = projectsData.findIndex((project) => project.slug === slug);
 ---
 
-<nav class="flow" id="flow" aria-label="Projects" style={`--p:${current}`} data-current={current}>
+<nav class="flow" id="flow" aria-label="Projects" data-current={current}>
 	<a class="back" href="/projects/">&lt; projects</a>
 	<div class="covers">
 		{
-			projectsData.map(({ slug, name }, i) => {
-				const src = `/projects/covers/${slug}.webp`;
-				const near = Math.abs(i - current) <= 4;
-				return (
-					<a href={`/projects/${slug}/`} style={`--i:${i}`} aria-label={name} aria-current={i === current ? "page" : undefined} tabindex="-1" draggable="false">
-						<img src={near ? src : undefined} data-src={near ? undefined : src} width="480" height="320" alt="" draggable="false" />
-					</a>
-				);
-			})
+			projectsData.map(({ slug, name }, i) => (
+				<a href={`/projects/${slug}/`} aria-label={name} aria-current={i === current ? "page" : undefined} tabindex="-1" draggable="false">
+					<img src={`/projects/covers/${slug}.webp`} loading={Math.abs(i - current) < 4 ? "eager" : "lazy"} width="480" height="320" alt="" draggable="false" decoding="async" style="animation-timeline: --cover-at" />
+				</a>
+			))
 		}
 	</div>
 	<button class="prev" aria-label="Previous project">&lt;</button>
 	<button class="next" aria-label="Next project">&lt;</button>
 	<b>{projectsData[current].name}</b>
 </nav>
+<!-- Before first paint, so it doesn't start at the first project and jump. -->
+<script is:inline>
+	(() => {
+		const covers = document.querySelector("#flow .covers");
+		covers.scrollLeft = document.getElementById("flow").dataset.current * covers.firstElementChild.offsetWidth;
+	})();
+</script>
 
 <script>
 	import "../scripts/coverflow.js";
 </script>
 
 <style>
+	/* An ordinary scrolling strip. The browser does the swiping, snapping and tilting itself, so no script runs while it moves. */
 	.flow {
 		--cover: 270px;
+		--slot: calc(var(--cover) * 0.56);
 		position: relative;
 		width: 100%;
 		margin: 16px 0 0;
@@ -42,44 +47,58 @@ const current = projectsData.findIndex((project) => project.slug === slug);
 		overflow: hidden;
 		background: #000;
 		color: #fff;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: pan-y;
 	}
 	.covers {
-		position: relative;
-		height: calc(var(--cover) * 0.667 + 46px);
-		perspective: 620px;
-		cursor: grab;
+		display: flex;
+		padding: 0 calc(50% - var(--slot) / 2);
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
 	}
-	.covers.held {
-		cursor: grabbing;
+	.covers::-webkit-scrollbar {
+		display: none;
 	}
-	/* --p is where we are and --i is which cover this is. The middle one's flat, the rest lean towards it. */
 	.covers a {
-		--o: calc(var(--i) - var(--p));
-		--s: clamp(-1, var(--o), 1);
-		--far: max(var(--o), -1 * var(--o));
-		position: absolute;
-		left: 50%;
-		top: 0;
-		z-index: calc(100 - var(--far));
-		width: var(--cover);
-		margin-left: calc(var(--cover) / -2);
-		transform: translateX(calc(var(--s) * var(--cover) * 0.56 + var(--o) * var(--cover) * 0.2)) translateZ(calc(min(var(--far), 1) * -130px)) rotateY(calc(var(--s) * -58deg));
-		-webkit-box-reflect: below 2px linear-gradient(transparent 72%, #fff4);
-	}
-	.covers a[data-off] {
-		visibility: hidden;
+		flex: none;
+		width: var(--slot);
+		height: calc(var(--cover) * 0.667 + 12px);
+		scroll-snap-align: center;
+		view-timeline: --cover-at inline;
+		-webkit-tap-highlight-color: transparent;
 	}
 	.covers img {
 		display: block;
-		width: 100%;
+		width: var(--cover);
 		height: auto;
+		margin-left: calc((var(--slot) - var(--cover)) / 2);
 		aspect-ratio: 1.5;
 		background: #222;
-		outline: 1px solid #555;
 		pointer-events: none;
+	}
+	/* Without scroll timelines they just sit side by side. */
+	@supports not (animation-timeline: view()) {
+		.flow {
+			--slot: calc(var(--cover) + 14px);
+		}
+	}
+	/* The timeline is set inline because the css minifier folds it into the shorthand, which browsers reject. */
+	@supports (animation-timeline: view()) {
+		.covers img {
+			animation: tilt linear both;
+			animation-range: cover calc(50% - var(--slot)) cover calc(50% + var(--slot));
+		}
+	}
+	@keyframes tilt {
+		from {
+			transform: perspective(620px) translateX(calc(var(--cover) * 0.24)) rotateY(-58deg) scale(0.86);
+		}
+		50% {
+			transform: perspective(620px) translateX(0) rotateY(0) scale(1);
+		}
+		to {
+			transform: perspective(620px) translateX(calc(var(--cover) * -0.24)) rotateY(58deg) scale(0.86);
+		}
 	}
 	.flow > b {
 		display: block;
@@ -90,7 +109,7 @@ const current = projectsData.findIndex((project) => project.slug === slug);
 		position: absolute;
 		left: 0;
 		top: 0;
-		z-index: 200;
+		z-index: 2;
 		padding: 9px 12px;
 		color: #fff;
 		font: 12pt/1 var(--font-main);
@@ -99,7 +118,7 @@ const current = projectsData.findIndex((project) => project.slug === slug);
 	.flow button {
 		position: absolute;
 		top: 40px;
-		z-index: 200;
+		z-index: 2;
 		width: 44px;
 		height: calc(var(--cover) * 0.667);
 		border: 0;
@@ -126,6 +145,12 @@ const current = projectsData.findIndex((project) => project.slug === slug);
 	@media (max-width: 640px) {
 		.flow {
 			--cover: 204px;
+		}
+	}
+	/* Fingers can swipe, so the arrows would only be in the way. */
+	@media (pointer: coarse) {
+		.flow button {
+			display: none;
 		}
 	}
 </style>
