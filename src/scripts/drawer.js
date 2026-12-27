@@ -23,7 +23,7 @@ function place() {
 	const { clientWidth: w, clientHeight: h } = tray;
 	Composite.clear(engine.world);
 	const wall = (x, y, width, height) => Bodies.rectangle(x, y, width, height, { isStatic: true, restitution: 0.5 });
-	Composite.add(engine.world, [wall(w / 2, -36, w + 200, 100), wall(w / 2, h + 50, w + 200, 100), wall(-50, h / 2, 100, h + 200), wall(w + 50, h / 2, 100, h + 200)]);
+	Composite.add(engine.world, [wall(w / 2, -36, w + 200, 100), wall(w / 2, h + 50, w + 200, 100), wall(-46, h / 2, 100, h + 200), wall(w + 46, h / 2, 100, h + 200)]);
 	for (const thing of things) {
 		const { el, tilt } = thing;
 		thing.x = el.offsetLeft + el.offsetWidth / 2;

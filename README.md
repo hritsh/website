@@ -1,7 +1,12 @@
 # hritish.com
 
-this is my personal website and portfolio.
+my website. it's made to look like an old mac.
 
-i started with plain html and css for simplicity and minimalism. as the site grew and i wanted per-project pages and easier updates, i switched to astro for its ssg features and maintainability.
+```sh
+npm install
+npm run dev
+```
 
-built with [astro](https://astro.build), deployed on github pages.
+it's an [astro](https://astro.build) site hosted on cloudflare workers. projects are in `src/data/projects.ts`, gear is in `src/data/gear.ts`.
+
+some of the icons are from [pebbleos](https://github.com/coredevices/PebbleOS) (apache 2.0).

@@ -17,8 +17,6 @@ export interface Project {
 	/** Muted loop shown instead of image, which becomes its poster. */
 	video?: string;
 	alt?: string;
-	/** Boxes joined by arrows, left to right. */
-	diagram?: string[];
 	/** Shown on the homepage. */
 	featured?: boolean;
 }
@@ -36,9 +34,9 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "turns an iphone 5c into a bluetooth dac",
 		body: [
-			"i wanted to wear wired earphones to stay performative, but without being tied to my phone. the bluetooth dac i was looking at was too expensive, and i already carry a 5c around for photos. so i jailbroke it and made it the dac.",
-			"ios can send bluetooth audio but it can't receive it. so the app takes the bluetooth chip off ios, runs its own bluetooth stack on it, and gives it back when you turn it off. you pair your phone to the 5c and plug your earphones into that.",
-			"the app's a cassette deck, with cover art on the tape, an eq and shell colours. only tested on my 5c.",
+			"i wanted to wear my wired earphones to stay performative, without having to deal with the cable. a wireless dac was too expensive, and i carry a 5c around for photos anyways, so why not. i jailbroke it and turned it into one.",
+			"ios can send bluetooth audio but it can't receive it. so the app takes the bluetooth chip off ios, runs its own bluetooth stack on it, and gives it back when you turn it off.",
+			"only tested on my 5c.",
 		],
 		stack: "c, objective-c",
 		repo: gh("lib5cdac"),
@@ -61,7 +59,6 @@ export const projectsData: Project[] = [
 		repo: gh("bedroq"),
 		image: media("bedroq.webp"),
 		alt: "bedroq on a pebble: home, thinking, chat, menu and limits",
-		diagram: ["watch", "phone", "hermes", "watch"],
 	},
 	{
 		slug: "raymarch",
@@ -109,7 +106,7 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "macpaint for a jailbroken kindle",
 		body: [
-			"i jailbroke my kindle, and the only drawing app i found for it had one brush and couldn't save. so i made macpaint.",
+			"i jailbroke my kindle and the only drawing app i found for it had one brush and couldn't save, so i made a macpaint clone.",
 			"e-ink is slow, so while you're drawing it only refreshes the bit you touched, in black and white. when you lift your finger it does a proper refresh to clear the ghosting.",
 		],
 		stack: "c, fbink",
@@ -123,7 +120,7 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/icons/edgefinder.svg",
 		featured: true,
-		blurb: "tried to beat polymarket. didn't",
+		blurb: "a model that tries to beat polymarket",
 		body: [
 			"class project. we tried to beat polymarket's prices with a model. it worked on 94,294 rows of old data, then we ran it live and it didn't.",
 			"giving it the text of the question made it worse.",
@@ -179,7 +176,7 @@ export const projectsData: Project[] = [
 		blurb: "a g-shock face for my garmin",
 		body: [
 			"i missed the lcd look of my old casio, and the casio faces on the garmin store weren't customisable enough. comes in grey, red and green.",
-			"the colours look radioactive here because garmin screens are dim.",
+			"the colours look super bright here because garmin screens are dim.",
 		],
 		stack: "monkey c, figma",
 		repo: gh("garmin-gshock"),
@@ -210,9 +207,9 @@ export const projectsData: Project[] = [
 		types: ["hardware", "apps"],
 		year: 2026,
 		icon: "/icons/kindle-frame.svg",
-		blurb: "the kindle as a photo frame",
+		blurb: "a photo frame app for a jailbroken kindle",
 		body: [
-			"i wanted the kindle to do something when i wasn't drawing on it, and e-ink keeps a picture up without using power. you point it at a folder of photos and it goes through them.",
+			"for when i'm not drawing on the kindle. you point it at a folder of photos and it goes through them, and e-ink doesn't use power to keep a picture up.",
 		],
 		stack: "c, fbink",
 		image: media("kindle-frame.webp"),
@@ -256,8 +253,8 @@ export const projectsData: Project[] = [
 		icon: "/projects/popchat.png",
 		blurb: "chatgpt, claude, gemini and grok on a hotkey",
 		body: [
-			"press a key and the actual chat sites drop down, press it again and they're gone. there's also a small bar for quick questions that uses a temporary chat so it doesn't fill up your history.",
-			"no electron, no api keys, under 1mb.",
+			"opens the actual chat sites in a drop down window. there's also a small bar for quick questions that uses a temporary chat, so it doesn't fill up your history.",
+			"it's under 1mb and doesn't need api keys.",
 		],
 		stack: "swift, webkit",
 		repo: gh("popchat"),
@@ -289,7 +286,6 @@ export const projectsData: Project[] = [
 			"the instagram ones are screenshots, so a vision model reads them.",
 		],
 		stack: "python, github actions",
-		diagram: ["github + ig stories", "vision model", "one list"],
 	},
 	{
 		slug: "wiseways",
@@ -311,7 +307,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/keyz.svg",
 		blurb: "can't say much yet",
 		body: [
-			"what i'm spending most of my time on. can't say much yet.",
+			"what i'm spending most of my time on right now.",
 		],
 	},
 	{
@@ -385,7 +381,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/garmin-pulse.svg",
 		blurb: "my garmin stats in the terminal",
 		body: [
-			"steps, heart rate, stress and activities as little terminal graphs.",
+			"steps, heart rate, stress and activities as graphs.",
 		],
 		stack: "python",
 	},
@@ -410,7 +406,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/shorts-controls.svg",
 		blurb: "youtube shorts in the normal player",
 		body: [
-			"a tiny browser extension. shorts open as normal videos, so you can actually scrub through them.",
+			"a browser extension that opens shorts as normal videos, so you can scrub through them.",
 		],
 		stack: "javascript",
 		repo: gh("shorts-controls"),
@@ -468,9 +464,9 @@ export const projectsData: Project[] = [
 		types: ["web"],
 		year: 2022,
 		icon: "/projects/emojify.png",
-		blurb: "makes your text unreadable",
+		blurb: "turns text into 9 kinds of unicode",
 		body: [
-			"type something and copy it back as emoji, squares, cursive or other unicode mess.",
+			"type something and copy it back as emoji, squares, cursive and so on.",
 		],
 		stack: "angular",
 		repo: gh("emojify"),

@@ -15,7 +15,7 @@ import { sprite } from "../data/sprites";
 							<template>
 								<b>{name}</b>
 								<span data-state={state}>{status}</span>
-								<p>{note}</p>
+								{note && <p>{note}</p>}
 							</template>
 						</button>
 					))
@@ -113,7 +113,7 @@ import { sprite } from "../data/sprites";
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		padding: 7px 9px 0;
+		padding: 7px 9px 8px;
 		font: 12pt/1 var(--font-main);
 	}
 	.card :global(span::before) {
@@ -129,8 +129,8 @@ import { sprite } from "../data/sprites";
 		background: #ff0000;
 	}
 	.card :global(p) {
-		margin: 0;
-		padding: 6px 9px 8px;
+		margin: -2px 0 0;
+		padding: 0 9px 8px;
 		font: 12pt/1.25 var(--font-main);
 	}
 	.front {
@@ -171,7 +171,7 @@ import { sprite } from "../data/sprites";
 		}
 		.items {
 			gap: 12px;
-			padding: 28px 8px 16px;
+			padding: 28px 12px 16px;
 		}
 		.tray {
 			border-width: 0 6px;
