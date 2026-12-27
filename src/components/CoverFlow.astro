@@ -1,0 +1,131 @@
+---
+import { projectsData } from "../data/projects";
+
+const { slug } = Astro.props as { slug: string };
+const current = projectsData.findIndex((project) => project.slug === slug);
+---
+
+<nav class="flow" id="flow" aria-label="Projects" style={`--p:${current}`} data-current={current}>
+	<a class="back" href="/projects/">&lt; projects</a>
+	<div class="covers">
+		{
+			projectsData.map(({ slug, name }, i) => {
+				const src = `/projects/covers/${slug}.webp`;
+				const near = Math.abs(i - current) <= 4;
+				return (
+					<a href={`/projects/${slug}/`} style={`--i:${i}`} aria-label={name} aria-current={i === current ? "page" : undefined} tabindex="-1" draggable="false">
+						<img src={near ? src : undefined} data-src={near ? undefined : src} width="480" height="320" alt="" draggable="false" />
+					</a>
+				);
+			})
+		}
+	</div>
+	<button class="prev" aria-label="Previous project">&lt;</button>
+	<button class="next" aria-label="Next project">&lt;</button>
+	<b>{projectsData[current].name}</b>
+</nav>
+
+<script>
+	import "../scripts/coverflow.js";
+</script>
+
+<style>
+	.flow {
+		--cover: 270px;
+		position: relative;
+		width: 100%;
+		margin: 16px 0 0;
+		box-sizing: border-box;
+		box-shadow: var(--window-shadow);
+		padding: 40px 0 14px;
+		border: 2px solid #000;
+		overflow: hidden;
+		background: #000;
+		color: #fff;
+		user-select: none;
+		-webkit-user-select: none;
+		touch-action: pan-y;
+	}
+	.covers {
+		position: relative;
+		height: calc(var(--cover) * 0.667 + 46px);
+		perspective: 620px;
+		cursor: grab;
+	}
+	.covers.held {
+		cursor: grabbing;
+	}
+	/* --p is where we are and --i is which cover this is. The middle one's flat, the rest lean towards it. */
+	.covers a {
+		--o: calc(var(--i) - var(--p));
+		--s: clamp(-1, var(--o), 1);
+		--far: max(var(--o), -1 * var(--o));
+		position: absolute;
+		left: 50%;
+		top: 0;
+		z-index: calc(100 - var(--far));
+		width: var(--cover);
+		margin-left: calc(var(--cover) / -2);
+		transform: translateX(calc(var(--s) * var(--cover) * 0.56 + var(--o) * var(--cover) * 0.2)) translateZ(calc(min(var(--far), 1) * -130px)) rotateY(calc(var(--s) * -58deg));
+		-webkit-box-reflect: below 2px linear-gradient(transparent 72%, #fff4);
+	}
+	.covers a[data-off] {
+		visibility: hidden;
+	}
+	.covers img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1.5;
+		background: #222;
+		outline: 1px solid #555;
+		pointer-events: none;
+	}
+	.flow > b {
+		display: block;
+		font: 14pt/1.1 var(--font-main);
+		text-align: center;
+	}
+	.back {
+		position: absolute;
+		left: 0;
+		top: 0;
+		z-index: 200;
+		padding: 9px 12px;
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+		text-decoration: none;
+	}
+	.flow button {
+		position: absolute;
+		top: 40px;
+		z-index: 200;
+		width: 44px;
+		height: calc(var(--cover) * 0.667);
+		border: 0;
+		background: linear-gradient(90deg, #000 30%, transparent);
+		color: #fff;
+		font: 20pt/1 var(--font-main);
+		cursor: pointer;
+	}
+	.prev {
+		left: 0;
+	}
+	.next {
+		right: 0;
+		/* the same button, mirrored */
+		scale: -1 1;
+	}
+	.flow button:disabled {
+		opacity: 0;
+	}
+	.flow :is(button, .back):is(:hover, :focus-visible) {
+		color: #ffff55;
+		outline: none;
+	}
+	@media (max-width: 640px) {
+		.flow {
+			--cover: 204px;
+		}
+	}
+</style>

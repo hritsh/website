@@ -1,27 +1,22 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
+import CoverFlow from "../../components/CoverFlow.astro";
 import Window from "../../components/Window.astro";
 import { projectsData, type Project } from "../../data/projects";
 
 export const getStaticPaths = () =>
-	projectsData.map((project, i) => ({
-		params: { slug: project.slug },
-		props: { project, next: projectsData[(i + 1) % projectsData.length] },
-	}));
+	projectsData.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 
-const { project, next } = Astro.props as { project: Project; next: Project };
-const { name, blurb, body, sections = [], shots = [], stack, year, repo, links = [], image, video, alt, icon } = project;
+const { project } = Astro.props as { project: Project };
+const { slug, name, blurb, body, sections = [], shots = [], stack, year, repo, links = [], image, video, alt, icon } = project;
 ---
 
 <Layout title={`${name} | Hritish Mahajan`} description={blurb} image={image}>
 	<div class="master-container">
 		<Navbar />
-		<Window title={name} icon={icon} class="flush">
-			<div class="bar">
-				<a href="/projects/">&lt; projects</a>
-				<a href={`/projects/${next.slug}/`}>{next.name} &gt;</a>
-			</div>
+		<CoverFlow slug={slug} />
+		<Window title={name} icon={icon} class="flush" id="project">
 			{
 				image && (
 					<figure>
@@ -77,27 +72,28 @@ const { name, blurb, body, sections = [], shots = [], stack, year, repo, links =
 </Layout>
 
 <script>
-	// The clip loads and plays only while it's on screen.
-	const video = document.querySelector("video");
-	if (video && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		new IntersectionObserver(([entry]) => (entry.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(video);
-	} else if (video) video.controls = true;
+	// The clip loads and plays only while it's on screen. Runs again when the cover flow swaps the project.
+	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	let watcher: IntersectionObserver | undefined;
+	function clip() {
+		watcher?.disconnect();
+		const video = document.querySelector("video");
+		if (!video) return;
+		if (still) return void (video.controls = true);
+		watcher = new IntersectionObserver(([entry]) => (entry.isIntersecting ? video.play().catch(() => {}) : video.pause()));
+		watcher.observe(video);
+	}
+	clip();
+	document.addEventListener("project", clip);
 </script>
 
 <style>
-	.bar {
-		display: flex;
-		justify-content: space-between;
-		border-bottom: 2px solid #000;
-	}
-	.bar a,
 	.links a {
 		padding: 8px 12px;
 		color: #000;
 		font: 12pt/1 var(--font-main);
 		text-decoration: none;
 	}
-	.bar a:hover,
 	.links a:hover {
 		background: #000;
 		color: #fff;
