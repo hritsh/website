@@ -79,11 +79,11 @@ export const projectsData: Project[] = [
 		alt: "the cassette deck, equaliser and sources screens",
 	},
 	{
-		slug: "gta-sa-extended",
-		name: "gta sa extended",
+		slug: "gta-saif-extended",
+		name: "gta saif extended",
 		types: ["games", "open source"],
 		year: 2026,
-		icon: "/icons/gta-sa-extended.png",
+		icon: "/icons/gta-saif-extended.png",
 		featured: true,
 		blurb: "a 20 city gta san andreas mod, on a mac",
 		body: [
@@ -95,29 +95,30 @@ export const projectsData: Project[] = [
 				title: "what i had to fix",
 				body: [
 					[
-						"two old x86 instructions that saif was emulating the slow way. the mod uses them hundreds of thousands of times, so translating them properly took it from 62 to about 80 fps",
-						"a shader instruction it didn't know",
+						"x86, sse and critical-section instructions that saif was emulating the slow way. translating them natively cut fallbacks by 97% and took project eagle from 62 fps up to around 80–92 fps (peaking at 117 with vsync)",
+						"a shader instruction and metal blend factor it didn't know",
 						"a crash every time you put a waypoint on the map, because the gps used windows threads that didn't exist",
 						"a memory check that broke project2dfx, the mod that lights up the whole map at night. i sent that one back to saif",
+						"native macos gamepad support through sdl3, plus a launcher profile switcher and vsync toggle",
 					],
 				],
 			},
 			{
 				title: "how it runs",
 				body: [
-					"on my m1 pro, project eagle gets around 80 fps, and normal san andreas with all 5 supported mods stays at 120. the mod has its own saves so it can't mess up your normal ones.",
+					"on my m1 pro, project eagle averages around 80–92 fps with promotion vsync (peaking up to 117), and normal san andreas with all 5 supported mods stays locked at 120. the mod has its own saves so it can't mess up your normal ones.",
 					"you need your own copy of the game. it's still experimental, i've only tested it on my mac.",
 				],
 			},
 		],
 		stack: "c++, metal",
-		repo: gh("gta-sa-extended"),
+		repo: gh("gta-saif-extended"),
 		links: [
-			{ label: "download", url: "https://hritsh.github.io/gta-sa-extended/" },
+			{ label: "download", url: "https://hritsh.github.io/gta-saif-extended/" },
 			{ label: "saif", url: gh("saif-runtime/saif-runtime") },
 			{ label: "#34", url: "https://github.com/saif-runtime/saif-runtime/pull/34" },
 		],
-		image: media("gta-sa-extended.webp"),
+		image: media("gta-saif-extended.webp"),
 		alt: "standing outside cj's house on grove street",
 		shots: [
 			{ src: media("gta-liberty-city.webp"), alt: "liberty city" },
