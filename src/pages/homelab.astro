@@ -2,11 +2,15 @@
 import Layout from "../layouts/Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Window from "../components/Window.astro";
-import { agentNames, cables, devices } from "../data/homelab";
+import Glyph from "../components/Glyph.astro";
+import SetupWindow from "../components/SetupWindow.astro";
+import HermesWindow from "../components/HermesWindow.astro";
+import { agentNames, devices, kinds, links, networks } from "../data/homelab";
 import { sprite } from "../data/sprites";
 import GearDrawer from "../components/GearDrawer.astro";
 import snapshot from "../data/usage.json";
 
+const named = (id: string) => devices.find((device) => device.id === id)!.name;
 // home: which machine lights up when you point at an agent
 const home = (agent: string) => devices.find(({ agents }) => agents?.includes(agent))?.id;
 
@@ -24,25 +28,55 @@ const colors: Record<string, string> = {
 };
 ---
 
-<Layout title="Homelab | Hritish Mahajan" description="the old phones, macs and agents i run at home.">
+<Layout title="Homelab | Hritish Mahajan" description="my home server, my mac setup, and the old phones i still use.">
 	<div class="master-container">
 		<Navbar />
 		<Window title="Homelab" class="flush">
-			<div class="graph" id="graph" data-cables={JSON.stringify(cables)}>
+			<div class="graph" id="graph">
+				{
+					networks.map(({ name, color }) => (
+						<div class="network" data-network={name} style={`--c:${color}`}>
+							<span>{name}</span>
+						</div>
+					))
+				}
 				<svg aria-hidden="true"></svg>
 				{
-					devices.map(({ id, name, sprite: file, at, small }) => (
-						<button class="device" data-id={id} data-at={at.join()} data-small={small.join()} aria-pressed={String(id === "pro")} style={`left:${at[0] * 100}%;top:${at[1] * 100}%`}>
-							<img {...sprite(file)} />
-							<span>{name}</span>
+					links.map(({ ends, kind, label }) => (
+						<button class="wire" data-label={ends.join("-")} style={`--c:${kinds[kind].color}`} aria-label={`${ends.map(named).join(" to ")}: ${label}`}>
+							{label}
 						</button>
 					))
 				}
+				{
+					devices.map(({ id, name, sprite: file, at, small, about, status }) => (
+						<button class="device" data-id={id} data-at={at.join()} data-small={small.join()} aria-pressed="false">
+							<b>
+								{name}
+								<i>
+									{status.map((glyph) => (
+										<Glyph name={glyph} />
+									))}
+								</i>
+							</b>
+							<img {...sprite(file)} />
+							<span>{about}</span>
+						</button>
+					))
+				}
+				<ul class="legend">
+					{
+						Object.values(kinds).map(({ label, color }) => (
+							<li style={`--c:${color}`}>{label}</li>
+						))
+					}
+				</ul>
 			</div>
 			<div class="runs" id="runs" aria-live="polite">
+				<p data-for="">drag stuff around. point at a box or a cable to see what it does.</p>
 				{
 					devices.map(({ id, name, apps, agents = [] }) => (
-						<p data-for={id} hidden={id !== "pro"}>
+						<p data-for={id} hidden>
 							<b>{name}</b>
 							{agents.map((agent) => (
 								<span class="agent">{agentNames[agent]}</span>
@@ -53,8 +87,19 @@ const colors: Record<string, string> = {
 						</p>
 					))
 				}
+				{
+					links.map(({ ends, kind, about }) => (
+						<p data-for={ends.join("-")} hidden>
+							<b>{ends.map(named).join(" + ")}</b>
+							<span>{kinds[kind].label}</span>
+							<span>{about}</span>
+						</p>
+					))
+				}
 			</div>
 		</Window>
+		<SetupWindow />
+		<HermesWindow />
 		<Window title="AI usage" class="flush">
 			<div class="usage" id="usage">
 				{
@@ -109,9 +154,9 @@ const colors: Record<string, string> = {
 <style>
 	.graph {
 		position: relative;
-		height: 500px;
+		height: 800px;
 		overflow: hidden;
-		background: #fff radial-gradient(#aaa 1px, transparent 1.5px) 0 0 / 16px 16px;
+		background: #fff radial-gradient(#bbb 1px, transparent 1.5px) 0 0 / 16px 16px;
 		user-select: none;
 		-webkit-user-select: none;
 	}
@@ -120,48 +165,127 @@ const colors: Record<string, string> = {
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		stroke: #000;
+		pointer-events: none;
+	}
+	.graph :global(path) {
 		stroke-width: 2;
-		fill: none;
 		shape-rendering: crispEdges;
 	}
-	.device {
+	.network,
+	.device,
+	.wire {
 		position: absolute;
+		left: 0;
+		top: 0;
+	}
+	.network {
+		border: 2px dashed var(--c);
+		background: color-mix(in srgb, var(--c) 7%, transparent);
+		box-sizing: border-box;
+		pointer-events: none;
+	}
+	.network span {
+		position: absolute;
+		left: -2px;
+		top: -2px;
+		padding: 3px 6px 4px;
+		background: var(--c);
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+	}
+	.network[data-network="at home"] span {
+		inset: auto -2px -2px auto;
+	}
+	.device {
 		display: grid;
 		justify-items: center;
-		gap: 6px;
-		padding: 0;
-		border: 0;
-		background: none;
+		gap: 8px;
+		width: 160px;
+		padding: 0 0 8px;
+		border: 2px solid #000;
+		background: #fff;
 		color: #000;
-		translate: -50% -50%;
+		box-shadow: 3px 3px 0 #0003;
 		touch-action: pan-y;
 		cursor: grab;
-		will-change: transform;
 	}
 	.device.held {
-		z-index: 2;
 		cursor: grabbing;
+		box-shadow: 6px 6px 0 #0003;
+	}
+	.device b {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		width: 100%;
+		padding: 4px 6px 5px;
+		background: #000;
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+		box-sizing: border-box;
+		white-space: nowrap;
+	}
+	.device i {
+		display: flex;
+		gap: 4px;
 	}
 	.device img {
-		width: calc(var(--w) * var(--px, 2px));
-		height: calc(var(--h) * var(--px, 2px));
+		width: calc(var(--w) * var(--px, 1.5px));
+		height: calc(var(--h) * var(--px, 1.5px));
 		image-rendering: pixelated;
 		pointer-events: none;
 	}
 	.device span {
+		padding: 0 6px;
+		font: 12pt/1.1 var(--font-main);
+	}
+	.device[aria-pressed="true"],
+	.device:focus-visible {
+		outline: 2px solid #000;
+	}
+	.wire {
+		z-index: 1;
 		padding: 2px 5px 3px;
+		border: 2px solid var(--c);
 		background: #fff;
+		color: #000;
 		font: 12pt/1 var(--font-main);
 		white-space: nowrap;
 	}
-	.device[aria-pressed="true"] span {
-		background: #000;
+	.wire:is(:hover, :focus-visible),
+	.graph.picked .wire.on {
+		background: var(--c);
 		color: #fff;
+		outline: none;
 	}
-	.device:focus-visible {
-		outline: 2px dotted #000;
-		outline-offset: 3px;
+	.graph.picked :global(g:not(.on)) {
+		opacity: 0.25;
+	}
+	.legend {
+		position: absolute;
+		left: 40.5%;
+		bottom: 14px;
+		display: grid;
+		grid-template-columns: auto auto;
+		gap: 6px 14px;
+		margin: 0;
+		padding: 8px 10px;
+		border: 2px solid #000;
+		background: #fff;
+		list-style: none;
+	}
+	.legend li {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font: 12pt/1 var(--font-main);
+	}
+	.legend li::before {
+		content: "";
+		width: 18px;
+		height: 4px;
+		background: var(--c);
 	}
 	.runs {
 		border-top: 2px solid #000;
@@ -244,8 +368,24 @@ const colors: Record<string, string> = {
 	}
 	@media (max-width: 640px) {
 		.graph {
-			--px: 1.6667px;
-			height: 640px;
+			--px: 1px;
+			height: 1090px;
+		}
+		.device {
+			width: 138px;
+			gap: 6px;
+		}
+		.device b {
+			padding-inline: 5px;
+			font-size: 11pt;
+		}
+		.device i {
+			gap: 2px;
+		}
+		.legend {
+			left: 10px;
+			bottom: 20px;
+			grid-template-columns: auto;
 		}
 		/* room for the longest list, so the page doesn't jump */
 		.runs p:not([hidden]) {

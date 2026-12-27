@@ -1,0 +1,9 @@
+---
+import { glyphs } from "../data/homelab";
+
+const { name } = Astro.props as { name: keyof typeof glyphs };
+const { label, color, rows } = glyphs[name];
+const d = rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map(({ 0: run, index }) => `M${index} ${y}h${run.length}v1h-${run.length}z`)).join("");
+---
+
+<svg width="9" height="9" fill={color} shape-rendering="crispEdges" role="img"><title>{label}</title><path {d}></path></svg>

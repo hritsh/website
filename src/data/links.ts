@@ -11,7 +11,7 @@ export const primaryLinks: LinkItem[] = [
     {
         label: "Email",
         url: `mailto:${profileData.email}`,
-        icon: "/svg/email.svg",
+        icon: "/icons/email.png",
         target: "_blank"
     },
     {
@@ -29,7 +29,7 @@ export const primaryLinks: LinkItem[] = [
     {
         label: "Resume",
         url: profileData.resumePath,
-        icon: "/svg/resume.svg",
+        icon: "/icons/resume.png",
         target: "_blank"
     }
 ];

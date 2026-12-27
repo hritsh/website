@@ -146,22 +146,21 @@ function toggle(open) {
 	busy.onfinish = done;
 	jolt(open ? -4 : 6);
 }
-front.addEventListener("click", () => toggle(front.getAttribute("aria-expanded") !== "true"));
+let mine = false;
+front.addEventListener("click", () => {
+	mine = true;
+	toggle(front.getAttribute("aria-expanded") !== "true");
+});
 
 place();
 new ResizeObserver(place).observe(tray);
 
-// Starts shut, and opens itself the first time you scroll to it.
+// Starts shut, opens itself when you scroll to it and shuts once it's off screen. After you use the handle it's yours.
 if (!still) {
 	cabinet.classList.add("shut");
 	front.setAttribute("aria-expanded", "false");
 	tray.style.marginTop = `${-tray.offsetHeight}px`;
-	new IntersectionObserver(
-		([entry], observer) => {
-			if (!entry.isIntersecting) return;
-			observer.disconnect();
-			if (front.getAttribute("aria-expanded") === "false") toggle(true);
-		},
-		{ threshold: 0.9 },
-	).observe(front);
+	const isOpen = () => front.getAttribute("aria-expanded") === "true";
+	new IntersectionObserver(([entry]) => entry.isIntersecting && !mine && !isOpen() && toggle(true), { threshold: 0.9 }).observe(front);
+	new IntersectionObserver(([entry]) => !entry.isIntersecting && isOpen() && toggle(false, true), { rootMargin: "-90px 0px" }).observe(cabinet);
 }

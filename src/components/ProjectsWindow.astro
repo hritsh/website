@@ -8,10 +8,11 @@ const featured = projectsData.filter((project) => project.featured);
 <Window title="Projects" id="projects" showCloseBtn closeBtnLink="/projects/" closeBtnText={`all ${projectsData.length}`}>
 	<div class="projects-finder">
 		{
-			featured.map(({ slug, name, icon }) => (
+			featured.map(({ slug, name, icon, blurb }) => (
 				<a class="project-tile" href={`/projects/${slug}/`}>
 					<img src={icon} width="48" height="48" alt="" loading="lazy" />
 					<span>{name}</span>
+					<small>{blurb}</small>
 				</a>
 			))
 		}

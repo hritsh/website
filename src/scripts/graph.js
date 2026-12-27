@@ -1,7 +1,14 @@
-// Springy device graph. Each device is tied to a resting spot, and dragging one tugs its neighbours.
+// Device graph. Boxes stay where you drop them, cables swing after them, and data runs along the cables.
+import { kinds, links as linkData, networks as networkData } from "../data/homelab";
+
 const graph = document.getElementById("graph");
 const svg = graph.querySelector("svg");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const make = (name, attributes = {}) => {
+	const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+	for (const key in attributes) el.setAttribute(key, attributes[key]);
+	return svg.appendChild(el);
+};
 
 const nodes = [...graph.querySelectorAll(".device")].map((el) => ({
 	el,
@@ -10,124 +17,167 @@ const nodes = [...graph.querySelectorAll(".device")].map((el) => ({
 	small: el.dataset.small.split(",").map(Number),
 	x: 0,
 	y: 0,
-	vx: 0,
-	vy: 0,
 }));
-const links = JSON.parse(graph.dataset.cables).map(([a, b, wireless]) => {
-	const line = svg.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
-	if (wireless) line.setAttribute("stroke-dasharray", "2 6");
-	return { a: nodes.find((node) => node.id === a), b: nodes.find((node) => node.id === b), line };
+const find = (id) => nodes.find((node) => node.id === id);
+
+const networks = networkData.map(({ name, members }) => ({ el: graph.querySelector(`[data-network="${name}"]`), members: members.map(find) }));
+
+const links = linkData.map(({ ends, kind, flow }) => {
+	const { color } = kinds[kind];
+	const id = ends.join("-");
+	const group = make("g", { stroke: color, fill: color, "data-link": id });
+	const line = group.appendChild(make("path", { fill: "none" }));
+	if (flow === "dead") line.setAttribute("stroke-dasharray", "2 6");
+	// Packets start spread out along the cable. A negative speed runs from the second end to the first.
+	const ways = { there: [1, 1, 1], back: [-1, -1, -1], both: [1, 1, -1, -1], dead: [] }[flow];
+	const packets = still ? [] : ways.map((way, i) => ({ way, at: (i * 0.37) % 1, el: group.appendChild(make("rect", { width: 6, height: 6, "stroke-width": 0 })) }));
+	return { id, a: find(ends[0]), b: find(ends[1]), group, line, packets, label: graph.querySelector(`[data-label="${id}"]`), mid: null, speed: [0, 0] };
 });
 
-let held = null;
-let frame = 0;
-
-// Every position is an offset from home, so a resize only has to move the homes.
+// Positions are fractions of the graph, so whatever you moved survives a resize.
+let phone;
 function layout() {
+	const { clientWidth: w } = graph;
+	const now = w < 640;
+	for (const node of nodes) {
+		if (now !== phone) [node.x, node.y] = now ? node.small : node.at;
+		node.w = node.el.offsetWidth / 2;
+		node.h = node.el.offsetHeight / 2;
+	}
+	phone = now;
+	for (const link of links) link.mid = null;
+	draw(0);
+}
+
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+// Where a line from the middle of a box towards (x, y) leaves the box.
+function leave(node, x, y) {
+	const [dx, dy] = [x - node.px, y - node.py];
+	const scale = Math.min(node.w / Math.abs(dx || 1e-6), node.h / Math.abs(dy || 1e-6), 1);
+	return [node.px + dx * scale, node.py + dy * scale];
+}
+
+function draw(time) {
 	const { clientWidth: w, clientHeight: h } = graph;
 	for (const node of nodes) {
-		const [x, y] = w < 640 ? node.small : node.at;
-		node.w = node.el.offsetWidth / 2 + 6;
-		node.h = node.el.offsetHeight / 2 + 6;
-		node.hx = Math.max(node.w, Math.min(w - node.w, x * w));
-		node.hy = Math.max(node.h, Math.min(h - node.h, y * h));
-		node.el.style.left = `${node.hx}px`;
-		node.el.style.top = `${node.hy}px`;
+		node.px = clamp(node.x * w, node.w + 4, w - node.w - 4);
+		node.py = clamp(node.y * h, node.h + 4, h - node.h - 4);
+		node.el.style.transform = `translate(${Math.round(node.px - node.w)}px, ${Math.round(node.py - node.h)}px)`;
 	}
-	draw();
+	for (const { el, members } of networks) {
+		const pad = phone ? 7 : 13;
+		const left = Math.max(1, Math.min(...members.map((n) => n.px - n.w)) - pad);
+		const top = Math.max(1, Math.min(...members.map((n) => n.py - n.h)) - pad - (phone ? 15 : 9));
+		el.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+		el.style.width = `${Math.round(Math.min(w - 2, Math.max(...members.map((n) => n.px + n.w)) + pad) - left)}px`;
+		el.style.height = `${Math.round(Math.min(h - 2, Math.max(...members.map((n) => n.py + n.h)) + pad) - top)}px`;
+	}
+	let moving = false;
+	for (const link of links) {
+		const { a, b, line, label, packets, speed } = link;
+		let from = leave(a, b.px, b.py);
+		let to = leave(b, a.px, a.py);
+		const sag = clamp(34 - Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.05, 6, 34) * (Math.abs(to[0] - from[0]) > 30 ? 1 : 0);
+		let rest = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + sag];
+		// With a box in the way of two stacked ones, the cable goes round the left of it.
+		const between = nodes.filter((n) => n !== a && n !== b && Math.abs(n.px - a.px) < 60 && (n.py - a.py) * (n.py - b.py) < 0).length;
+		if (between && Math.abs(a.px - b.px) < 60) {
+			from = [a.px - a.w, a.py + 8 * between];
+			to = [b.px - b.w, b.py];
+			rest = [from[0] - 16 - 26 * between, (from[1] + to[1]) / 2];
+		}
+		link.mid ??= rest;
+		for (const i of [0, 1]) {
+			if (still) link.mid[i] = rest[i];
+			speed[i] = (speed[i] + (rest[i] - link.mid[i]) * 0.09) * 0.84;
+			link.mid[i] += speed[i];
+			moving ||= Math.abs(speed[i]) > 0.05;
+		}
+		const at = (t) => [0, 1].map((i) => (1 - t) ** 2 * from[i] + 2 * t * (1 - t) * link.mid[i] + t * t * to[i]);
+		line.setAttribute("d", `M${from.map(Math.round)}Q${link.mid.map(Math.round)} ${to.map(Math.round)}`);
+		const [x, y] = at(0.5).map(Math.round);
+		label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+		// Same speed on every cable, on a 2px grid so it moves like the rest of the pixels.
+		const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+		for (const packet of packets) {
+			packet.at = (packet.at + (packet.way * time * 0.045) / length + 1) % 1;
+			const [px, py] = at(packet.at).map((n) => Math.round(n / 2) * 2 - 3);
+			packet.el.setAttribute("x", px);
+			packet.el.setAttribute("y", py);
+		}
+	}
+	return moving;
 }
 
-function draw() {
-	for (const { el, x, y } of nodes) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-	for (const { a, b, line } of links) {
-		const [x1, y1, x2, y2] = [a.hx + a.x, a.hy + a.y - 8, b.hx + b.x, b.hy + b.y - 8].map(Math.round);
-		// slack: the further apart the ends are, the tighter the cable
-		const sag = Math.max(8, 70 - Math.hypot(x2 - x1, y2 - y1) * 0.1);
-		line.setAttribute("d", `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + sag} ${x2} ${y2}`);
-	}
+// Only runs while the graph is on screen.
+let frame = 0;
+let last = 0;
+function step(now) {
+	const time = Math.min(50, now - last);
+	last = now;
+	draw(time);
+	frame = requestAnimationFrame(step);
 }
+if (!still)
+	new IntersectionObserver(([entry]) => {
+		cancelAnimationFrame(frame);
+		last = performance.now();
+		frame = entry.isIntersecting ? requestAnimationFrame(step) : 0;
+	}).observe(graph);
 
-function step() {
-	const { clientWidth: w, clientHeight: h } = graph;
-	for (const { a, b } of links) {
-		const dx = (b.x - a.x) * 0.022;
-		const dy = (b.y - a.y) * 0.022;
-		a.vx += dx;
-		a.vy += dy;
-		b.vx -= dx;
-		b.vy -= dy;
-	}
-	let energy = 0;
-	for (const node of nodes) {
-		if (node === held) continue;
-		node.vx = (node.vx - node.x * 0.05) * 0.87;
-		node.vy = (node.vy - node.y * 0.05) * 0.87;
-		node.x += node.vx;
-		node.y += node.vy;
-		// bounce off the window edges
-		const cx = Math.max(node.w, Math.min(w - node.w, node.hx + node.x)) - node.hx;
-		const cy = Math.max(node.h, Math.min(h - node.h, node.hy + node.y)) - node.hy;
-		if (cx !== node.x) [node.x, node.vx] = [cx, -node.vx * 0.6];
-		if (cy !== node.y) [node.y, node.vy] = [cy, -node.vy * 0.6];
-		energy += Math.abs(node.vx) + Math.abs(node.vy) + (Math.abs(node.x) + Math.abs(node.y)) * 0.05;
-	}
-	draw();
-	frame = held || energy > 0.15 ? requestAnimationFrame(step) : 0;
-}
-
-const wake = () => {
-	if (!frame) frame = requestAnimationFrame(step);
-};
-
+let top = 1;
 graph.addEventListener("pointerdown", (event) => {
 	const node = nodes.find(({ el }) => el.contains(event.target));
-	if (!node) return;
+	if (!node || event.button) return;
 	node.el.setPointerCapture(event.pointerId);
 	node.el.classList.add("held");
-	held = node;
-	let { clientX: px, clientY: py } = event;
-
+	node.el.style.zIndex = String(++top);
+	const box = graph.getBoundingClientRect();
+	const [dx, dy] = [event.clientX - node.px, event.clientY - node.py];
 	const move = (e) => {
-		node.vx = e.clientX - px;
-		node.vy = e.clientY - py;
-		node.x += node.vx;
-		node.y += node.vy;
-		px = e.clientX;
-		py = e.clientY;
-		wake();
-	};
-	const drop = () => {
-		held = null;
-		node.el.classList.remove("held");
-		node.el.removeEventListener("pointermove", move);
-		if (still) for (const n of nodes) n.x = n.y = n.vx = n.vy = 0;
-		wake();
+		node.x = clamp(e.clientX - dx, node.w + 4, box.width - node.w - 4) / graph.clientWidth;
+		node.y = clamp(e.clientY - dy, node.h + 4, box.height - node.h - 4) / graph.clientHeight;
+		if (still) draw(0);
 	};
 	node.el.addEventListener("pointermove", move);
-	node.el.addEventListener("lostpointercapture", drop, { once: true });
+	node.el.addEventListener(
+		"lostpointercapture",
+		() => {
+			node.el.classList.remove("held");
+			node.el.removeEventListener("pointermove", move);
+		},
+		{ once: true },
+	);
+});
+
+// Arrow keys move the focused box.
+graph.addEventListener("keydown", (event) => {
+	const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+	const node = way && nodes.find(({ el }) => el === event.target);
+	if (!node) return;
+	event.preventDefault();
+	node.x = clamp(node.px + way[0] * 12, node.w + 4, graph.clientWidth - node.w - 4) / graph.clientWidth;
+	node.y = clamp(node.py + way[1] * 12, node.h + 4, graph.clientHeight - node.h - 4) / graph.clientHeight;
+	if (still) draw(0);
 });
 
 layout();
 document.fonts.ready.then(layout);
 new ResizeObserver(layout).observe(graph);
 
-if (!still) {
-	// Everything starts bunched up in the middle and springs apart.
-	for (const node of nodes) {
-		node.x = (graph.clientWidth / 2 - node.hx) * 0.55;
-		node.y = (graph.clientHeight / 2 - node.hy) * 0.55;
-	}
-	wake();
-}
-
-// Whatever you point at shows what it runs in the bar underneath.
+// Whatever you point at is explained in the bar underneath, and its cables stand out.
 export function select(id) {
-	for (const { el } of nodes) el.setAttribute("aria-pressed", String(el.dataset.id === id));
+	const touches = (link) => link.id === id || link.a.id === id || link.b.id === id;
+	graph.classList.add("picked");
+	for (const node of nodes) node.el.setAttribute("aria-pressed", String(node.id === id));
+	for (const link of links) for (const el of [link.group, link.label]) el.classList.toggle("on", touches(link));
 	document.querySelectorAll("#runs [data-for]").forEach((row) => (row.hidden = row.dataset.for !== id));
 }
 for (const type of ["pointerover", "pointerdown", "focusin"])
 	graph.addEventListener(type, ({ target }) => {
-		const id = target.closest?.(".device")?.dataset.id;
-		if (id && !held) select(id);
-		else if (held) select(held.id);
+		if (graph.querySelector(".held") && type === "pointerover") return;
+		const el = target.closest?.(".device, .wire");
+		if (el) select(el.dataset.id ?? el.dataset.label);
 	});
+graph.addEventListener("pointerleave", () => graph.classList.remove("picked"));

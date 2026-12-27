@@ -1,0 +1,203 @@
+---
+import Window from "./Window.astro";
+
+const themes = [
+	["matrix", "#39ff14"],
+	["cyan", "#5ae0ff"],
+	["amber", "#ffb030"],
+	["purple", "#b070ff"],
+	["red", "#ff3b30"],
+	["obsidian", "#f08090"],
+	["borland", "#0000aa"],
+];
+const parts = [
+	["the bar", "sketchybar. it has my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, unread messages, volume and battery. it's one small swift program, so it barely uses the cpu."],
+	["launcher", "my fork of raymarch, on cmd space. apps, clipboard history, emojis, screenshots, spotify search, maths."],
+	["dictation", "press a key, talk, and it types wherever the cursor is. it runs on the mac and takes under half a second."],
+	["spaces", "my main apps each have their own space and shortcut. i turned off the sliding animation, so it just jumps there. cmd tab skips finder when it has no windows open."],
+	["agents", "claude code, codex, antigravity, cursor and pi, all in t3 code. some of them run on the air so they keep going when i close the lid."],
+	["quick questions", "popchat drops chatgpt, claude, gemini or grok over whatever i'm doing."],
+	["hotkeys", "the lights, the vpn and using my ipad as a second screen are one shortcut each."],
+	["spotify", "i stripped it down so it starts with about half the cpu, and it's themed to match."],
+];
+const launchers = [
+	["/projects/media/raymarch.webp", "the launcher in matrix, picking a theme"],
+	["/setup/launcher-borland.webp", "the launcher in borland"],
+	["/setup/launcher-cyan.webp", "the launcher's settings in cyan"],
+];
+---
+
+<Window title="My mac setup" id="setup" class="flush">
+	<div class="intro">
+		<p>
+			an m1 pro macbook pro that i use all day, so i got rid of everything that made me wait. most of it's in my <a href="https://github.com/hritsh/dotfiles" target="_blank">dotfiles</a>.
+		</p>
+	</div>
+	<div class="desk" id="themes">
+		{
+			themes.map(([name], i) => (
+				<div class="strip" data-theme={name} hidden={i > 0}>
+					<img src={`/setup/bar-${name}-left.webp`} width="666" height="29" alt={`my bar in ${name}`} loading="lazy" />
+					<img src={`/setup/bar-${name}-right.webp`} width="666" height="29" alt="" loading="lazy" />
+				</div>
+			))
+		}
+		<div class="swatches" role="group" aria-label="Theme">
+			{
+				themes.map(([name, color], i) => (
+					<button data-pick={name} aria-pressed={String(i === 0)} style={`--c:${color}`}>
+						{name}
+					</button>
+				))
+			}
+		</div>
+		<div class="launchers">
+			{
+				launchers.map(([src, alt]) => (
+					<a href={src} target="_blank">
+						<img src={src} width="1007" height="644" alt={alt} loading="lazy" />
+					</a>
+				))
+			}
+		</div>
+	</div>
+	<dl>
+		{
+			parts.map(([name, text]) => (
+				<div>
+					<dt>{name}</dt>
+					<dd>{text}</dd>
+				</div>
+			))
+		}
+	</dl>
+</Window>
+
+<script>
+	const themes = document.getElementById("themes")!;
+	themes.addEventListener("click", ({ target }) => {
+		const name = (target as Element).closest<HTMLElement>("[data-pick]")?.dataset.pick;
+		if (!name) return;
+		for (const strip of themes.querySelectorAll<HTMLElement>("[data-theme]")) strip.hidden = strip.dataset.theme !== name;
+		for (const button of themes.querySelectorAll<HTMLElement>("[data-pick]")) button.setAttribute("aria-pressed", String(button.dataset.pick === name));
+	});
+</script>
+
+<style>
+	.intro {
+		padding: 14px 16px;
+	}
+	.intro p {
+		margin: 0;
+		padding: 0;
+		font-size: 12pt;
+		line-height: 1.45;
+	}
+	.desk {
+		border: solid #000;
+		border-width: 2px 0;
+		background: #000;
+	}
+	.strip:not([hidden]) {
+		display: grid;
+		gap: 4px;
+		padding: 16px 16px 4px;
+	}
+	.strip img {
+		width: 100%;
+		max-width: 666px;
+		height: auto;
+	}
+	.strip img + img {
+		justify-self: end;
+	}
+	.swatches {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 12px 16px 16px;
+	}
+	.swatches button {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		min-height: 30px;
+		padding: 0 10px;
+		border: 1px solid #444;
+		background: #000;
+		color: #ccc;
+		font: 12pt/1 var(--font-main);
+	}
+	.swatches button::before {
+		content: "";
+		width: 10px;
+		height: 10px;
+		background: var(--c);
+	}
+	.swatches button:hover,
+	.swatches button:focus-visible,
+	.swatches [aria-pressed="true"] {
+		border-color: #fff;
+		color: #fff;
+		outline: none;
+	}
+	.launchers {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 10px;
+		padding: 0 16px 18px;
+	}
+	.launchers img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		margin: 0;
+	}
+	dl div {
+		padding: 12px 16px;
+		border-top: 2px dotted #000;
+	}
+	dl div:nth-child(-n + 2) {
+		border-top: 0;
+	}
+	dl div:nth-child(odd) {
+		border-right: 2px dotted #000;
+	}
+	dt {
+		margin-bottom: 4px;
+		font: 12pt/1.2 var(--font-main);
+	}
+	dd {
+		margin: 0;
+		font-size: 11pt;
+		line-height: 1.4;
+	}
+	@media (max-width: 640px) {
+		dl {
+			grid-template-columns: 1fr;
+		}
+		dl div:nth-child(odd) {
+			border-right: 0;
+		}
+		dl div:nth-child(2) {
+			border-top: 2px dotted #000;
+		}
+		.launchers {
+			display: flex;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+		}
+		.launchers a {
+			flex: 0 0 88%;
+			scroll-snap-align: center;
+		}
+		.strip,
+		.strip:not([hidden]) {
+			padding-inline: 10px;
+		}
+	}
+</style>

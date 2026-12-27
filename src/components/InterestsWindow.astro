@@ -8,7 +8,7 @@ import { interestsData } from "../data/interests";
 		{
 			interestsData.map(({ label, icon }) => (
 				<li>
-					<img src={icon} width="25" height="25" alt="" />
+					<img src={icon} width="24" height="24" alt="" />
 					{label}
 				</li>
 			))
@@ -28,14 +28,13 @@ import { interestsData } from "../data/interests";
 		cursor: inherit;
 	}
 	.interests li {
-		display: grid;
-		justify-items: center;
-		gap: 6px;
-		padding: 10px 6px 8px;
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		padding: 4px 7px;
 		border: 1px solid #000;
 		border-width: 0 1px 1px 0;
-		font: 12pt/1 var(--font-main);
-		text-align: center;
+		font: 11pt/1 var(--font-main);
 		cursor: inherit;
 	}
 	.interests li:nth-child(4n + 1) {

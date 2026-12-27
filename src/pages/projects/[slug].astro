@@ -11,7 +11,7 @@ export const getStaticPaths = () =>
 	}));
 
 const { project, next } = Astro.props as { project: Project; next: Project };
-const { name, blurb, body, stack, year, repo, links = [], image, video, alt, icon } = project;
+const { name, blurb, body, sections = [], shots = [], stack, year, repo, links = [], image, video, alt, icon } = project;
 ---
 
 <Layout title={`${name} | Hritish Mahajan`} description={blurb} image={image}>
@@ -34,7 +34,32 @@ const { name, blurb, body, stack, year, repo, links = [], image, video, alt, ico
 				)
 			}
 			<article>
-				{body.map((paragraph) => <p>{paragraph}</p>)}
+				{[{ title: "", body }, ...sections].map(({ title, body }) => (
+					<>
+						{title && <h2>{title}</h2>}
+						{body.map((block) =>
+							Array.isArray(block) ? (
+								<ul>
+									{block.map((item) => (
+										<li>{item}</li>
+									))}
+								</ul>
+							) : (
+								<p>{block}</p>
+							),
+						)}
+					</>
+				))}
+				{shots.length > 0 && (
+					<div class="shots">
+						{shots.map(({ src, alt }) => (
+							<a href={src} target="_blank">
+								<img src={src} alt="" loading="lazy" />
+								<span>{alt}</span>
+							</a>
+						))}
+					</div>
+				)}
 				<footer>
 					<span>{[stack, year].filter(Boolean).join(", ")}</span>
 					<span class="links">
@@ -101,6 +126,63 @@ const { name, blurb, body, stack, year, repo, links = [], image, video, alt, ico
 		padding: 0;
 		font-size: 12pt;
 		line-height: 1.5;
+	}
+	h2 {
+		margin: 24px 0 8px;
+		padding: 0;
+		font: 14pt/1.1 var(--font-main);
+	}
+	ul {
+		margin: 0 0 12px;
+		padding: 0 0 0 20px;
+		list-style: none;
+	}
+	li {
+		position: relative;
+		margin: 0 0 6px;
+		font-size: 12pt;
+		line-height: 1.45;
+	}
+	li::before {
+		content: "";
+		position: absolute;
+		left: -18px;
+		top: 0.55em;
+		width: 6px;
+		height: 6px;
+		background: #000;
+	}
+	.shots {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+		margin-top: 24px;
+	}
+	.shots a {
+		color: #000;
+		text-decoration: none;
+	}
+	.shots img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1.55;
+		border: 2px solid #000;
+		box-sizing: border-box;
+		object-fit: cover;
+		object-position: top left;
+	}
+	.shots span {
+		display: block;
+		margin-top: 5px;
+		font: 12pt/1.1 var(--font-main);
+	}
+	.shots a:hover span {
+		text-decoration: underline;
+	}
+	@media (max-width: 480px) {
+		.shots {
+			grid-template-columns: 1fr;
+		}
 	}
 	footer {
 		display: flex;

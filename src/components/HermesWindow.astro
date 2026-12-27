@@ -1,0 +1,242 @@
+---
+import Window from "./Window.astro";
+import { sprite } from "../data/sprites";
+
+const hops = [
+	["pebble-time-2", "pebble", "records me"],
+	["z-flip-6", "z flip 6", "passes it on"],
+	["cloud", "cloudflare", "tunnel to my place"],
+	["macbook-air", "macbook air", "runs hermes"],
+];
+const things = [
+	["lights red", "goes straight to the led strip", "0.3s"],
+	["how much claude do i have left", "reads the numbers, no llm", "0.3s"],
+	["remind me to buy milk", "saved to obsidian and set on the watch, no llm", "instant"],
+	["what's on my calendar tomorrow", "hermes looks it up", "3 to 5s"],
+	["start a codex thread on bedroq", "opens in t3 code on the air", "3 to 5s"],
+];
+const screens = [
+	["home", "home"],
+	["thinking", "thinking"],
+	["chat", "a chat"],
+	["ramble", "ramble"],
+	["limits", "limits"],
+	["worldtime", "world time"],
+];
+---
+
+<Window title="Hermes on my watch" id="hermes" class="flush">
+	<div class="intro">
+		<p>
+			hermes is an agent that lives on the macbook air. i hold a button on my pebble and say something, and it does it. the watch app is <a href="/projects/bedroq/">bedroq</a>.
+		</p>
+	</div>
+	<ol class="hops">
+		{
+			hops.map(([file, name, job]) => (
+				<li>
+					<img {...sprite(file)} />
+					<b>{name}</b>
+					<span>{job}</span>
+				</li>
+			))
+		}
+	</ol>
+	<table>
+		<thead>
+			<tr>
+				<th>i say</th>
+				<th>what happens</th>
+				<th>takes</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				things.map(([say, does, time]) => (
+					<tr>
+						<td>{say}</td>
+						<td>{does}</td>
+						<td>{time}</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+	<div class="screens">
+		{
+			screens.map(([file, name]) => (
+				<figure>
+					<img src={`/setup/watch-${file}.png`} width="200" height="228" alt="" loading="lazy" />
+					<figcaption>{name}</figcaption>
+				</figure>
+			))
+		}
+	</div>
+	<div class="intro">
+		<p>i can also ramble for up to 5 minutes, and it gets transcribed on the air and saved to obsidian. every question also shows up as a discord thread, so i can carry on from my phone or the mac. if the tunnel's down, the watch uses discord instead.</p>
+	</div>
+</Window>
+
+<style>
+	.intro {
+		padding: 14px 16px;
+	}
+	.intro p {
+		margin: 0;
+		padding: 0;
+		font-size: 12pt;
+		line-height: 1.45;
+	}
+	.hops {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin: 0;
+		padding: 18px 8px 14px;
+		border: solid #000;
+		border-width: 2px 0;
+		background: #fff radial-gradient(#aaa 1px, transparent 1.5px) 0 0 / 16px 16px;
+		list-style: none;
+	}
+	.hops li {
+		position: relative;
+		display: grid;
+		grid-template-rows: 112px auto auto;
+		justify-items: center;
+		align-items: center;
+		gap: 5px;
+		text-align: center;
+	}
+	.hops img {
+		position: relative;
+		z-index: 1;
+		width: calc(var(--w) * var(--px, 1.5px));
+		height: calc(var(--h) * var(--px, 1.5px));
+		image-rendering: pixelated;
+	}
+	/* the cable between two hops, with something running along it */
+	.hops li + li::before,
+	.hops li + li::after {
+		content: "";
+		position: absolute;
+		top: 54px;
+		left: -50%;
+		width: 100%;
+		height: 2px;
+		background: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 8px);
+	}
+	.hops li + li::after {
+		top: 51px;
+		width: 8px;
+		height: 8px;
+		background: #ff5500;
+		animation: hop 2.4s steps(30) infinite;
+	}
+	@keyframes hop {
+		50%,
+		100% {
+			left: 50%;
+		}
+	}
+	.hops b,
+	.hops span {
+		position: relative;
+		z-index: 1;
+		padding: 2px 5px;
+		background: #fff;
+		font: 12pt/1.1 var(--font-main);
+	}
+	.hops b {
+		background: #000;
+		color: #fff;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	th,
+	td {
+		padding: 8px 16px;
+		text-align: left;
+		vertical-align: top;
+		font-size: 11pt;
+		line-height: 1.35;
+	}
+	th {
+		padding-block: 6px;
+		background: #000;
+		color: #fff;
+		font: 12pt/1 var(--font-main);
+	}
+	td:last-child,
+	td:first-child {
+		font: 12pt/1.25 var(--font-main);
+	}
+	:is(td, th):last-child {
+		text-align: right;
+		white-space: nowrap;
+	}
+	tr + tr td {
+		border-top: 2px dotted #000;
+	}
+	.screens {
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		gap: 12px;
+		padding: 16px;
+		border: solid #000;
+		border-width: 2px 0;
+		background: #c8c8c8;
+	}
+	figure {
+		margin: 0;
+	}
+	.screens img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 2px solid #000;
+		border-radius: 6px;
+		box-sizing: border-box;
+	}
+	figcaption {
+		margin-top: 6px;
+		font: 12pt/1 var(--font-main);
+		text-align: center;
+	}
+	@media (max-width: 640px) {
+		.hops {
+			--px: 1px;
+			padding-inline: 2px;
+		}
+		.hops li {
+			grid-template-rows: 64px auto 1fr;
+			align-items: start;
+		}
+		.hops img {
+			align-self: center;
+		}
+		.hops li + li::before {
+			top: 45px;
+			top: 32px;
+		}
+		.hops li + li::after {
+			top: 29px;
+		}
+		.hops b,
+		.hops span {
+			font-size: 10pt;
+		}
+		.screens {
+			grid-template-columns: repeat(3, 1fr);
+		}
+		th,
+		td {
+			padding-inline: 10px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hops li + li::after {
+			display: none;
+		}
+	}
+</style>

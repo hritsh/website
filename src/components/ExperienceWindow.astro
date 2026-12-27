@@ -5,7 +5,7 @@ import { experienceData } from "../data/experience";
 
 <Window title="Experience" id="experience" class="flush">
 	{
-		experienceData.map(({ company, role, website, period, icon, summary }) => (
+		experienceData.map(({ company, role, period, icon, summary }) => (
 			<details name="experience">
 				<summary>
 					<img src={icon} width="24" height="24" alt="" loading="lazy" />
@@ -15,12 +15,7 @@ import { experienceData } from "../data/experience";
 					<span class="when">{period}</span>
 					<i aria-hidden="true" />
 				</summary>
-				<p>
-					{summary}{" "}
-					<a href={website} target="_blank">
-						site
-					</a>
-				</p>
+				<p>{summary}</p>
 			</details>
 		))
 	}
