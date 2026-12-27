@@ -2,22 +2,22 @@
 .master-container {
     margin: auto;
     max-width: 900px;
-    width: 90vw;
+    width: 100%;
 }
 
 .page-content-container {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-    grid-gap: 20px;
+    grid-gap: 16px;
     grid-template-areas: "sidebar main";
-    margin-bottom: 20px;
+    margin: 16px 0;
 }
 
 .profile-sidebar {
     grid-area: sidebar;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 16px;
     width: 100%;
     min-width: 0;
 }
@@ -26,8 +26,13 @@ main {
     grid-area: main;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 16px;
     min-width: 0;
+}
+
+/* The gaps above do the spacing here. */
+.page-content-container :is(.window, .standard-dialog) {
+    margin-top: 0;
 }
 
 /* system.css insets every window by 16px and refuses to shrink below 320px.
@@ -93,12 +98,12 @@ main {
     margin-top: 16px;
     font-size: var(--font-size-title);
     text-align: center;
-    padding: 1em 0;
+    padding: 10px 14px;
 }
 
 .footer {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 16px;
     font-size: var(--footer-size);
 }
 
@@ -136,7 +141,7 @@ main {
     gap: 12px;
     justify-items: center;
     align-items: start;
-    padding: var(--project-padding);
+    padding: 2px 0;
 }
 
 .link-item {
@@ -203,7 +208,7 @@ main #links-main {
     .page-content-container {
         display: flex;
         flex-direction: column;
-        gap: 0;
+        gap: 16px;
     }
 
     .profile-sidebar {
@@ -270,8 +275,9 @@ main #links-main {
 }
 
 .project-tile small {
-    margin-top: 3px;
+    margin-top: 4px;
     color: #555;
+    font-size: 11pt;
 }
 
 .project-tile:is(:hover, :focus-visible) {

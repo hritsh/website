@@ -101,8 +101,7 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 		}
 	}
 	.toolbar output {
-		align-self: end;
-		padding: 0 14px 10px;
+		padding: 0 14px;
 		color: #555;
 		font: 12pt/1 var(--font-main);
 	}
@@ -141,7 +140,10 @@ const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ type
 			--columns: 1;
 		}
 		.toolbar button {
-			padding: 0 9px;
+			padding: 0 8px;
+		}
+		.toolbar output {
+			display: none;
 		}
 	}
 </style>

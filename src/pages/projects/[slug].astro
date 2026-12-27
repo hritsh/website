@@ -55,18 +55,18 @@ const { slug, name, blurb, body, sections = [], shots = [], stack, year, repo, l
 						))}
 					</div>
 				)}
-				<footer>
-					<span>{[stack, year].filter(Boolean).join(", ")}</span>
-					<span class="links">
-						{repo && <a href={repo} target="_blank">github</a>}
-						{links.map(({ label, url }) => (
-							<a href={url} target="_blank">
-								{label}
-							</a>
-						))}
-					</span>
-				</footer>
 			</article>
+			<footer>
+				<span>{[stack, year].filter(Boolean).join(", ")}</span>
+				<span class="links">
+					{repo && <a href={repo} target="_blank">github</a>}
+					{links.map(({ label, url }) => (
+						<a href={url} target="_blank">
+							{label}
+						</a>
+					))}
+				</span>
+			</footer>
 		</Window>
 	</div>
 </Layout>
@@ -189,10 +189,9 @@ const { slug, name, blurb, body, sections = [], shots = [], stack, year, repo, l
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
-		margin-top: 20px;
-		padding-top: 14px;
+		padding: 12px 16px;
 		border-top: 2px dotted #000;
-		font: 10pt var(--font-main);
+		font: 12pt var(--font-main);
 	}
 	footer span {
 		font: inherit;

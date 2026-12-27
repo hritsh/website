@@ -159,6 +159,12 @@ import Window from "./Window.astro";
 		background: #000;
 		color: #fff;
 	}
+	.tools div:first-child button {
+		border-right: 2px solid #000;
+	}
+	.tools div:last-child button {
+		border-left: 2px solid #000;
+	}
 	@media (hover: hover) {
 		.tools button:not([aria-pressed="true"]):hover {
 			text-decoration: underline;
@@ -226,7 +232,6 @@ import Window from "./Window.astro";
 		flex: 1;
 		min-height: 260px;
 		margin-left: 16px;
-		border-bottom: 2px solid #000;
 		cursor: crosshair;
 		touch-action: pan-y;
 	}
@@ -256,6 +261,8 @@ import Window from "./Window.astro";
 		top: 0;
 		width: calc(100% - 46px);
 		height: 100%;
+		box-sizing: border-box;
+		border-bottom: 2px solid #000;
 		shape-rendering: crispEdges;
 	}
 	svg :global(.dim) {

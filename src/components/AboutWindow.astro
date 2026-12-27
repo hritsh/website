@@ -12,7 +12,7 @@ function formatText(text: string): string {
 }
 ---
 
-<Window title="About" id="about">
+<Window title="About" id="about" class="flush">
 	{
 		aboutData.sections.map((section, index) => (
 			<>
@@ -26,6 +26,13 @@ function formatText(text: string): string {
 </Window>
 
 <style is:global>
+	#about p {
+		margin: 0;
+		padding: 12px 14px;
+	}
+	#about p + p {
+		padding-top: 0;
+	}
 	.emote {
 		float: right;
 	}

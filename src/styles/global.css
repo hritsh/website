@@ -21,7 +21,7 @@
     --btn-size: var(--font-size-main);
     --window-shadow: 4px 4px 0 0 #000;
     --img-border: 2px solid #000;
-    --img-shadow: 2px 2px 0 #888;
+    --img-shadow: 2px 2px 0 #000;
     --img-bg: #fff;
     --project-gap: 15px;
     --project-padding: 10px;
@@ -52,6 +52,12 @@ c * {
     text-transform: none !important;
     font-variant: normal !important;
     letter-spacing: normal !important;
+}
+
+@media (max-width: 640px) {
+    body {
+        padding: 10px 12px;
+    }
 }
 
 /* Typography */
