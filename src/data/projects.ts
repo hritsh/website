@@ -314,6 +314,8 @@ export const projectsData: Project[] = [
 		],
 		stack: "swift, webkit",
 		repo: gh("popchat"),
+		image: media("popchat.webp"),
+		alt: "popchat with a tab each for chatgpt, claude, gemini and grok",
 	},
 	{
 		slug: "dotfiles",
@@ -561,6 +563,8 @@ export const projectsData: Project[] = [
 			{ label: "#732", url: "https://github.com/crabrowser/cra/pull/732" },
 			{ label: "#1120", url: "https://github.com/crabrowser/cra/pull/1120" },
 		],
+		image: media("cra-compact-tabs.webp"),
+		alt: "cra's sidebar before and after compact tabs",
 	},
 	{
 		slug: "t3-code",
@@ -575,6 +579,8 @@ export const projectsData: Project[] = [
 		stack: "typescript",
 		repo: gh("pingdotgg/t3code"),
 		links: [{ label: "#62093", url: "https://github.com/pingdotgg/t3code/pull/62093" }],
+		image: media("t3-code.webp"),
+		alt: "chart: set to 1.5x, safari read at 2.49x before the fix and 1.43x after",
 	},
 	{
 		slug: "pyhealth",
@@ -593,6 +599,8 @@ export const projectsData: Project[] = [
 			{ label: "#1791", url: "https://github.com/sunlabuiuc/PyHealth/pull/1791" },
 			{ label: "paper", url: "https://arxiv.org/abs/2304.13017" },
 		],
+		image: media("pyhealth.webp"),
+		alt: "chart: our version scores 0.840 and 0.885, the paper's 0.872 and 0.912",
 	},
 	{
 		slug: "intern-radar",
@@ -606,6 +614,8 @@ export const projectsData: Project[] = [
 			"the same job is usually in 3 lists with slightly different names, so it matches them by the application link first and then by how similar the titles are. the instagram ones are screenshots, so a vision model reads them.",
 		],
 		stack: "python, github actions",
+		image: media("intern-radar.webp"),
+		alt: "intern radar's list of internships, with filters for role, term and degree",
 	},
 	{
 		slug: "wiseways",
@@ -618,6 +628,12 @@ export const projectsData: Project[] = [
 			"wiseways is a website for planning a day out in chicago. you add stops to a trip and it shows how much crime and how many crashes each area gets at the hour you'll be there. it was a project for my databases class.",
 		],
 		stack: "react, leaflet, flask, mysql",
+		image: media("wiseways.webp"),
+		alt: "wiseways showing crashes and crimes in lincoln park at 6pm",
+		shots: [
+			{ src: media("wiseways-map.webp"), alt: "the whole city" },
+			{ src: media("wiseways-trip.webp"), alt: "a trip with two stops" },
+		],
 	},
 	{
 		slug: "keyz",
@@ -625,8 +641,11 @@ export const projectsData: Project[] = [
 		types: ["apps"],
 		year: 2026,
 		icon: "/icons/keyz.png",
-		blurb: "can't say much yet",
-		body: ["what i'm spending most of my time on right now."],
+		blurb: "whatsapp software for dubai real estate",
+		body: [
+			"keyz is software for real estate agencies in dubai. most of their work already happens in whatsapp chats, so that's where it works too, instead of being one more app they have to open.",
+			"i'm building it with two other people and it takes up most of my time right now. it isn't public yet, so there's nothing to link to.",
+		],
 	},
 	{
 		slug: "garmin-pulse",
@@ -639,6 +658,8 @@ export const projectsData: Project[] = [
 			"garmin pulse shows the stats from my garmin watch in the terminal: steps, resting heart rate, stress, calories and recent activities, as graphs you flip through with the keyboard. it uses garmin's own api so it doesn't need my password.",
 		],
 		stack: "python",
+		image: media("garmin-pulse.webp"),
+		alt: "garmin pulse in demo mode, with made up numbers",
 	},
 	{
 		slug: "ifilesync",
@@ -652,6 +673,8 @@ export const projectsData: Project[] = [
 		],
 		stack: "swiftui",
 		repo: gh("iFileSync"),
+		image: media("ifilesync.webp"),
+		alt: "ifilesync with the phone's photos next to the mac's",
 	},
 	{
 		slug: "medical-referral-parser",
@@ -793,5 +816,7 @@ export const projectsData: Project[] = [
 		body: ["a browser extension that opens youtube shorts as normal videos, so you can scrub, change the speed and read the description. all it does is change the link. works in firefox, chrome dropped the version it was built for."],
 		stack: "javascript",
 		repo: gh("shorts-controls"),
+		image: media("shorts-controls.webp"),
+		alt: "a youtube.com/shorts/ link turning into a youtube.com/watch?v= link",
 	},
 ];
