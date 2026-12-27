@@ -614,6 +614,8 @@ export const projectsData: Project[] = [
 			"the same job is usually in 3 lists with slightly different names, so it matches them by the application link first and then by how similar the titles are. the instagram ones are screenshots, so a vision model reads them.",
 		],
 		stack: "python, github actions",
+		repo: gh("intern-radar"),
+		links: [{ label: "live", url: "https://hritsh.github.io/intern-radar/" }],
 		image: media("intern-radar.webp"),
 		alt: "intern radar's list of internships, with filters for role, term and degree",
 	},

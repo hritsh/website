@@ -32,6 +32,7 @@ import { profileData } from "../data/profile";
 				<b data-song="title"></b>
 				<span data-song="artist"></span>
 			</span>
+			<span class="hinge"></span>
 			<span class="tray"><Disc kind="cd" /></span>
 		</a>
 		<div class="intro-row">
@@ -96,7 +97,8 @@ import { profileData } from "../data/profile";
 	/* An open cd case: the booklet on the left, the disc in its tray on the right, a hinge between them. */
 	.case {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 154px;
+		/* two square halves and the hinge */
+		grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
 		margin: 14px 14px 0;
 		border: 2px solid #000;
 		background: #fff;
@@ -115,7 +117,7 @@ import { profileData } from "../data/profile";
 		display: -webkit-box;
 		overflow: hidden;
 		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
+		-webkit-line-clamp: 2;
 		overflow-wrap: anywhere;
 	}
 	.intro-window .booklet b {
@@ -134,22 +136,20 @@ import { profileData } from "../data/profile";
 		margin-right: 6px;
 		background: #00aa00;
 	}
+	.hinge {
+		border: solid #000;
+		border-width: 0 2px;
+		background: repeating-linear-gradient(#fff 0 4px, #999 4px 6px);
+	}
 	.tray {
-		position: relative;
 		display: grid;
 		place-items: center;
-		padding: 7px 0 4px 10px;
-		border-left: 2px solid #000;
+		aspect-ratio: 1;
+		min-width: 0;
 		background: #d8d8d8;
 	}
-	/* the hinge */
-	.tray::before {
-		content: "";
-		position: absolute;
-		inset: 0 auto 0 0;
-		width: 8px;
-		border-right: 2px solid #000;
-		background: repeating-linear-gradient(#fff 0 4px, #999 4px 6px);
+	.tray :global(canvas) {
+		max-width: calc(100% - 8px);
 	}
 	.case:is(:hover, :focus-visible) {
 		outline: none;
