@@ -7,6 +7,8 @@ export interface Project {
     demoUrl?: string;
     technologies?: string[];
     imageUrl?: string;
+    /** Muted loop shown instead of imageUrl, which becomes its poster. */
+    videoUrl?: string;
 }
 
 export const projectsData: Project[] = [
@@ -29,13 +31,14 @@ export const projectsData: Project[] = [
             "PostgreSQL",
             "Vercel"
         ],
-        imageUrl: "https://raw.githubusercontent.com/hritsh/clanker-fm/main/public/screenshots/scanning_3.gif"
+        imageUrl: "/projects/media/clanker-fm.webp",
+        videoUrl: "/projects/media/clanker-fm.mp4"
     },
     {
         name: "Polaris Lite",
         title: "Multi-Agent Safety AI Nurse Chatbot",
         url: "https://github.com/hritsh/polaris-lite",
-        icon: "https://github.com/hritsh/polaris-lite/raw/main/frontend/public/constellation.svg",
+        icon: "/projects/polaris_lite.svg",
         description: "A multi-agent safety AI chatbot system for healthcare that uses multiple specialized auditors to verify and correct responses before they reach users.",
         demoUrl: "https://polaris-lite.vercel.app/",
         technologies: [
@@ -48,13 +51,13 @@ export const projectsData: Project[] = [
             "Render.com(googlecloud)",
             "Vercel"
         ],
-        imageUrl: "https://raw.githubusercontent.com/hritsh/polaris-lite/main/frontend/public/screenshot.jpeg"
+        imageUrl: "/projects/media/polaris-lite.webp"
     },
     {
         name: "RCM Denial Copilot",
         title: "AI-Powered Medical Claim Denial Assistant",
         url: "https://github.com/hritsh/rcm-denial-copilot",
-        icon: "https://github.com/hritsh/rcm-denial-copilot/raw/main/frontend/public/rcm-denial-copilot.svg",
+        icon: "/projects/rcm_denial_copilot.svg",
         description: "A tool to help medical billers automate the process of analyzing and addressing medical claim denials using generative AI.",
         demoUrl: "https://rcm-denial-copilot.vercel.app/",
         technologies: [
@@ -67,7 +70,7 @@ export const projectsData: Project[] = [
             "Render.com(googlecloud)",
             "Vercel"
         ],
-        imageUrl: "https://raw.githubusercontent.com/hritsh/rcm-denial-copilot/main/frontend/public/screenshot.jpeg"
+        imageUrl: "/projects/media/rcm-denial-copilot.webp"
     },
 
     {
@@ -78,7 +81,8 @@ export const projectsData: Project[] = [
         description: "An interactive NLP-powered movie recommendation engine that uses cosine similarity and bag of words to find similar movies by the field selected.",
         demoUrl: "https://movierecengine.streamlit.app/",
         technologies: ["Python", "Streamlit", "NLTK(python)", "Pandas", "Scikit-learn", "Numpy"],
-        imageUrl: "https://raw.githubusercontent.com/hritsh/movierecengine/main/img/demo.gif"
+        imageUrl: "/projects/media/movierecengine.webp",
+        videoUrl: "/projects/media/movierecengine.mp4"
     },
     {
         name: "PyleraApp",
@@ -87,7 +91,7 @@ export const projectsData: Project[] = [
         icon: "/projects/pylera_app.png",
         description: "A Flutter mobile app that helps patients follow their Pylera dosage schedule with timely reminders and tracking. Built for Neubridge Pharmaceuticals.",
         technologies: ["Flutter", "Dart", "Material UI(google)", "i18n(globus)"],
-        imageUrl: "https://i.ibb.co/JRQbKbPv/neubridge.png"
+        imageUrl: "/projects/media/pyleraapp.webp"
     },
     {
         name: "jpeg98",
@@ -97,16 +101,17 @@ export const projectsData: Project[] = [
         description: "A Windows 98-themed image compressor that lets you add compression and artifacting to your photos right in your browser",
         demoUrl: "https://hritsh.github.io/jpeg98/",
         technologies: ["Svelte", "Vite", "TypeScript", "98.css(css)"],
-        imageUrl: "https://raw.githubusercontent.com/hritsh/jpeg98/main/screenshots/demo.gif"
+        imageUrl: "/projects/media/jpeg98.webp",
+        videoUrl: "/projects/media/jpeg98.mp4"
     },
     {
         name: "Garmin G-Shock",
         title: "G-Shock Watch Face for Garmin",
         url: "https://github.com/hritsh/garmin-gshock",
-        icon: "https://github.com/hritsh/garmin-gshock/raw/main/screenshots/watchface.png",
+        icon: "/projects/garmin_gshock.png",
         description: "Digital watch faces for the Garmin forerunner 255 that mimic the classic Casio G-Shock design.",
         technologies: ["Garmin SDK(garmin)", "Monkey C(c++)", "Figma"],
-        imageUrl: "https://i.ibb.co/Ld1KdgrS/image.png"
+        imageUrl: "/projects/media/garmin-g-shock.webp"
     },
     {
         name: "Minima",
@@ -116,17 +121,18 @@ export const projectsData: Project[] = [
         description: "A top-down RPG built in Godot, set in a post-apocalyptic world. Awarded 3rd place at the HP Gaming Garage Hackathon 2022 for its gameplay and design.",
         demoUrl: "https://hritish.itch.io/minima",
         technologies: ["Godot Engine", "GDScript(godotengine)", "Aseprite", "itch.io"],
-        imageUrl: "https://i.ibb.co/G4SSPjF6/Clean-Shot-2025-09-03-at-02-19-14.gif"
+        imageUrl: "/projects/media/minima.webp",
+        videoUrl: "/projects/media/minima.mp4"
     },
     {
         name: "nonsense",
         title: "Nonsense Linkedin Post Generator",
         url: "https://github.com/hritsh/nonsense",
-        icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/LinkedIn_icon.svg/144px-LinkedIn_icon.svg.png",
+        icon: "/svg/linkedin.svg",
         description: "stupid website that generates nonsensical linkedin posts.",
         demoUrl: "https://hritsh.github.io/nonsense/",
         technologies: ["HTML5", "CSS", "JavaScript", "Github Pages"],
-        imageUrl: "https://github.com/user-attachments/assets/088aa1f0-4409-447b-8ca9-fd228770f664"
+        imageUrl: "/projects/media/nonsense.webp"
     },
     {
         name: "DiscordAutosend",
@@ -135,7 +141,7 @@ export const projectsData: Project[] = [
         icon: "/projects/discord_autosend.png",
         description: "A Python + Selenium GUI tool that sends automated messages to Discord channels (totally not built for spam)",
         technologies: ["Python", "Selenium", "PyQt5(qt)"],
-        imageUrl: "https://user-images.githubusercontent.com/65954042/119881628-8b3f6f80-bf3e-11eb-86f5-834c16880904.png"
+        imageUrl: "/projects/media/discordautosend.webp"
     },
     {
         name: "Spotistats",
@@ -145,7 +151,7 @@ export const projectsData: Project[] = [
         description: "A React-powered dashboard that visualizes your Spotify listening habits with interactive charts, trends, and artist breakdowns.",
         demoUrl: "https://hritsh.github.io/spotistats/",
         technologies: ["React", "JavaScript", "Spotify API(spotify)", "Chart.js", "Github Pages"],
-        imageUrl: "https://user-images.githubusercontent.com/65954042/219965780-45872d3a-ab97-4af3-82ed-4477e0f01646.png"
+        imageUrl: "/projects/media/spotistats.webp"
     },
     {
         name: "Calorify",
@@ -154,7 +160,7 @@ export const projectsData: Project[] = [
         icon: "/projects/calorify.png",
         description: "A Java Spring Boot + Angular e-commerce platform where food products are organized and sold based on calorie count and nutritional data.",
         technologies: ["Java(openjdk)", "Spring Boot", "Angular", "TypeScript", "Spring Security"],
-        imageUrl: "https://github.com/hritsh/calorify-estore/raw/main/docs/calorifydomain2.png"
+        imageUrl: "/projects/media/calorify.webp"
     },
     {
         name: "Emojify",
@@ -164,7 +170,7 @@ export const projectsData: Project[] = [
         description: "A fun text transformation tool that decorates your words with emojis and Unicode characters for maximum flair.",
         demoUrl: "https://hritsh.github.io/emojify/",
         technologies: ["Angular", "TypeScript", "CSS", "Github Pages"],
-        imageUrl: "https://user-images.githubusercontent.com/65954042/172168284-11173290-fa72-484a-8cc7-a1284d030048.png"
+        imageUrl: "/projects/media/emojify.webp"
     },
     {
         name: "DiscordCR",
@@ -173,7 +179,7 @@ export const projectsData: Project[] = [
         icon: "/projects/discordcr.png",
         description: "An Express.js Discord bot hosted on Replit that sends automated class reminders to Discord servers.",
         technologies: ["Node.js", "Express.js(express)", "Discord API(discord)", "Replit"],
-        imageUrl: "https://i.ibb.co/MD4h3r3d/image.png"
+        imageUrl: "/projects/media/discordcr.webp"
     },
 ];
 

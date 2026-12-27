@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		});
 
 		// Handle "Read More" button clicks
-		document.querySelectorAll(".info-btn").forEach((btn) => {
+		document.querySelectorAll(".info-btn[data-project]").forEach((btn) => {
 			btn.addEventListener("click", (e) => {
 				e.stopPropagation();
 				const projectData = btn.getAttribute("data-project");

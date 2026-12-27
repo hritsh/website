@@ -18,11 +18,11 @@ const modalProject = Astro.props?.modalProject ?? null;
 						<Window class="project-detail-window" title={project.name} icon={project.icon} id={project.name.toLowerCase()}>
 							<div class="project-detail">
 								<div class="project-screenshot">
-									<img
-										src={project.imageUrl || `/projects/${project.name.toLowerCase()}_screenshot.png`}
-										alt={`${project.name} screenshot`}
-										onerror="this.style.display='none'"
-									/>
+									{project.videoUrl ? (
+									<video src={project.videoUrl} poster={project.imageUrl} aria-label={`${project.name} demo`} muted loop playsinline preload="none" />
+								) : (
+									<img src={project.imageUrl} alt={`${project.name} screenshot`} loading="lazy" decoding="async" />
+								)}
 								</div>
 								<div class="project-info">
 									<p>{project.description}</p>
@@ -44,6 +44,7 @@ const modalProject = Astro.props?.modalProject ?? null;
 															alt={label}
 															class="tech-badge"
 															height="20"
+															loading="lazy"
 															style="margin-right:4px;margin-bottom:4px;"
 														/>
 													);
@@ -97,6 +98,22 @@ const modalProject = Astro.props?.modalProject ?? null;
 	window.__MODAL_PROJECT__ = modalProject;
 </script>
 <script src="/src/scripts/projects.js"></script>
+<script>
+	// Demo loops download and play only while they are on screen.
+	if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const { target, isIntersecting } of entries) {
+					const video = target as HTMLVideoElement;
+					if (isIntersecting) video.play().catch(() => {});
+					else video.pause();
+				}
+			},
+			{ threshold: 0.25 },
+		);
+		document.querySelectorAll(".project-screenshot video").forEach((video) => observer.observe(video));
+	}
+</script>
 
 <style>
 	/* Import the projects CSS */

@@ -3,7 +3,7 @@ import Window from "./Window.astro";
 import { projectsData } from "../data/projects";
 import { siteData } from "../data/site";
 
-const details = [projectsData.length + " items", siteData.projectsDisk, '<a href="/projects">View All</a>'];
+const details = [projectsData.length + " items", siteData.projectsDisk, '<a href="/projects/">View All</a>'];
 ---
 
 <Window title="Projects" id="projects" showDetailsBar={true} details={details}>
@@ -13,7 +13,7 @@ const details = [projectsData.length + " items", siteData.projectsDisk, '<a href
 				<div class="project-item">
 					{/* <a href={`/projects/${project.name.toLowerCase()}`} title={project.title}> */}
 					{/* for modal links im not feeling it rn */}
-					<a href={`/projects#${project.name.toLowerCase()}`} title={project.title}>
+					<a href={`/projects/#${project.name.toLowerCase()}`} title={project.title}>
 						<img class="project-icon" src={project.icon} alt={project.name} />
 						<div class="project-filename">{project.name}</div>
 						<div class="project-description">{project.title}</div>
