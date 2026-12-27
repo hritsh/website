@@ -11,8 +11,9 @@ import { profileData } from "../data/profile";
 		<div class="intro-user">
 			<img src="/png/me_1bit.png" width="96" height="96" alt="" />
 			<div>
-				<div>master's student, uiuc</div>
-				<div class="dim">{profileData.location}</div>
+				<b>master's student, uiuc</b>
+				<span>reformed script kiddie</span>
+				<span class="dim">{profileData.location}</span>
 			</div>
 		</div>
 		<nav class="intro-links">
@@ -25,11 +26,13 @@ import { profileData } from "../data/profile";
 				))
 			}
 		</nav>
-		<a class="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
-			<Disc kind="cd" />
-			<b data-song="title">...</b>
-			<span data-song="artist"></span>
-			<small data-song="when"></small>
+		<a class="case" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
+			<span class="booklet">
+				<small data-song="when">...</small>
+				<b data-song="title"></b>
+				<span data-song="artist"></span>
+			</span>
+			<span class="tray"><Disc kind="cd" /></span>
 		</a>
 		<div class="intro-row">
 			<button class="intro-btn" type="submit">
@@ -54,68 +57,108 @@ import { profileData } from "../data/profile";
 		min-height: calc(100dvh - 40px);
 	}
 	.intro-window {
-		width: 304px;
+		width: 344px;
 		max-width: calc(100vw - 32px);
 		margin: 0;
 		box-sizing: border-box;
 	}
-	.intro-window :is(div, span, a) {
-		font-family: var(--font-main);
+	.intro-window :is(div, span, b, small, a) {
+		font: 12pt/1.15 var(--font-main);
 	}
 	.intro-window .title {
 		display: flex;
 		align-items: center;
-		gap: 8px;
 		height: 100%;
 		margin: 0 auto;
 		padding: 0 8px;
 		font-size: 16pt;
 	}
+	/* photo in the corner, sharing the window's own lines */
 	.intro-user {
-		display: flex;
+		display: grid;
+		grid-template-columns: 98px 1fr;
 		align-items: center;
-		gap: 14px;
-		padding: 12px 12px 0;
-		line-height: 1.5;
+		border-top: 1px solid #000;
 	}
 	.intro-user img {
-		border: 2px solid #000;
+		display: block;
+		border-right: 2px solid #000;
 		image-rendering: pixelated;
 	}
-	.intro-user div div {
-		line-height: 1.35;
+	.intro-user div {
+		display: grid;
+		gap: 9px;
+		padding-left: 16px;
 	}
-	.intro-user .dim {
-		margin-top: 3px;
+	.dim {
 		color: #555;
 	}
-	.intro-song {
-		display: block;
-		padding: 14px 12px 0;
-		border-top: 2px dotted #000;
+	/* An open cd case: the booklet on the left, the disc in its tray on the right, a hinge between them. */
+	.case {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 154px;
+		margin: 14px 14px 0;
+		border: 2px solid #000;
+		background: #fff;
 		color: #000;
-		text-align: center;
+		box-shadow: 3px 3px 0 #0004;
 		text-decoration: none;
 	}
-	.intro-song [data-song] {
-		display: block;
+	.booklet {
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		min-width: 0;
+		padding: 10px;
+	}
+	.booklet > * {
+		display: -webkit-box;
 		overflow: hidden;
-		font: 12pt/1.3 var(--font-main);
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow-wrap: anywhere;
 	}
-	.intro-song b {
-		margin-top: 10px;
+	.intro-window .booklet b {
+		font-size: 14pt;
 	}
-	.intro-song small {
+	.booklet small {
+		order: 1;
+		margin-top: auto;
 		color: #555;
 	}
-	.intro-song:hover b,
-	.intro-song:focus-visible b {
-		text-decoration: underline;
+	.booklet small[data-playing]::before {
+		content: "";
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 6px;
+		background: #00aa00;
+	}
+	.tray {
+		position: relative;
+		display: grid;
+		place-items: center;
+		padding: 7px 0 4px 10px;
+		border-left: 2px solid #000;
+		background: #d8d8d8;
+	}
+	/* the hinge */
+	.tray::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 8px;
+		border-right: 2px solid #000;
+		background: repeating-linear-gradient(#fff 0 4px, #999 4px 6px);
+	}
+	.case:is(:hover, :focus-visible) {
+		outline: none;
+	}
+	.case:is(:hover, :focus-visible) .booklet {
+		background: #ffff55;
 	}
 	.intro-row {
-		padding: 15px;
+		padding: 14px;
 	}
 	/* Four shadows make the outline, which leaves the corners notched. It sinks when pressed. */
 	.intro-btn {
@@ -169,26 +212,22 @@ import { profileData } from "../data/profile";
 	.intro-links {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		margin-top: 12px;
-		border-top: 2px dotted #000;
+		border: solid #000;
+		border-width: 2px 0;
 	}
 	.intro-links a {
 		display: grid;
 		justify-items: center;
 		gap: 5px;
-		padding: 10px 0 8px;
+		padding: 9px 0 8px;
 		color: #000;
-		font: 12pt/1 var(--font-main);
 		text-decoration: none;
 	}
-	.intro-links a:hover,
-	.intro-links a:focus-visible {
-		background: #000;
-		color: #fff;
-		outline: none;
+	.intro-links a + a {
+		border-left: 2px solid #000;
 	}
-	.intro-links a:hover img,
-	.intro-links a:focus-visible img {
-		filter: invert(1);
+	.intro-links a:is(:hover, :focus-visible) {
+		background: #ffff55;
+		outline: none;
 	}
 </style>

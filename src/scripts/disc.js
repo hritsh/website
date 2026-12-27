@@ -7,7 +7,7 @@ const BLACK = [0, 0, 0];
 const SHADOW = [150, 150, 150];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // Six shades of each colour with a checkered dither between them.
-const crunch = (value, x, y) => Math.max(0, Math.min(255, Math.round(value / 51 + (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) / 20) * 51));
+const crunch = (value, x, y) => Math.max(0, Math.min(255, Math.round(value / 51 + (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) / 34) * 51));
 
 /** The cover shrunk to size x size. */
 function shrink(img, size) {
