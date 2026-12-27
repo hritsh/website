@@ -1,0 +1,16 @@
+---
+import { glyphs, lines } from "../data/bar";
+
+const { id, size = 14 } = Astro.props as { id: keyof typeof lines | keyof typeof glyphs; size?: number };
+const line = id in lines ? lines[id as keyof typeof lines] : "";
+---
+
+{
+	line ? (
+		<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={line} />
+	) : (
+		<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d={glyphs[id as keyof typeof glyphs]} />
+		</svg>
+	)
+}

@@ -129,7 +129,7 @@ under.addEventListener("click", ({ target }) => {
 // The bar and spotify show what i'm really playing.
 onSong(({ title, artist, url, art, playing, when }) => {
 	const song = $(".song");
-	song.textContent = `${title.toLowerCase()} - ${artist.toLowerCase()}`;
+	song.querySelector("span").textContent = `${title.toLowerCase()} - ${artist.toLowerCase()}`;
 	song.href = url;
 	$(".name").textContent = title.toLowerCase();
 	$(".artist").textContent = artist.toLowerCase();
@@ -140,7 +140,7 @@ onSong(({ title, artist, url, art, playing, when }) => {
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
 const tick = () => {
 	$("time").textContent = clock.format(new Date()).toLowerCase().replace(/\s/, "");
-	$(".watts").textContent = `${(11 + Math.random() * 5).toFixed(2)}w`;
+	$(".watts output").textContent = `${(11 + Math.random() * 5).toFixed(2)}w`;
 };
 tick();
 setInterval(() => document.hidden || tick(), 4000);

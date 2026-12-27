@@ -2,6 +2,7 @@
 import type { App } from "../data/apps";
 import { profileData } from "../data/profile";
 import AppIcon from "./AppIcon.astro";
+import BarIcon from "./BarIcon.astro";
 
 const { themes } = Astro.props as { themes: string[][] };
 
@@ -13,6 +14,8 @@ const spaces: [App, string][] = [
 	["spark", "spark"],
 	["rex", "rex"],
 ];
+// How much is left, and how far through the week it is.
+const limits = [["claude", 91, 51], ["codex", 72, 97], ["antigravity", 62, 4]] as const;
 // Real thread names, short versions of what happened.
 const threads: { project: string; color: string; title: string; when: string; icon: App; chat: [string, string][] }[] = [
 	{ project: "website", color: "#2a4ad8", title: "Website rehaul", when: "Working", icon: "claude", chat: [["me", "can you just recreate my setup screenshot instead of it being an image"], ["did", "Ran 14 commands, edited 6 files"], ["ai", "Done. It's HTML now."]] },
@@ -43,23 +46,24 @@ const fetch = [
 			{
 				spaces.map(([id, name], i) => (
 					<button data-space-to={i + 1} aria-label={name} aria-pressed={String(i === 2)}>
-						{i + 1}
-						<AppIcon id={id} size={13} named />
+						<b>{i + 1}</b>
+						<BarIcon id={id as "cra"} size={15} />
 					</button>
 				))
 			}
 		</div>
 		<span class="front">t3 code</span>
-		<a class="song" href={`https://www.last.fm/user/${profileData.lastfmUser}`} target="_blank">nothing playing</a>
+		<a class="song" href={`https://www.last.fm/user/${profileData.lastfmUser}`} target="_blank"><BarIcon id="song" /><span>nothing playing</span></a>
 		<span class="limits">
-			<i style="--n:91%" title="claude">c 91%</i>
-			<i style="--n:72%" title="codex">x 72%</i>
-			<i style="--n:62%" title="antigravity">a 62%</i>
+			{limits.map(([id, left, tick]) => (
+				<i style={`--n:${left}%;--at:${tick}%`} title={id}><BarIcon id={id} size={12} />{left}<small>%</small></i>
+			))}
 		</span>
-		<span class="watts">13.41w</span>
-		<span class="mail">99+</span>
-		<span class="battery">80%</span>
-		<time></time>
+		<span class="watts"><BarIcon id="chip" /><output>13.41w</output></span>
+		<span class="mail"><BarIcon id="chat" />99+ <BarIcon id="mail" />3,837</span>
+		<span class="volume"><BarIcon id="volume" />31%</span>
+		<span class="battery"><BarIcon id="battery" />80%</span>
+		<span class="clock"><BarIcon id="clock" /><time></time></span>
 	</div>
 
 	<div class="screen">
@@ -218,6 +222,10 @@ const fetch = [
 		font-family: "gohu";
 		src: url("/fonts/gohu14.woff2") format("woff2");
 	}
+	@font-face {
+		font-family: "gohu small";
+		src: url("/fonts/gohu11.woff2") format("woff2");
+	}
 	.desk {
 		--bg: #000;
 		--text: #b8ffca;
@@ -307,63 +315,99 @@ const fetch = [
 	.desk .bar {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		height: 30px;
-		padding: 0 10px;
+		gap: 5px;
+		height: 32px;
+		padding: 0 8px 0 4px;
 		border-bottom: 1px solid var(--line);
 		background: #000;
 		white-space: nowrap;
 	}
+	/* the 11px cut of the same font, so a whole macbook's worth of bar fits */
+	.desk .bar :is(button, b, span, a, small, time, i, output) {
+		font: 11px/1.2 "gohu small", monospace;
+	}
+	.bar :global(svg) {
+		flex: none;
+	}
 	.spaces {
 		display: flex;
+		gap: 2px;
 	}
 	.desk .spaces button {
 		display: flex;
 		align-items: center;
-		gap: 3px;
+		gap: 4px;
 		height: 22px;
 		padding: 0 5px;
+		border-radius: 3px;
 		color: var(--muted);
 	}
-	.spaces button :global(img) {
-		filter: grayscale(1) brightness(0.8);
+	.desk .spaces button:hover {
+		color: var(--text);
 	}
 	.desk .spaces [aria-pressed="true"] {
 		background: var(--fill);
 		color: var(--accent);
 	}
-	.spaces [aria-pressed="true"] :global(img) {
-		filter: none;
+	/* [3] */
+	.spaces [aria-pressed="true"] b::before {
+		content: "[";
+	}
+	.spaces [aria-pressed="true"] b::after {
+		content: "]";
+	}
+	.front {
+		margin-left: 4px;
 	}
 	.front::before {
 		content: "> ";
 		color: var(--accent);
 	}
 	.desk .song {
+		display: flex;
 		flex: 1;
-		overflow: hidden;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		min-width: 0;
 		color: var(--song);
-		text-align: center;
 		text-decoration: none;
+	}
+	.song :global(svg) {
+		color: var(--accent);
+	}
+	.song span {
+		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.limits {
+	.bar > span:not(.front) {
 		display: flex;
-		gap: 9px;
+		align-items: center;
+		gap: 5px;
 	}
-	.limits i {
-		padding-bottom: 2px;
-		background: linear-gradient(var(--accent) 0 0) 0 100% / var(--n) 2px no-repeat, linear-gradient(var(--line) 0 0) 0 100% / 100% 2px no-repeat;
-		font: 14px/1.1 "gohu", monospace;
+	.bar .limits i {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		padding: 0 4px 4px;
+		background: linear-gradient(var(--text) 0 0) var(--at) 100% / 1px 5px no-repeat, linear-gradient(var(--accent) 0 0) 0 calc(100% - 1px) / var(--n) 2px no-repeat, linear-gradient(var(--line) 0 0) 0 calc(100% - 1px) / 100% 2px no-repeat;
+		color: var(--accent);
 	}
-	.watts {
-		min-width: 42px;
+	.desk .limits small {
+		opacity: 0.72;
 	}
-	.desk :is(.mail, .battery, time)::before {
-		content: "/ ";
+	.watts output {
+		min-width: 36px;
+	}
+	.desk .bar > :is(.mail, .volume, .battery, .clock)::before {
+		content: "/";
 		color: var(--line);
 	}
-	.desk time {
+	.bar .mail {
+		color: var(--song);
+	}
+	.bar .clock {
 		color: var(--accent);
 	}
 
@@ -786,24 +830,24 @@ const fetch = [
 		border: 1px solid #000;
 		background: var(--c);
 	}
-	@media (max-width: 900px) {
-		.limits,
-		.watts {
+	@media (max-width: 960px) {
+		.desk .bar > :is(.limits, .watts, .mail) {
 			display: none;
 		}
 	}
 	@media (max-width: 640px) {
 		.desk .bar {
-			gap: 8px;
-			padding: 0 6px;
+			gap: 6px;
+			padding: 0 6px 0 2px;
 		}
-		.desk :is(.front, .mail, .battery) {
+		.desk .bar > :is(.front, .volume, .battery) {
 			display: none;
 		}
 		.desk .spaces button {
-			padding: 0 4px;
+			gap: 2px;
+			padding: 0 3px;
 		}
-		.desk .spaces button:not([aria-pressed="true"]) :global(img) {
+		.clock :global(svg) {
 			display: none;
 		}
 		.t3 {
