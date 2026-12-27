@@ -72,7 +72,8 @@ function draw(time) {
 		const { el, members } = network;
 		const pad = phone ? 7 : 13;
 		const left = Math.max(1, Math.min(...members.map((n) => n.px - n.w)) - pad);
-		const top = Math.max(1, Math.min(...members.map((n) => n.py - n.h)) - pad - (phone ? 15 : 9));
+		// the label sits in here, with a gap under it
+		const top = Math.max(1, Math.min(...members.map((n) => n.py - n.h)) - (phone ? 32 : 37));
 		const right = Math.min(w - 2, Math.max(...members.map((n) => n.px + n.w)) + pad);
 		const bottom = Math.min(h - 2, Math.max(...members.map((n) => n.py + n.h)) + pad);
 		network.area = [left, top, right, bottom].map(Math.round);
@@ -105,7 +106,9 @@ function draw(time) {
 		const at = (t) => [0, 1].map((i) => (1 - t) ** 2 * from[i] + 2 * t * (1 - t) * link.mid[i] + t * t * to[i]);
 		for (const path of [edge, line]) path.setAttribute("d", `M${from.map(Math.round)}Q${link.mid.map(Math.round)} ${to.map(Math.round)}`);
 		const [x, y] = at(0.5).map(Math.round);
-		label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+		// Going round something, the label hangs off the side of it instead of covering it.
+		const beside = between && Math.abs(a.px - b.px) < 60 ? Math.min(x, from[0] - label.offsetWidth / 2 - 5) : x;
+		label.style.transform = `translate(${beside}px, ${y}px) translate(-50%, -50%)`;
 		// Same speed on every cable, on a 2px grid so it moves like the rest of the pixels.
 		const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
 		for (const packet of packets) {
