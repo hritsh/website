@@ -17,10 +17,10 @@ export interface Device {
 }
 
 export const devices: Device[] = [
-	{ id: "pro", name: "macbook pro", sprite: "macbook-pro", at: [0.365, 0.147], small: [0.79, 0.335], about: "what i work on", status: ["battery", "wifi", "agent"], apps: ["claude", "codex", "antigravity", "cursor", "pi", "t3code", "raymarch", "nvidia", "popchat", "bar", "zed", "cra", "obsidian", "spotify"] },
-	{ id: "air", name: "macbook air", sprite: "macbook-air", at: [0.632, 0.41], small: [0.79, 0.535], about: "home server, always on", status: ["plug", "wifi", "bluetooth", "agent"], apps: ["hermes", "t3code", "nvidia", "jellyfin", "couchdb", "obsidian", "photos", "alexa", "lights", "rex"] },
-	{ id: "watch", name: "pebble time 2", sprite: "pebble-time-2", at: [0.1, 0.5], small: [0.21, 0.092], about: "how i talk to hermes", status: ["battery", "bluetooth"], apps: ["bedroq"] },
-	{ id: "flip", name: "z flip 6", sprite: "z-flip-6", at: [0.365, 0.65], small: [0.79, 0.146], about: "my phone", status: ["battery", "wifi", "bluetooth"], apps: ["bedroq", "obsidian", "spotify", "localsend"] },
+	{ id: "pro", name: "macbook pro", sprite: "macbook-pro", at: [0.365, 0.14], small: [0.79, 0.335], about: "what i work on", status: ["battery", "wifi", "agent"], apps: ["claude", "codex", "antigravity", "cursor", "pi", "t3code", "raymarch", "nvidia", "popchat", "bar", "zed", "cra", "obsidian", "spotify"] },
+	{ id: "air", name: "macbook air", sprite: "macbook-air", at: [0.632, 0.455], small: [0.79, 0.535], about: "home server", status: ["plug", "wifi", "bluetooth", "agent"], apps: ["hermes", "t3code", "nvidia", "jellyfin", "couchdb", "obsidian", "photos", "alexa", "lights", "rex"] },
+	{ id: "watch", name: "pebble time 2", sprite: "pebble-time-2", at: [0.1, 0.51], small: [0.21, 0.092], about: "how i talk to hermes", status: ["battery", "bluetooth"], apps: ["bedroq"] },
+	{ id: "flip", name: "z flip 6", sprite: "z-flip-6", at: [0.365, 0.7], small: [0.79, 0.146], about: "my phone", status: ["battery", "wifi", "bluetooth"], apps: ["bedroq", "obsidian", "spotify", "localsend"] },
 	{ id: "5c", name: "iphone 5c", sprite: "iphone-5c", at: [0.1, 0.86], small: [0.21, 0.23], about: "music and photos", status: ["battery", "bluetooth"], apps: ["lib5cdac", "cameralite", "oldsend"] },
 	{ id: "kindle", name: "kindle voyage", sprite: "kindle-voyage", at: [0.1, 0.13], small: [0.21, 0.365], about: "drawing, photo frame", status: ["battery", "usb"], apps: ["kindlepaint", "kindleframe"] },
 	{ id: "projector", name: "projector", sprite: "projector", at: [0.9, 0.4], small: [0.79, 0.68], about: "the air's screen", status: ["plug"], apps: ["android"] },
@@ -49,11 +49,11 @@ export interface Link {
 }
 
 export const links: Link[] = [
-	{ ends: ["watch", "flip"], kind: "bluetooth", label: "my voice", flow: "both", about: "what i said goes out, the answer comes back." },
+	{ ends: ["watch", "flip"], kind: "bluetooth", label: "my voice", flow: "both", about: "bedroq sends what i said to the phone, and gets the answer back." },
 	{ ends: ["flip", "air"], kind: "internet", icon: "cloudflare", label: "questions", flow: "both", about: "a cloudflare tunnel from bedroq to hermes. about 0.3 seconds there and back." },
 	{ ends: ["flip", "5c"], kind: "bluetooth", label: "music", flow: "there", about: "spotify plays on the flip and comes out of the 5c's headphone jack, through lib5cdac." },
 	{ ends: ["pro", "air"], kind: "tailscale", label: "notes, code", flow: "both", about: "obsidian syncs through couchdb on the air, and t3 code can start agents on either mac." },
-	{ ends: ["pro", "kindle"], kind: "cable", label: "apps", flow: "there", about: "how the apps i make get onto it." },
+	{ ends: ["pro", "kindle"], kind: "cable", label: "apps", flow: "there", about: "usb, for putting kindle paint and kindle frame on it." },
 	{ ends: ["air", "cloud"], kind: "internet", label: "backups", flow: "back", about: "the servers' backups get copied to the air." },
 	{ ends: ["air", "projector"], kind: "cable", label: "movies", flow: "there", about: "jellyfin plays on the air, the projector shows it." },
 	{ ends: ["air", "leds"], kind: "bluetooth", label: "colours", flow: "there", about: "my watch, my phone, a hotkey and saying alexa all go through the air." },

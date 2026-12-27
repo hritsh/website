@@ -33,7 +33,7 @@ vec3 bluetooth(vec2 p, vec2 c) {
 vec3 leds(vec2 p, vec2 c) {
 	float far = distance(p, from[2]);
 	vec3 color = 0.62 + 0.38 * cos(6.2832 * (floor(time * 1.5 - far / 60.0) / 24.0 + vec3(0.0, 0.33, 0.67)));
-	return bayer(c) < 0.75 - far / 420.0 ? color : vec3(0.985, 0.98, 0.95);
+	return bayer(c) < 0.5 - far / 700.0 ? color : vec3(0.985, 0.98, 0.95);
 }
 vec3 internet(vec2 c) {
 	float cloud = noise(c * 0.09 + vec2(time * 0.25, 0)) * 0.65 + noise(c * 0.22 + vec2(time * 0.4, 3)) * 0.35;

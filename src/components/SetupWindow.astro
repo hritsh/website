@@ -16,10 +16,10 @@ const parts: [App, string, string][] = [
 	["bar", "the bar", "sketchybar, with my own swift helper behind it. it shows my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, unread messages, volume and battery. it used to be 3 helpers on 1.35% of the cpu. now it's one, on 0.47% and 41mb of ram."],
 	["raymarch", "raymarch", "my fork of a swift launcher, on cmd space. apps, files, clipboard history that can read the text in images, emojis, screenshots, window tiling, a calculator, spotify and dictation. it replaced raycast."],
 	["nvidia", "dictation", "nvidia's parakeet tdt 0.6b v3, on the neural engine through fluidaudio. f5, talk, and it types where the cursor is in under half a second. a second model, parakeet ctc 110m, fixes the 80 or so names and words it kept getting wrong."],
-	["t3code", "agents", "claude code, codex, antigravity, cursor and pi, all in t3 code. some of them run on the air, so they keep going when i close the lid."],
-	["spaces", "spaces", "each main app has its own space and shortcut. raymarch sends the app's name to a small daemon over a unix socket, and it jumps straight there without the sliding animation."],
-	["popchat", "quick questions", "popchat drops chatgpt, claude, gemini or grok over whatever i'm doing. it's under 1mb."],
-	["spotify", "spotify", "i stripped it down, so opening it takes 5.6 seconds of cpu time instead of 9.9. it's themed to match."],
+	["t3code", "agents", "claude code, codex, antigravity, cursor and pi, all in t3 code. some of them run on the air."],
+	["spaces", "spaces", "each main app has its own space and shortcut. raymarch sends the app's name to instant-focus, a small daemon in my dotfiles, over a unix socket. it jumps straight there without the sliding animation."],
+	["popchat", "quick questions", "popchat opens chatgpt, claude, gemini or grok in a window over whatever i'm doing. it's native, so the app's under 1mb."],
+	["spotify", "spotify", "patched with spicetify. i took out everything i don't use, so starting it takes 44% less cpu, and it's themed to match."],
 	["zed", "editors", "zed and neovim."],
 ];
 const keys = [
@@ -65,6 +65,15 @@ const launchers = [
 		<img src="/setup/desk.webp" width="2000" height="1299" alt="t3 code, with raymarch open over it and the bar on top. it's recording me" loading="lazy" />
 	</a>
 	<div class="desk" id="themes">
+		<div class="launchers">
+			{
+				launchers.map(([src, alt]) => (
+					<a href={src} target="_blank">
+						<img src={src} width="1007" height="644" alt={alt} loading="lazy" />
+					</a>
+				))
+			}
+		</div>
 		{
 			themes.map(([name], i) => (
 				<div class="strip" data-theme={name} hidden={i > 0} tabindex="0">
@@ -86,15 +95,6 @@ const launchers = [
 					<button data-pick={name} aria-pressed={String(i === 0)} style={`--c:${color}`}>
 						{name}
 					</button>
-				))
-			}
-		</div>
-		<div class="launchers">
-			{
-				launchers.map(([src, alt]) => (
-					<a href={src} target="_blank">
-						<img src={src} width="1007" height="644" alt={alt} loading="lazy" />
-					</a>
 				))
 			}
 		</div>
@@ -230,7 +230,7 @@ const launchers = [
 	.strip:not([hidden]) {
 		display: grid;
 		gap: 4px;
-		padding: 16px 16px 4px;
+		padding: 4px 16px;
 	}
 	.strip img {
 		width: 100%;
@@ -246,8 +246,6 @@ const launchers = [
 		gap: 6px;
 		margin-top: 12px;
 		padding: 10px 16px;
-		border: solid #000;
-		border-width: 2px 0;
 		background: #fff;
 	}
 	.swatches button {

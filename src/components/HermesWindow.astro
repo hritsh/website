@@ -5,7 +5,7 @@ import Window from "./Window.astro";
 import { sprite } from "../data/sprites";
 
 const hops = [
-	["pebble-time-2", "pebble", "records me"],
+	["pebble-time-2", "pebble", "listens"],
 	["z-flip-6", "z flip 6", "passes it on"],
 	["cloud", "cloudflare", "tunnel to my place"],
 	["macbook-air", "macbook air", "runs hermes"],
@@ -15,13 +15,13 @@ const things: [string, string, keyof typeof brains, string][] = [
 	["lights red", "sends the colour to the led strip", "none", "0.3s"],
 	["how much claude do i have left", "reads my limits for claude and codex", "none", "0.3s"],
 	["remind me to submit my homework at 11", "adds it to obsidian and sets an alarm on the watch", "none", "0.3s"],
-	["what's on my calendar tomorrow", "hermes checks my calendar", "qwen", "3 to 5s"],
+	["what's on my calendar tomorrow", "hermes looks it up and sends back a short answer", "qwen", "3 to 5s"],
 	["start a codex thread on bedroq", "hermes starts it in t3 code on the air", "qwen", "3 to 5s"],
 ];
 const parts: [App, string, string][] = [
 	["qwen", "the model", "qwen4 35b on openrouter. if it's down it tries nemotron 3.5 lightning, then claude haiku 5.5. it can't spend more than $1 a week."],
 	["cloudflare", "getting there", "a cloudflare tunnel to a small server on the air. going through discord took 2.6 seconds, this takes 0.3. discord's still the backup."],
-	["nvidia", "rambling", "i can talk for up to 5 minutes. parakeet v3 on the air writes it down and it's saved to obsidian. it's only in memory while it's doing that."],
+	["nvidia", "rambling", "for longer notes, up to 5 minutes. parakeet tdt 0.6b v3 on the air transcribes it and it's saved to obsidian."],
 	["discord", "carrying on", "every question gets its own discord thread, so i can keep going from my phone or the mac."],
 ];
 const screens = [
@@ -37,7 +37,7 @@ const screens = [
 <Window title="Hermes on my watch" id="hermes" class="flush">
 	<div class="intro">
 		<p>
-			hermes is an agent on the macbook air. i hold a button on my pebble and talk, and it answers on the watch. the watch app is <a href="/projects/bedroq/">bedroq</a>.
+			hermes is an agent on the macbook air. i hold a button on my pebble and talk, and it answers on the watch. simple stuff is matched by keyword and never gets to an llm. the watch app is <a href="/projects/bedroq/">bedroq</a>.
 		</p>
 	</div>
 	<ol class="hops">

@@ -1,5 +1,6 @@
-// Tokens per day for the last 90 days, by agent and by model. Leaves out what it cost.
-const DAYS = 90;
+// Tokens per day, by agent and by model. Leaves out what it cost.
+// A few more than 90, so there are still 90 when the last couple haven't been uploaded yet.
+const DAYS = 94;
 
 const AGENTS = {
 	claude: "claude code",
