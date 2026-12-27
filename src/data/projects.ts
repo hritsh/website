@@ -49,8 +49,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "turns an iphone 5c into a bluetooth dac",
 		body: [
-			"i wanted to wear my wired earphones to stay performative, without having to deal with the cable. a wireless dac was too expensive, and i carry a 5c around for photos anyways, so i jailbroke it and turned it into one.",
-			"my phone sees it as a bluetooth speaker called iphone 5c dac, and the music comes out of the 5c's headphone jack.",
+			"lib5cdac is an app for a jailbroken iphone 5c that turns the phone into a bluetooth receiver. my main phone sees it as a bluetooth speaker called iphone 5c dac, and the music comes out of the 5c's headphone jack.",
+			"i wanted to wear my wired earphones to stay performative, without having to deal with the cable. a wireless dac was too expensive, and i carry a 5c around for photos anyways, so i jailbroke it and made this.",
 		],
 		sections: [
 			{
@@ -87,7 +87,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "a 20 city gta san andreas mod, on a mac",
 		body: [
-			"saif runtime runs the windows version of gta san andreas on apple silicon macs without wine. i wanted to play project eagle on it, which is a mod that adds 20 cities, like liberty city and vice city, to the same map. it crashed, so i forked saif and fixed what was missing.",
+			"this runs gta san andreas on apple silicon macs, with project eagle, a mod that puts 20 cities, like liberty city and vice city, on the same map.",
+			"it's my fork of saif runtime, which runs the windows version of the game on a mac without wine. project eagle crashed on it, so i fixed what was missing.",
 		],
 		sections: [
 			{
@@ -132,9 +133,10 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/projects/bedroq.png",
 		featured: true,
-		blurb: "talk to my home server from a pebble",
+		blurb: "talk to my home server from a pebble watch",
 		body: [
-			"hermes is the agent on my home server, and i wanted to talk to it from my watch. you hold a button and speak, and the answer comes back as a chat. it's a fork of bucky, which already did timers, alarms, weather and music.",
+			"bedroq is an app for my pebble watch that lets me talk to hermes, the ai agent on my home server. you hold a button and speak, and the answer comes back as a chat.",
+			"it's a fork of bucky, a pebble assistant that already did timers, alarms, weather and music.",
 		],
 		sections: [
 			{
@@ -170,7 +172,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "my fork of a mac launcher, to replace raycast",
 		body: [
-			"i use a launcher all day and raycast kept missing key presses. raymarch is sylvan franklin's launcher, written in plain swift, so i forked it and keep adding whatever i miss.",
+			"raymarch is a launcher for macs, like spotlight or raycast. you press a key, type a few letters, and it opens the app or runs the command. it also does dictation, clipboard history and window tiling.",
+			"sylvan franklin made the original in plain swift. i use a launcher all day and raycast kept missing key presses, so i forked raymarch and keep adding whatever i miss.",
 		],
 		sections: [
 			{
@@ -251,8 +254,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "roasts your music taste",
 		body: [
-			"log in with spotify and it goes through your listening history, asks you 6 questions about it and gives you a score out of 10. spotify wrapped got boring and it's only once a year. pudding.cool made a great one of these, but it had fixed rules and i wanted to see what a real model would say.",
-			"there's also a page with your stats, and one that finds people with similar taste.",
+			"clanker-fm is a website where an ai judges your music taste. you log in with spotify, it goes through your listening history, asks you 6 questions about it and gives you a score out of 10. there's also a page with your stats, and one that finds people with similar taste.",
+			"spotify wrapped got boring and it's only once a year. pudding.cool made a great one of these, but it had fixed rules and i wanted to see what a real model would say.",
 		],
 		sections: [
 			{
@@ -279,7 +282,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "macpaint for a jailbroken kindle",
 		body: [
-			"i jailbroke my kindle voyage and the only drawing app i found for it had one brush and couldn't save, so i made a macpaint clone. it has shapes, a fill bucket, patterns, undo and 8 pages, and it's about 140kb.",
+			"kindle paint is a drawing app for jailbroken kindles, modelled on macpaint, the one that came with the first mac. it has shapes, a fill bucket, patterns, undo and 8 pages, and it's about 140kb.",
+			"i jailbroke my kindle voyage and the only drawing app i found for it had one brush and couldn't save, so i made my own.",
 		],
 		sections: [
 			{
@@ -304,7 +308,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "a model that tries to beat polymarket",
 		body: [
-			"class project. polymarket prices are basically odds, so we trained a model on 143,691 finished markets to spot when the odds were off.",
+			"edge finder is a model that looks for wrong odds on polymarket, a site where people bet on things like elections and sports. it was a class project.",
+			"prices on polymarket are basically odds, so we trained the model on 143,691 finished markets to spot when they were off.",
 		],
 		sections: [
 			{
@@ -328,9 +333,10 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/projects/popchat.png",
 		featured: true,
-		blurb: "chatgpt, claude, gemini and grok on a hotkey",
+		blurb: "every ai chat in one window, on a hotkey",
 		body: [
-			"a window that drops down over whatever you're doing, with the actual chat sites in tabs. each one has its own key, and it's under 1mb because it uses the browser that's already in macos. no api keys.",
+			"popchat is a mac app that puts chatgpt, claude, gemini and grok in one window, which drops down over whatever you're doing when you press a key. they're the actual sites, in tabs, and each one has its own key.",
+			"it's under 1mb because it uses the browser that's already in macos, and it doesn't need any api keys.",
 			"there's also a small bar for quick questions. it uses a temporary chat so it doesn't fill up your history, and if the answer turns into a real conversation you can move it into a tab.",
 		],
 		stack: "swift, webkit",
@@ -343,10 +349,10 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/icons/dotfiles.png",
 		featured: true,
-		blurb: "my mac setup and custom bar",
+		blurb: "how my mac looks, and its custom bar",
 		body: [
-			"the bar at the top is sketchybar. it shows my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, and the usual battery and volume.",
-			"the rest is neovim, zed, a themed spotify, square window borders and a few small swift tools.",
+			"dotfiles are the config files that decide how your computer looks and works. these are the ones for my mac: the bar, my code editors, a themed spotify, square window borders and a few small swift tools.",
+			"the bar at the top is sketchybar, which replaces the normal menu bar. it shows my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, and the usual battery and volume.",
 		],
 		sections: [
 			{ title: "themes", body: ["matrix in 6 colours, obsidian and borland. switching takes about 30ms, and it changes the bar, my launcher and the window borders together."] },
@@ -365,8 +371,11 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/icons/cameralite.png",
 		featured: true,
-		blurb: "a small camera tweak for the iphone 5c",
-		body: ["the camera tweak i was using crashed every time i flipped to the front camera, so i made a smaller one. it's 77kb and it looks like the normal ios 10 camera."],
+		blurb: "a camera tweak for a jailbroken iphone",
+		body: [
+			"cameralite is a tweak for the camera on a jailbroken iphone 5c. a tweak changes an app that's already on the phone, so this is still the normal ios 10 camera, with the settings apple left out. it installs as a .deb and it's 77kb.",
+			"the one i used before this crashed every time i flipped to the front camera, so i made a smaller one.",
+		],
 		sections: [
 			{
 				title: "what it adds",
@@ -395,7 +404,7 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "a photo frame app for a jailbroken kindle",
 		body: [
-			"for when i'm not drawing on the kindle. you point it at a folder of photos and it goes through them, and e-ink doesn't use any power to keep a picture up.",
+			"kindle frame is an app that turns a jailbroken kindle into a photo frame. you point it at a folder of photos and it goes through them. e-ink doesn't use any power to keep a picture up, so it's a good job for an old kindle.",
 			"tap the screen and you can change the brightness, contrast, how many greys it uses and the dithering while you look at the photo. there's a sketch mode too. the page buttons skip photos.",
 		],
 		stack: "c, fbink",
@@ -412,8 +421,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "a daily planner on my own machine",
 		body: [
-			"i liked teuxdeux but wanted lists, subtasks and notes in it. so the days are on top, lists are underneath, and you drag stuff between them. the days scroll forever both ways.",
-			"it's all one sqlite file on my mac. it has reminders, keyboard shortcuts for everything, and a skin that looks like a notebook.",
+			"teauxdeaux is a daily planner that runs in the browser, off my own mac. the days are on top, lists are underneath, and you drag stuff between them. the days scroll forever both ways.",
+			"it's based on teuxdeux, which i liked, but i wanted lists, subtasks and notes in it. everything's in one sqlite file. it has reminders, keyboard shortcuts for everything, and a skin that looks like a notebook.",
 		],
 		stack: "typescript, bun, sqlite",
 		repo: gh("teauxdeaux"),
@@ -429,8 +438,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "deep fries your photos",
 		body: [
-			"i wanted crunchy photos for this site and every tool was either too clean or took too many steps.",
-			"drop in an image and turn the quality down. there's a loop slider that compresses it over and over, like it got sent through 12 forums. it all happens in your browser, nothing gets uploaded.",
+			"jpeg98 is a website that ruins your photos on purpose, by compressing them until they look like they've been sent through 12 forums. drop in an image, turn the quality down, and there's a loop slider that does it over and over. it all happens in your browser, nothing gets uploaded.",
+			"i wanted crunchy photos for this site, and every tool was either too clean or took too many steps.",
 		],
 		stack: "svelte, 98.css",
 		repo: gh("jpeg98"),
@@ -446,10 +455,10 @@ export const projectsData: Project[] = [
 		year: 2025,
 		icon: "/projects/garmin_gshock.png",
 		featured: true,
-		blurb: "a g-shock face for my garmin",
+		blurb: "a g-shock face for garmin watches",
 		body: [
-			"i missed the lcd look of my old casio, and the casio faces on the garmin store weren't customisable enough. so i drew one in figma. it comes in grey, red and green.",
-			"it fits steps, heart rate, body battery, weather, a second time zone and how many days of battery are left. the colours look super bright here because garmin screens are dim.",
+			"a watch face for garmin watches that looks like an old casio g-shock. it fits steps, heart rate, body battery, weather, a second time zone and how many days of battery are left, and it comes in grey, red and green.",
+			"i missed the lcd look of my old casio, and the casio faces on the garmin store weren't customisable enough, so i drew one in figma. the colours look super bright here because garmin screens are dim.",
 		],
 		stack: "monkey c, figma",
 		repo: gh("garmin-gshock"),
@@ -464,7 +473,9 @@ export const projectsData: Project[] = [
 		icon: "/projects/minima.png",
 		featured: true,
 		blurb: "a small rpg about a dying earth",
-		body: ["a top down game where you walk around what's left of a base and talk to people. made for the hp gaming garage hackathon in 2022, and it came 3rd. you can play it in the browser."],
+		body: [
+			"minima is a small top down game where you walk around what's left of a base on a dying earth and talk to people. you can play it in the browser. i made it for the hp gaming garage hackathon in 2022, and it came 3rd.",
+		],
 		stack: "godot, aseprite",
 		repo: gh("minima"),
 		links: [{ label: "play", url: "https://hritish.itch.io/minima" }],
@@ -481,8 +492,8 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "sends discord messages on repeat",
 		body: [
-			"my first project, and somehow still the most starred one. you give it a channel, a message and a number, and it opens a browser and types it out that many times.",
-			"it's capped at one a second because discord complains otherwise. i haven't touched it since 2021, and it can get your account banned.",
+			"discord autosend is a windows app that sends the same discord message over and over. you give it a channel, a message and a number, and it opens a browser and types it out that many times.",
+			"it's my first project, and somehow still the most starred one. it's capped at one a second because discord complains otherwise. i haven't touched it since 2021, and it can get your account banned.",
 		],
 		stack: "python, selenium, pyqt5",
 		repo: gh("discord-autosend"),
@@ -495,8 +506,10 @@ export const projectsData: Project[] = [
 		types: ["apps", "open source"],
 		year: 2026,
 		icon: "/projects/oldsend.png",
-		blurb: "localsend on an iphone 5c",
-		body: ["oldsend is localsend for really old iphones, so you can send files to them over wifi. it was made for ios 3, and on my 5c with ios 10 a lot of it was broken."],
+		blurb: "sends files to and from an iphone 5c",
+		body: [
+			"oldsend is an app for sending files to and from really old iphones over wifi. it works with localsend, which does the same on newer devices. it was made for ios 3, and on my iphone 5c with ios 10 a lot of it was broken, so i forked it.",
+		],
 		sections: [
 			{
 				title: "what my fork fixes",
@@ -523,7 +536,9 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/setup/cra.png",
 		blurb: "fixes for the browser i use",
-		body: ["cra is an open source arc replacement. i use it all day, so when something annoys me i fix it. four of mine are merged."],
+		body: [
+			"cra is an open source browser for macs, made to replace arc. i use it all day, so when something annoys me i fix it. four of my fixes are in it now.",
+		],
 		sections: [
 			{
 				title: "merged",
@@ -554,7 +569,7 @@ export const projectsData: Project[] = [
 		icon: "/setup/t3code.png",
 		blurb: "fixed read aloud on safari",
 		body: [
-			"the app i run my coding agents in. read aloud went way too fast on safari and ios: apple's voices count speed on a different scale, so 2x came out closer to 4x. i converted between the two and it got merged.",
+			"t3 code is the open source app i run my ai coding agents in. it can read replies aloud, but on safari and iphones it went way too fast: apple's voices count speed on a different scale, so 2x came out closer to 4x. i converted between the two and it got merged.",
 		],
 		stack: "typescript",
 		repo: gh("pingdotgg/t3code"),
@@ -568,8 +583,8 @@ export const projectsData: Project[] = [
 		icon: "/icons/pyhealth.png",
 		blurb: "a hospital records model for pyhealth",
 		body: [
-			"pyhealth is a python library for healthcare ml. a classmate and i rebuilt a paper called duett for class and opened a pr to add it. it predicts who's likely to die in the icu from hospital records, which are messy because every patient gets measured at different times.",
-			"the pr has the model, the task and the scripts to run it on two public hospital datasets. it's still in review.",
+			"pyhealth is an open source python library for healthcare machine learning. for class, a classmate and i rebuilt the model from a paper called duett and sent it in to be added. it predicts who's likely to die in the icu from hospital records, which are messy because every patient gets measured at different times.",
+			"our pr has the model, the task and the scripts to run it on two public hospital datasets. it's still in review.",
 		],
 		stack: "python, pytorch",
 		repo: gh("sunlabuiuc/PyHealth"),
@@ -586,7 +601,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/intern-radar.png",
 		blurb: "every internship list i check, in one place",
 		body: [
-			"internships get posted across a bunch of github repos and one instagram account's stories. this pulls them in every hour, and i can star, hide or mark them as applied.",
+			"intern radar is a page that collects internship postings from everywhere i'd normally check, which is a bunch of github repos and one instagram account's stories. it looks every hour, and i can star jobs, hide them or mark them as applied.",
 			"the same job is usually in 3 lists with slightly different names, so it matches them by the application link first and then by how similar the titles are. the instagram ones are screenshots, so a vision model reads them.",
 		],
 		stack: "python, github actions",
@@ -598,7 +613,9 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/icons/wiseways.png",
 		blurb: "a chicago trip planner with crime data",
-		body: ["databases class project. you add stops to a trip and it shows how much crime and how many crashes each area gets at the hour you'll be there."],
+		body: [
+			"wiseways is a website for planning a day out in chicago. you add stops to a trip and it shows how much crime and how many crashes each area gets at the hour you'll be there. it was a project for my databases class.",
+		],
 		stack: "react, leaflet, flask, mysql",
 	},
 	{
@@ -617,7 +634,9 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/icons/garmin-pulse.png",
 		blurb: "my garmin stats in the terminal",
-		body: ["steps, resting heart rate, stress, calories and recent activities, as graphs you flip through with the keyboard. it uses garmin's own api so it doesn't need my password."],
+		body: [
+			"garmin pulse shows the stats from my garmin watch in the terminal: steps, resting heart rate, stress, calories and recent activities, as graphs you flip through with the keyboard. it uses garmin's own api so it doesn't need my password.",
+		],
 		stack: "python",
 	},
 	{
@@ -628,7 +647,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/file-sync.png",
 		blurb: "gets photos off an ios 6 iphone",
 		body: [
-			"new macs make it annoying to get photos off a really old iphone. this copies them over wifi from a jailbroken one. you type in its ip, it shows what's on the phone next to what you already have, and grabs whatever's missing. it never changes anything on the phone.",
+			"ifilesync is a mac app that copies photos off a really old jailbroken iphone over wifi, since new macs make that annoying. you type in the phone's ip, it shows what's on there next to what you already have, and grabs whatever's missing. it never changes anything on the phone.",
 		],
 		stack: "swiftui",
 		repo: gh("iFileSync"),
@@ -641,7 +660,8 @@ export const projectsData: Project[] = [
 		icon: "/icons/referral.png",
 		blurb: "reads medical referrals",
 		body: [
-			"referrals for medical equipment come in as messy faxes and pdfs. paste one in or upload it, and it pulls out the patient, insurance, diagnosis and supplies, and tells you what's missing. then they go in a table so you can track which ones are still waiting on something.",
+			"a web app that reads referrals for medical equipment suppliers. doctors send them as messy faxes and pdfs, and someone has to type it all in.",
+			"you paste one in or upload it, and it pulls out the patient, insurance, diagnosis and supplies, and tells you what's missing. then they go in a table so you can track which ones are still waiting on something.",
 		],
 		stack: "fastapi, react, gemini",
 		repo: gh("medical-referral-parser"),
@@ -657,8 +677,8 @@ export const projectsData: Project[] = [
 		icon: "/icons/polaris-lite.png",
 		blurb: "a nurse chatbot other bots fact check",
 		body: [
-			"a small version of hippocratic ai's polaris. one model plays the nurse and writes a draft, and it's a bit careless on purpose so the others have something to catch.",
-			"the others check for wrong facts, legal problems and sounding cold. two more join in if you mention a child or medicines. if any of them object, the answer gets rewritten, and you can see what changed and why.",
+			"polaris lite is a chatbot that answers health questions like a nurse would, and has other ai models check the answer before you see it. it's a small version of polaris, by a company called hippocratic ai.",
+			"the model playing the nurse is a bit careless on purpose, so the others have something to catch. they check for wrong facts, legal problems and sounding cold, and two more join in if you mention a child or medicines. if any of them object, the answer gets rewritten, and you can see what changed and why.",
 			"it's a demo, the api key's probably dead.",
 		],
 		stack: "next.js, flask, gemini",
@@ -675,7 +695,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/rcm-denial-copilot.png",
 		blurb: "explains denied insurance claims",
 		body: [
-			"for medical billers. it takes a denied claim and tells you the likely reason, how to fix it, who should handle it, and what to say when you call the insurer. it can also go through all of them by itself and you approve or skip each fix.",
+			"a web app for medical billers, the people who get insurance companies to pay for treatment. it takes a claim that got denied and tells you the likely reason, how to fix it, who should handle it, and what to say when you call the insurer. it can also go through all of them by itself and you approve or skip each fix.",
 			"the claims are made up and the api key's probably dead.",
 		],
 		stack: "fastapi, react, gemini",
@@ -692,7 +712,7 @@ export const projectsData: Project[] = [
 		icon: "/icons/movierecengine.png",
 		blurb: "pick a movie, get similar ones",
 		body: [
-			"finds similar movies out of about 5,000, by plot, cast, genre or studio. you pick which one counts.",
+			"a website where you pick a movie and it finds similar ones, out of about 5,000. you choose whether it goes by plot, cast, genre or studio.",
 			"no llms. it counts the words in each movie's plot, cast and genre, and finds the movies with the most similar counts.",
 		],
 		stack: "python, streamlit, scikit-learn",
@@ -710,8 +730,8 @@ export const projectsData: Project[] = [
 		icon: "/projects/pylera_app.png",
 		blurb: "medicine reminders for a pharma company",
 		body: [
-			"pylera is a 10 day treatment where you take 3 capsules 4 times a day, plus another medicine twice a day, which is a lot to keep track of. i built this for newbridge pharmaceuticals.",
-			"it reminds you, tracks what you've taken and how many days are left, and works in english, arabic and urdu.",
+			"a phone app that reminds people to take pylera, a 10 day treatment for a stomach infection. it's 3 capsules 4 times a day, plus another medicine twice a day, which is a lot to keep track of. i built it for newbridge pharmaceuticals.",
+			"it tracks what you've taken and how many days are left, and works in english, arabic and urdu.",
 		],
 		stack: "flutter",
 		repo: gh("pylera-app"),
@@ -725,7 +745,9 @@ export const projectsData: Project[] = [
 		year: 2022,
 		icon: "/projects/calorify.png",
 		blurb: "a food store sorted by calories",
-		body: ["a class project at rit. you shop by how many calories you want, build your own salad, and it works out your bmi and how much you should be eating. there's an admin side for managing the store."],
+		body: [
+			"calorify is an online food store where you shop by how many calories you want. you can build your own salad, and it works out your bmi and how much you should be eating. there's an admin side for managing the store. it was a class project at rit.",
+		],
 		stack: "java, spring boot, angular",
 		repo: gh("calorify-estore"),
 		image: media("calorify.webp"),
@@ -751,7 +773,9 @@ export const projectsData: Project[] = [
 		year: 2022,
 		icon: "/projects/emojify.png",
 		blurb: "turns text into 9 kinds of unicode",
-		body: ["type something and copy it back as emoji, squares, cursive and so on. you can paste it into anything that won't let you change the font."],
+		body: [
+			"emojify is a website that turns normal text into emoji, squares, cursive and so on. type something, copy it, and paste it into anything that won't let you change the font.",
+		],
 		stack: "angular",
 		repo: gh("emojify"),
 		links: [{ label: "live", url: "https://hritsh.github.io/emojify/" }],
@@ -765,7 +789,7 @@ export const projectsData: Project[] = [
 		year: 2022,
 		icon: "/icons/shorts-controls.png",
 		blurb: "youtube shorts in the normal player",
-		body: ["a browser extension that opens shorts as normal videos, so you can scrub, change the speed and read the description. all it does is change the link. works in firefox, chrome dropped the version it was built for."],
+		body: ["a browser extension that opens youtube shorts as normal videos, so you can scrub, change the speed and read the description. all it does is change the link. works in firefox, chrome dropped the version it was built for."],
 		stack: "javascript",
 		repo: gh("shorts-controls"),
 	},
