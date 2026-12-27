@@ -4,76 +4,77 @@ import Window from "./Window.astro";
 import { devices } from "../data/homelab";
 import { sprite } from "../data/sprites";
 
-const shown = ["air", "cloud", "pro"].map((id) => devices.find((device) => device.id === id)!);
+const shown = ["pro", "air", "cloud", "watch", "flip", "5c", "kindle"].map((id) => devices.find((device) => device.id === id)!);
 ---
 
 <Window title="Homelab" class="flush" showCloseBtn closeBtnLink="/homelab/" closeBtnText="open">
-	<ul class="racks">
+	<a class="racks" href="/homelab/" aria-label="Homelab">
 		{
 			shown.map(({ name, sprite: file, about, apps }) => (
-				<li>
-					<a href="/homelab/">
-						<img {...sprite(file)} />
-						<span>
-							<b>{name}</b>
-							<small>{about}</small>
-							<i>
-								{apps.slice(0, 7).map((id) => (
-									<AppIcon id={id} size={16} />
-								))}
-							</i>
-						</span>
-					</a>
-				</li>
+				<span class="device">
+					<img {...sprite(file)} />
+					<b>{name}</b>
+					<small>{about}</small>
+					<i>
+						{apps.map((id) => (
+							<AppIcon id={id} size={18} />
+						))}
+					</i>
+				</span>
 			))
 		}
-	</ul>
+	</a>
 </Window>
-
 
 <style>
 	.racks {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.racks a {
 		display: grid;
-		grid-template-columns: 76px 1fr;
-		align-items: center;
-		gap: 10px;
-		padding: 8px 10px;
-		border-bottom: 2px dotted #000;
+		grid-template-columns: 1fr 1fr;
+		gap: 2px;
+		background: #000;
 		color: #000;
 		text-decoration: none;
 	}
-	.racks a > img {
-		justify-self: center;
+	.device {
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		gap: 3px;
+		padding: 10px 6px;
+		background: #fff;
+		text-align: center;
+	}
+	.device:first-child {
+		grid-column: 1 / -1;
+	}
+	.device > img {
 		width: auto;
-		height: auto;
-		max-width: 76px;
-		max-height: 52px;
+		height: 44px;
+		max-width: 100%;
+		margin-bottom: 3px;
+		object-fit: contain;
 		image-rendering: pixelated;
 	}
-	.racks li:last-child a {
-		border-bottom: 0;
+	.device:first-child > img {
+		height: 72px;
 	}
-	.racks :is(b, small) {
-		display: block;
-		font: 12pt/1.15 var(--font-main);
+	:is(b, small) {
+		font: 12pt/1.1 var(--font-main);
 	}
-	.racks small {
+	small {
 		color: #555;
 	}
-	.racks i {
+	i {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 3px;
-		margin-top: 5px;
+		justify-content: center;
+		gap: 4px;
+		margin-top: 4px;
 	}
-	.racks a:hover,
-	.racks a:focus-visible {
-		background: #ffff55;
+	.racks:is(:hover, :focus-visible) {
 		outline: none;
+	}
+	.device:hover {
+		background: #ffff55;
 	}
 </style>

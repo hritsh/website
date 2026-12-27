@@ -2,8 +2,7 @@
 import Window from "./Window.astro";
 import { aboutData } from "../data/about";
 
-// Works like one on discord: tiny in the text, bigger when you point at it.
-const emote = `<span class="emote" tabindex="0"><img src="/img/imstuff.webp" width="22" height="22" alt=":imstuff:"><span aria-hidden="true"><img src="/img/imstuff.webp" width="112" height="112" alt="">i'm stuff</span></span>`;
+const emote = '<img class="emote" src="/img/imstuff.webp" width="18" height="18" alt="robert downey jr, i\'m stuff" title=":imstuff:">';
 
 function formatText(text: string): string {
 	return text
@@ -27,39 +26,7 @@ function formatText(text: string): string {
 </Window>
 
 <style is:global>
-	#about .window-pane {
-		overflow: visible;
-	}
 	.emote {
-		position: relative;
-		display: inline-block;
-		vertical-align: -5px;
-		outline: none;
-	}
-	.emote img {
-		display: block;
-	}
-	.emote > span {
-		position: absolute;
-		left: 50%;
-		bottom: calc(100% + 8px);
-		z-index: 5;
-		display: none;
-		width: 112px;
-		margin-left: -58px;
-		border: 2px solid #000;
-		background: #fff;
-		box-shadow: 3px 3px 0 #000;
-		font: 12pt/1 var(--font-main);
-		text-align: center;
-		padding-bottom: 6px;
-	}
-	.emote > span img {
-		margin-bottom: 6px;
-		border-bottom: 2px solid #000;
-		background: #ffaa55;
-	}
-	.emote:is(:hover, :focus) > span {
-		display: block;
+		float: right;
 	}
 </style>

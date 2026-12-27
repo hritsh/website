@@ -37,6 +37,9 @@ import { interestsData } from "../data/interests";
 		font: 11pt/1 var(--font-main);
 		cursor: inherit;
 	}
+	.interests li:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
 	.interests li:nth-child(4n + 1) {
 		--hover: #ffaa55;
 	}

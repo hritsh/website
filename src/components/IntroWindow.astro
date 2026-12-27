@@ -1,5 +1,5 @@
 ---
-import Vinyl from "./Vinyl.astro";
+import Cd from "./Cd.astro";
 import { primaryLinks } from "../data/links";
 import { profileData } from "../data/profile";
 ---
@@ -11,13 +11,12 @@ import { profileData } from "../data/profile";
 		<div class="intro-user">
 			<img src="/png/me_1bit.png" width="96" height="96" alt="" />
 			<div>
-				<div>hello, i'm hritish & i build stuff</div>
-				<div class="dim">master's student, uiuc</div>
+				<div>master's student, uiuc</div>
 				<div class="dim">{profileData.location}</div>
 			</div>
 		</div>
 		<a class="intro-song" href={`https://last.fm/user/${profileData.lastfmUser}`} target="_blank">
-			<Vinyl />
+			<Cd />
 			<b data-song="title">...</b>
 			<span data-song="artist"></span>
 			<small data-song="when"></small>
