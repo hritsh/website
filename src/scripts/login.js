@@ -18,6 +18,12 @@ const type = (n) => {
 	field.style.setProperty("--typed", typed);
 };
 
+const remember = (yes) => {
+	try {
+		yes ? sessionStorage.setItem("in", "1") : sessionStorage.removeItem("in");
+	} catch {} // storage blocked: you just log in again next time
+};
+
 const locked = () => root.classList.contains("locked");
 
 async function unlock() {
@@ -33,7 +39,7 @@ async function unlock() {
 		await Promise.all([form, hits].map((el) => moook(el, 0, 0, 0, -24).finished));
 	}
 	root.classList.remove("locked");
-	sessionStorage.setItem("in", "1");
+	remember(true);
 	scrollTo(0, 0);
 	if (!still) {
 		const waves = [".main-header, .profile-sidebar", ".page-content-container main"];
@@ -45,7 +51,7 @@ async function unlock() {
 }
 
 function lock() {
-	sessionStorage.removeItem("in");
+	remember(false);
 	type(0);
 	form.classList.remove("is-open");
 	scrollTo(0, 0);
