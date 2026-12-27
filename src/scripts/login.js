@@ -10,7 +10,7 @@ const links = [...login.querySelectorAll(".login-links a")];
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, still ? 0 : ms));
 const LENGTH = 8;
-let typed = 0;
+let typed = LENGTH; // looks like a saved password
 let busy = false;
 
 const type = (n) => {
@@ -44,7 +44,7 @@ async function unlock() {
 	if (!still) {
 		const waves = [".main-header, .profile-sidebar", ".page-content-container main"];
 		waves.forEach((selector, i) =>
-			document.querySelectorAll(selector).forEach((el) => moook(el, 0, 24, i * 66)),
+			document.querySelectorAll(selector).forEach((el) => moook(el, 0, 12, i * 66)),
 		);
 	}
 	busy = false;
@@ -52,12 +52,15 @@ async function unlock() {
 
 function lock() {
 	remember(false);
-	type(0);
+	type(LENGTH);
 	form.classList.remove("is-open");
 	scrollTo(0, 0);
 	root.classList.remove("motion-ready");
 	root.classList.add("locked");
-	if (!still) [form, hits].forEach((el) => moook(el, 0, -24));
+	[form, hits].forEach((el) => {
+		el.getAnimations().forEach((animation) => animation.cancel());
+		if (!still) moook(el, 0, -24);
+	});
 }
 
 form.addEventListener("submit", (event) => {

@@ -11,5 +11,5 @@ export function moook(el, dx, dy, delay = 0, exit = 0) {
 				...[0, 1, 20].map((k) => at(dx - toward(dx, k), dy - toward(dy, k))),
 				...[4, 2, 1, 0].map((k) => at(-toward(dx, k), -toward(dy, k))),
 			];
-	return el.animate(frames, { duration: frames.length * FRAME, delay, fill: "backwards" });
+	return el.animate(frames, { duration: frames.length * FRAME, delay, fill: exit ? "forwards" : "backwards" });
 }
