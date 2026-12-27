@@ -1,7 +1,7 @@
 export const profileData = {
     name: "Hritish Mahajan",
     age: 22,
-    location: "Urbana, IL",
+    location: "Urbana, Illinois",
     status: "aura coding",
     email: "hritish.mahajan@gmail.com",
     github: "hritsh",

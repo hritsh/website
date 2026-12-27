@@ -176,6 +176,9 @@ const { name, blurb, body, sections = [], shots = [], stack, year, repo, links =
 		margin-top: 5px;
 		font: 12pt/1.1 var(--font-main);
 	}
+	.shots a:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
 	.shots a:hover span {
 		text-decoration: underline;
 	}

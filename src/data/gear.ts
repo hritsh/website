@@ -33,5 +33,5 @@ export const gearData: Gear[] = [
 	{ id: "kobo-aura-h2o", name: "kobo aura h2o", status: "works", state: "good", note: "runs koreader." },
 	{ id: "iphone-13-mini", name: "iphone 13 mini", status: "retired", state: "meh", note: "the earpiece is dead and the battery's bad." },
 	{ id: "iphone-5", name: "iphone 5", status: "dual boots", state: "good", note: "ios 6 and ios 8." },
-	{ id: "led-strip", name: "led strip", status: "voice controlled", state: "good", note: "with an app i made." },
+	{ id: "led-strip", name: "led strip", status: "voice controlled", state: "good", note: "i made the app." },
 ];

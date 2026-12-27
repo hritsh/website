@@ -20,7 +20,7 @@ export const experienceData: ExperienceItem[] = [
 		role: "AI engineer",
 		period: "feb - aug 2026",
 		icon: "/png/deriv.png",
-		summary: "built two platforms on google cloud, one for buying things and one for paying invoices. they handle 3,000+ requests a month and cut processing time by 40%.",
+		summary: "built two platforms on google cloud for procurement and accounts payable. they handle 3,000+ requests a month and cut processing time by 40%.",
 	},
 	{
 		company: "Virufy",
@@ -31,10 +31,10 @@ export const experienceData: ExperienceItem[] = [
 	},
 	{
 		company: "Circum Medtech",
-		role: "machine learning engineer, contract",
+		role: "machine learning engineer",
 		period: "jun - nov 2025",
 		icon: "/png/circum.png",
-		summary: "trained sepsis prediction models on 200,000+ intensive care records and built the app clinicians watch vitals on.",
+		summary: "contract work. trained sepsis prediction models on 200,000+ intensive care records and built the app clinicians watch vitals on.",
 	},
 	{
 		company: "Global Payments",

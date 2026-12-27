@@ -194,7 +194,7 @@ const colors: Record<string, string> = {
 		font: 12pt/1 var(--font-main);
 	}
 	.network[data-network="at home"] span {
-		inset: auto -2px -2px auto;
+		inset: -2px -2px auto auto;
 	}
 	.device {
 		display: grid;
@@ -253,8 +253,10 @@ const colors: Record<string, string> = {
 		font: 12pt/1 var(--font-main);
 		white-space: nowrap;
 	}
+	/* above whatever box was dragged last */
 	.wire:is(:hover, :focus-visible),
 	.graph.picked .wire.on {
+		z-index: 9999;
 		background: var(--c);
 		color: #fff;
 		outline: none;
@@ -369,18 +371,23 @@ const colors: Record<string, string> = {
 	@media (max-width: 640px) {
 		.graph {
 			--px: 1px;
-			height: 1090px;
+			height: 1130px;
 		}
 		.device {
-			width: 138px;
+			width: 128px;
 			gap: 6px;
 		}
 		.device b {
-			padding-inline: 5px;
-			font-size: 11pt;
+			gap: 2px;
+			padding-inline: 4px;
+			font-size: 10pt;
 		}
 		.device i {
 			gap: 2px;
+		}
+		.wire {
+			padding: 1px 3px 2px;
+			font-size: 10pt;
 		}
 		.legend {
 			left: 10px;

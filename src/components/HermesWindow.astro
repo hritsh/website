@@ -11,14 +11,14 @@ const hops = [
 const things = [
 	["lights red", "goes straight to the led strip", "0.3s"],
 	["how much claude do i have left", "reads the numbers, no llm", "0.3s"],
-	["remind me to buy milk", "saved to obsidian and set on the watch, no llm", "instant"],
+	["remind me to submit my homework at 11", "saved to obsidian and set on the watch, no llm", "instant"],
 	["what's on my calendar tomorrow", "hermes looks it up", "3 to 5s"],
 	["start a codex thread on bedroq", "opens in t3 code on the air", "3 to 5s"],
 ];
 const screens = [
 	["home", "home"],
 	["thinking", "thinking"],
-	["chat", "a chat"],
+	["chat", "chat"],
 	["ramble", "ramble"],
 	["limits", "limits"],
 	["worldtime", "world time"],
@@ -28,7 +28,7 @@ const screens = [
 <Window title="Hermes on my watch" id="hermes" class="flush">
 	<div class="intro">
 		<p>
-			hermes is an agent that lives on the macbook air. i hold a button on my pebble and say something, and it does it. the watch app is <a href="/projects/bedroq/">bedroq</a>.
+			hermes runs on the macbook air. i hold a button on my pebble, talk, and the answer comes back on the watch. the watch app is <a href="/projects/bedroq/">bedroq</a>.
 		</p>
 	</div>
 	<ol class="hops">
@@ -185,7 +185,7 @@ const screens = [
 		padding: 16px;
 		border: solid #000;
 		border-width: 2px 0;
-		background: #c8c8c8;
+		background: #fff radial-gradient(#aaa 1px, transparent 1.5px) 0 0 / 16px 16px;
 	}
 	figure {
 		margin: 0;
@@ -216,7 +216,6 @@ const screens = [
 			align-self: center;
 		}
 		.hops li + li::before {
-			top: 45px;
 			top: 32px;
 		}
 		.hops li + li::after {

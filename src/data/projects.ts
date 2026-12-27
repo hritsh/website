@@ -132,7 +132,7 @@ export const projectsData: Project[] = [
 				title: "making it fast",
 				body: [
 					"the first version went through discord, and just getting there and back took 2.6 seconds. now the watch talks to a small server on my macbook air through a cloudflare tunnel, and that takes 0.3. if the tunnel's down it goes back to discord.",
-					"waiting 10 seconds for an llm to save a grocery note was dumb, so notes, todos and reminders go straight into obsidian. the lights skip the llm too.",
+					"waiting 10 seconds for an llm to save a quick note was dumb, so notes, todos and reminders go straight into obsidian. the lights skip the llm too.",
 				],
 			},
 			{
@@ -231,7 +231,7 @@ export const projectsData: Project[] = [
 		featured: true,
 		blurb: "macpaint for a jailbroken kindle",
 		body: [
-			"i jailbroke my kindle voyage and the only drawing app i found for it had one brush and couldn't save, so i made a macpaint clone. it has shapes, a fill bucket, patterns, undo and 8 pages, and it's about 80kb.",
+			"i jailbroke my kindle voyage and the only drawing app i found for it had one brush and couldn't save, so i made a macpaint clone. it has shapes, a fill bucket, patterns, undo and 8 pages, and it's about 140kb.",
 		],
 		sections: [
 			{
@@ -295,7 +295,7 @@ export const projectsData: Project[] = [
 		year: 2026,
 		icon: "/icons/dotfiles.png",
 		featured: true,
-		blurb: "my mac setup, and a bar i spent too long on",
+		blurb: "my mac setup and custom bar",
 		body: [
 			"the bar at the top is sketchybar. it shows my spaces, what's playing, how much claude, codex and antigravity i have left, how many watts the mac is using, and the usual battery and volume.",
 			"the rest is neovim, zed, a themed spotify, square window borders and a few small swift tools.",
@@ -645,7 +645,7 @@ export const projectsData: Project[] = [
 		blurb: "pick a movie, get similar ones",
 		body: [
 			"finds similar movies out of about 5,000, by plot, cast, genre or studio. you pick which one counts.",
-			"no llms. it squashes everything about a movie into one pile of words, counts them, and finds the movies with the closest counts.",
+			"no llms. it counts the words in each movie's plot, cast and genre, and finds the movies with the most similar counts.",
 		],
 		stack: "python, streamlit, scikit-learn",
 		repo: gh("movierecengine"),

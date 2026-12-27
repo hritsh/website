@@ -15,6 +15,9 @@ const filters = ["all", ...projectTypes];
 				<div role="group" aria-label="Filter by type">
 					{filters.map((type) => <button data-type={type} aria-pressed={type === "all" ? "true" : "false"}>{type}</button>)}
 				</div>
+			</div>
+			<div class="count">
+				<span><output>{projectsData.length}</output> items</span>
 				<div role="group" aria-label="View">
 					<button data-view="icons" aria-pressed="true" aria-label="icons">
 						<svg width="14" height="14" shape-rendering="crispEdges"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"></path></svg>
@@ -24,7 +27,6 @@ const filters = ["all", ...projectTypes];
 					</button>
 				</div>
 			</div>
-			<div class="count"><output>{projectsData.length}</output> items</div>
 			<div class="items">
 				{
 					projectsData.map(({ slug, name, types, year, icon, blurb }) => (
@@ -76,7 +78,7 @@ const filters = ["all", ...projectTypes];
 	if (type !== "all" || view !== "icons") show(type, view, false);
 
 	finder.addEventListener("click", (event) => {
-		const button = (event.target as Element).closest<HTMLElement>(".toolbar button");
+		const button = (event.target as Element).closest<HTMLElement>("button[data-type], button[data-view]");
 		if (!button) return;
 		type = button.dataset.type ?? type;
 		view = button.dataset.view ?? view;
@@ -86,20 +88,14 @@ const filters = ["all", ...projectTypes];
 
 <style>
 	.toolbar {
-		display: flex;
-		justify-content: space-between;
-		gap: 8px;
 		border-bottom: 2px solid #000;
 	}
-	.toolbar div {
+	.toolbar div,
+	.count div {
 		display: flex;
 		flex-wrap: wrap;
 	}
-	.toolbar div:last-child {
-		flex-wrap: nowrap;
-		align-items: flex-start;
-	}
-	.toolbar button {
+	:is(.toolbar, .count) button {
 		min-height: 34px;
 		padding: 0 12px;
 		border: 0;
@@ -108,11 +104,11 @@ const filters = ["all", ...projectTypes];
 		font: 12pt var(--font-main);
 		text-transform: lowercase;
 	}
-	.toolbar svg {
+	.count svg {
 		display: block;
 		fill: currentColor;
 	}
-	.toolbar button[aria-pressed="true"] {
+	:is(.toolbar, .count) button[aria-pressed="true"] {
 		background: #000;
 		color: #fff;
 	}
@@ -122,7 +118,10 @@ const filters = ["all", ...projectTypes];
 		}
 	}
 	.count {
-		padding: 5px 12px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-left: 12px;
 		border-bottom: 1px solid #000;
 		color: #555;
 		font: 10pt var(--font-main);
@@ -194,15 +193,7 @@ const filters = ["all", ...projectTypes];
 			grid-area: 2 / 2 / auto / 4;
 			margin-top: -4px;
 		}
-		.toolbar div:first-child {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			padding-right: 16px;
-			mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
-			scrollbar-width: none;
-		}
 		.toolbar button {
-			flex-shrink: 0;
 			padding: 0 9px;
 		}
 	}
