@@ -1,4 +1,4 @@
-analytics.64-181-236-31.sslip.io {
+{$SITE_ANALYTICS_HOST} {
     handle {
         basicauth {
             analytics {$SITE_ANALYTICS_PASSWORD_HASH}

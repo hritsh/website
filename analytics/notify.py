@@ -16,7 +16,7 @@ import geo
 from store import classify, database
 
 LASTFM = "lastfm.hritish.com"
-DASHBOARD = "https://analytics.64-181-236-31.sslip.io/lastfm"
+DASHBOARD = os.environ.get("ANALYTICS_URL", "http://127.0.0.1:8387").rstrip("/") + "/lastfm"
 STATE = Path(os.environ.get("ANALYTICS_STATE", "/var/lib/site-analytics"))
 WEBHOOK, MARK = STATE / "discord-webhook", STATE / "notify-mark"
 COLORS = {"human": 0x22C55E, "Link preview": 0x3B82F6}

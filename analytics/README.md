@@ -1,7 +1,7 @@
 # Site analytics
 
-The dashboard runs on the second Oracle VPS behind Caddy at
-[analytics.64-181-236-31.sslip.io](https://analytics.64-181-236-31.sslip.io/).
+The dashboard runs on a small VPS behind Caddy. Its address isn't in this repo:
+it lives in `/etc/site-analytics/collector.env` on the server as `ANALYTICS_URL`.
 Sign in as `analytics`. Every path requires the password. The homepage reads
 its counters from `https://counters.hritish.com/counters.json`, a Cloudflare
 Worker in `worker/` that serves them from Workers KV (cached 30 seconds at the
@@ -66,8 +66,8 @@ Run `sudo -u site-analytics python3 notify.py --test` to resend the latest visit
 Curl prompts for the dashboard password:
 
 ```sh
-curl -fsS -u analytics 'https://analytics.64-181-236-31.sslip.io/api/insights?traffic=humans'
-curl -fsS -u analytics --get https://analytics.64-181-236-31.sslip.io/api/requests \
+curl -fsS -u analytics "$ANALYTICS_URL/api/insights?traffic=humans"
+curl -fsS -u analytics --get $ANALYTICS_URL/api/requests \
   --data-urlencode 'host=lastfm.hritish.com' --data-urlencode 'status=301'
 ```
 
@@ -82,6 +82,6 @@ Run `npm ci` and `npm run build` inside this directory. Deploy `dist/` and the
 three Python modules to `/opt/site-analytics/`. The systemd units in
 `deploy/` use the unprivileged `site-analytics` account. Caddy imports the
 site definition from `/etc/caddy/site-analytics/site.caddy`, with a bcrypt
-hash in place of the template placeholder. Validate Caddy's configuration
+hash and the hostname in place of the template placeholders. Validate Caddy's configuration
 before reloading it. The dashboard web process does not need the Cloudflare
 token.
