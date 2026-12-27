@@ -1,8 +1,9 @@
 ---
 import Window from "./Window.astro";
+import { inline } from "../data/inline";
 import { projectsData } from "../data/projects";
 
-const featured = projectsData.filter((project) => project.featured);
+const featured = await Promise.all(projectsData.filter((project) => project.featured).map(async (project) => ({ ...project, icon: await inline(project.icon) })));
 ---
 
 <Window title="Projects" id="projects" showCloseBtn closeBtnLink="/projects/" closeBtnText={`all ${projectsData.length}`}>
@@ -10,7 +11,7 @@ const featured = projectsData.filter((project) => project.featured);
 		{
 			featured.map(({ slug, name, icon, blurb }) => (
 				<a class="project-tile" href={`/projects/${slug}/`}>
-					<img src={icon} width="48" height="48" alt="" loading="lazy" />
+					<img src={icon} width="48" height="48" alt="" />
 					<span>{name}</span>
 					<small>{blurb}</small>
 				</a>

@@ -2,10 +2,12 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Window from "../../components/Window.astro";
+import { inline } from "../../data/inline";
 import { projectsData, projectTypes, typeNotes } from "../../data/projects";
 
 const filters = ["all", ...projectTypes];
-const groups = projectTypes.map((type) => ({ type, list: projectsData.filter(({ types }) => types[0] === type) }));
+const projects = await Promise.all(projectsData.map(async (project) => ({ ...project, icon: await inline(project.icon) })));
+const groups = projectTypes.map((type) => ({ type, list: projects.filter(({ types }) => types[0] === type) }));
 ---
 
 <Layout title="Projects | Hritish Mahajan" description="everything i've built, from iphone 5c hacks to class projects.">
@@ -37,7 +39,7 @@ const groups = projectTypes.map((type) => ({ type, list: projectsData.filter(({ 
 							</h2>
 							{list.map(({ slug, name, types, year, icon, blurb }) => (
 						<a class="project-tile" href={`/projects/${slug}/`} data-types={types.join()}>
-							<img src={icon} width="48" height="48" alt="" loading="lazy" />
+							<img src={icon} width="48" height="48" alt="" />
 							<span>{name}</span>
 							<small class="blurb">{blurb}</small>
 							<small class="year">{year}</small>

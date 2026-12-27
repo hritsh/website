@@ -52,16 +52,7 @@ ul[role],
     visibility: visible;
 }
 
-/* --- Between pages -----------------------------------------------------------
-   The old page fades into the new one and the menu bar stays where it is. */
-@view-transition {
-    navigation: auto;
-}
-
-.main-header {
-    view-transition-name: menu-bar;
-}
-
+/* --- Intro to homepage --------------------------------------------------- */
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {

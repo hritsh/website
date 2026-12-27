@@ -14,6 +14,10 @@ https://:project.:account.workers.dev/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /png/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/projects/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/projects/covers/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /projects/media/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /setup/*
